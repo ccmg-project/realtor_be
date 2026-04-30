@@ -1,0 +1,76 @@
+import os
+from typing import TypedDict
+
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langgraph.graph import END, StateGraph
+
+from database import ChatMessage, PostgresChatStore
+from mem0_client import Mem0Service
+
+
+class ChatState(TypedDict):
+    user_id: int
+    user_message: str
+    recent_messages: list[ChatMessage]
+    memories: list[str]
+    answer: str
+
+
+store = PostgresChatStore()
+mem0 = Mem0Service()
+llm = ChatGoogleGenerativeAI(model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite"), temperature=0)
+
+
+def load_context(state: ChatState) -> ChatState:
+    recent_messages = store.get_recent_messages(state["user_id"], limit=10)
+    memories = mem0.search(state["user_message"], user_id=str(state["user_id"]))
+    memory_texts = []
+    for item in memories.get("results", []) if isinstance(memories, dict) else memories:
+        if isinstance(item, dict):
+            memory_texts.append(str(item.get("memory") or item.get("text") or item.get("content") or ""))
+        else:
+            memory_texts.append(str(item))
+    return {**state, "recent_messages": recent_messages, "memories": [x for x in memory_texts if x]}
+
+
+def generate_answer(state: ChatState) -> ChatState:
+    messages: list[BaseMessage] = [SystemMessage(content="Bạn là trợ lý chatbot. Trả lời ngắn gọn, rõ ràng, dễ hiểu.")]
+
+    for item in state["recent_messages"]:
+        if item.role == "user":
+            messages.append(HumanMessage(content=item.content))
+        else:
+            messages.append(AIMessage(content=item.content))
+
+    if state["memories"]:
+        messages.append(SystemMessage(content="Memory liên quan:\n- " + "\n- ".join(state["memories"])))
+
+    messages.append(HumanMessage(content=state["user_message"]))
+    response = llm.invoke(messages)
+    return {**state, "answer": response.content}
+
+
+def persist_memory(state: ChatState) -> ChatState:
+    store.add_message(state["user_id"], "user", state["user_message"])
+    store.add_message(state["user_id"], "assistant", state["answer"])
+    mem0.add(
+        [
+            {"role": "user", "content": state["user_message"]},
+            {"role": "assistant", "content": state["answer"]},
+        ],
+        user_id=str(state["user_id"]),
+    )
+    return state
+
+
+def build_graph():
+    graph = StateGraph(ChatState)
+    graph.add_node("load_context", load_context)
+    graph.add_node("generate_answer", generate_answer)
+    graph.add_node("persist_memory", persist_memory)
+    graph.set_entry_point("load_context")
+    graph.add_edge("load_context", "generate_answer")
+    graph.add_edge("generate_answer", "persist_memory")
+    graph.add_edge("persist_memory", END)
+    return graph.compile()
