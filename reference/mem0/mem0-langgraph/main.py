@@ -4,13 +4,16 @@ from dotenv import load_dotenv
 
 from database import PostgresChatStore
 from graph import build_graph
+from summary_store import SummaryStore
 
 load_dotenv()
 
 def main() -> None:
     user_id = int(os.getenv("USER_ID", "1"))
     store = PostgresChatStore()
+    summary_store = SummaryStore()
     store.ensure_tables()
+    summary_store.ensure_tables()
 
     graph = build_graph()
 

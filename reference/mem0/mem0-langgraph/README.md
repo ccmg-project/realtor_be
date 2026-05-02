@@ -15,12 +15,15 @@ Ví dụ đơn giản về chatbot có bộ nhớ, dùng:
 3. Mem0 đọc lại memory liên quan từ Qdrant.
 4. Ghép lịch sử gần nhất + memory liên quan vào context.
 5. LLM tạo câu trả lời.
-6. Mem0 thêm hội thoại mới vào memory store.
+6. Mem0 trích xuất và lưu thêm các fact đáng nhớ.
+7. Summary ngắn của hội thoại được cập nhật để giảm phụ thuộc vào history dài.
 
 ## Cách đọc code
 
 - `main.py`: điểm chạy chính
 - `database.py`: lưu và đọc hội thoại từ Postgres
+- `summary_store.py`: lưu summary hội thoại ngắn
+- `memory_policy.py`: trích xuất fact đáng nhớ
 - `mem0_client.py`: cấu hình Mem0 OSS
 - `graph.py`: LangGraph workflow
 
@@ -37,3 +40,9 @@ Ví dụ đơn giản về chatbot có bộ nhớ, dùng:
 ## Ghi chú
 
 Code được giữ đơn giản để dễ đọc và dễ bảo trì. Mục tiêu là minh hoạ đúng kiến trúc, không tối ưu cho production phức tạp.
+
+## Ghi chú mở rộng
+
+- Summary hội thoại giúp giảm việc nhồi toàn bộ lịch sử vào prompt.
+- Memory policy tách riêng phần trích xuất fact để dễ thay đổi sau này.
+- Mem0 vẫn là lớp memory chính, còn LangGraph chỉ lo điều phối luồng.
