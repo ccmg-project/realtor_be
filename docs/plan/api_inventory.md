@@ -1,0 +1,728 @@
+# API & Function Inventory - Realtor AI Copilot MVP
+
+Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trực tiếp khi code.
+
+### Bao gồm
+
+- Auth / session / password reset
+- User / profile / broker settings
+- Role / permission / policy cho quản trị quyền cơ bản
+- Listing CRUD
+- Client CRM CRUD
+- Search filter + AI search
+- Chat session / message / summary / memory
+- Activity log tối thiểu
+- Import listing
+- Dashboard tổng quan tối thiểu
+- Sync listing sang search index
+- File upload / media
+- Healthcheck
+
+---
+
+## 1. Nguyên tắc đặt API
+
+- Auth dùng prefix `/auth`
+- Resource chính dùng plural noun: `/users`, `/listings`, `/clients`
+- API cho dashboard / thống kê dùng `/dashboard` hoặc `/stats`
+- API cho chat / AI search tách riêng để dễ mở rộng
+- Mỗi chức năng chỉ giữ endpoint cần thiết nhất để code MVP
+
+---
+
+## 2. Auth / Session / Password
+
+### 2.1 Đăng nhập / đăng xuất / refresh token
+
+**Chức năng**
+
+- Đăng nhập bằng email + mật khẩu
+- Lưu session đăng nhập
+- Làm mới access token
+- Đăng xuất 1 thiết bị hoặc tất cả thiết bị
+
+**API**
+
+- `POST /auth/login`
+- `POST /auth/refresh-token`
+- `POST /auth/logout`
+- `POST /auth/logout-all`
+- `GET /auth/me`
+
+**Liên quan schema**
+
+- `users`
+- `user_sessions`
+- `activity_logs`
+
+### 2.2 Quên mật khẩu / đặt lại mật khẩu
+
+**Chức năng**
+
+- Gửi OTP hoặc token reset
+- Xác nhận mã OTP
+- Đặt lại mật khẩu mới
+
+**API**
+
+- `POST /auth/forgot-password`
+- `POST /auth/send-otp`
+- `POST /auth/verify-otp`
+- `POST /auth/reset-password`
+
+### 2.3 Đổi mật khẩu
+
+**Chức năng**
+
+- User đang đăng nhập đổi mật khẩu
+
+**API**
+
+- `POST /auth/change-password`
+
+### 2.4 Session management
+
+**Chức năng**
+
+- Xem session đang hoạt động
+- Revoke session
+
+**API**
+
+- `GET /users/me/sessions`
+- `DELETE /users/me/sessions/{sessionId}`
+- `DELETE /users/me/sessions`
+
+---
+
+## 3. User / Broker / Profile
+
+### 3.1 Hồ sơ cá nhân
+
+**Chức năng**
+
+- Xem profile của chính mình
+- Cập nhật tên, số điện thoại, avatar, broker settings
+
+**API**
+
+- `GET /users/me`
+- `PATCH /users/me`
+- `PATCH /users/me/broker-settings`
+
+**Liên quan schema**
+
+- `users.broker_settings`
+
+### 3.2 Quản lý user trong tenant
+
+**Chức năng**
+
+- Admin xem danh sách user
+- Tạo user mới
+- Cập nhật user
+- Kích hoạt / vô hiệu hóa / khóa tài khoản
+- Phân role cho user
+
+**API**
+
+- `GET /users`
+- `POST /users`
+- `GET /users/{id}`
+- `PATCH /users/{id}`
+- `PATCH /users/{id}/status`
+- `PATCH /users/{id}/role`
+- `DELETE /users/{id}`
+
+**Ghi chú**
+
+- `DELETE` có thể là soft delete theo `deleted_at`
+
+---
+
+## 4. Role / Permission / Policy
+
+### 4.1 Quản lý role
+
+**Chức năng**
+
+- Xem danh sách role
+- Tạo role
+- Sửa role
+- Xoá role
+- Gán role cho user
+
+**API**
+
+- `GET /roles`
+- `POST /roles`
+- `GET /roles/{id}`
+- `PATCH /roles/{id}`
+- `DELETE /roles/{id}`
+- `GET /roles/{id}/users`
+- `POST /roles/{id}/users`
+- `DELETE /roles/{id}/users/{userId}`
+
+### 4.2 Quản lý permission
+
+**Chức năng**
+
+- Xem permission
+- Tạo / sửa / xoá permission
+- Gán permission cho role
+
+**API**
+
+- `GET /permissions`
+- `POST /permissions`
+- `GET /permissions/{id}`
+- `PATCH /permissions/{id}`
+- `DELETE /permissions/{id}`
+- `GET /roles/{id}/permissions`
+- `POST /roles/{id}/permissions`
+- `DELETE /roles/{id}/permissions/{permissionId}`
+
+### 4.3 Quản lý policy PBAC
+
+**Chức năng**
+
+- Xem policy theo tenant
+- Tạo policy mới
+- Cập nhật policy
+- Xoá policy
+- Kiểm tra policy theo resource/action
+
+**API**
+
+- `GET /policies`
+- `POST /policies`
+- `GET /policies/{id}`
+- `PATCH /policies/{id}`
+- `DELETE /policies/{id}`
+- `POST /policies/evaluate`
+
+### 4.4 Audit log tối thiểu
+
+**Chức năng**
+
+- Xem log thay đổi hệ thống
+- Lọc theo user, resource, thời gian
+
+**API**
+
+- `GET /audit-logs`
+- `GET /audit-logs/{id}`
+
+---
+
+## 5. Listing
+
+### 5.1 CRUD listing
+
+**Chức năng**
+
+- Tạo listing
+- Xem danh sách listing
+- Xem chi tiết listing
+- Cập nhật listing
+- Xoá listing
+- Đổi trạng thái listing
+
+**API**
+
+- `GET /listings`
+- `POST /listings`
+- `GET /listings/{id}`
+- `PATCH /listings/{id}`
+- `DELETE /listings/{id}`
+- `PATCH /listings/{id}/status`
+
+**Liên quan schema**
+
+- `listings`
+- `activity_logs`
+- `daily_stats`
+
+### 5.2 Media / ảnh / tài liệu listing
+
+**Chức năng**
+
+- Upload ảnh
+- Xoá ảnh
+- Sắp xếp media
+
+**API**
+
+- `POST /listings/{id}/media`
+- `GET /listings/{id}/media`
+- `DELETE /listings/{id}/media/{mediaId}`
+- `PATCH /listings/{id}/media/reorder`
+
+### 5.3 Tag / attribute / metadata listing
+
+**Chức năng**
+
+- Quản lý tag, thuộc tính, tiện ích, đặc tính
+- Lưu metadata cấu trúc cho search và AI
+
+**API**
+
+- `PATCH /listings/{id}/tags`
+- `PATCH /listings/{id}/attributes`
+- `PATCH /listings/{id}/geo`
+- `PATCH /listings/{id}/source`
+
+### 5.4 Import listing
+
+**Chức năng**
+
+- Import listing từ file
+- Theo dõi job import
+
+**API**
+
+- `POST /listings/import`
+- `GET /listings/import-jobs`
+- `GET /listings/import-jobs/{jobId}`
+
+**Liên quan schema**
+
+- `import_jobs`
+
+### 5.5 Listing analytics tối thiểu
+
+**Chức năng**
+
+- Theo dõi listing được xem nhiều
+- Theo dõi listing nổi bật
+
+**API**
+
+- `GET /listings/{id}/stats`
+- `GET /listings/popular`
+- `GET /listings/trending`
+
+---
+
+## 6. CRM / Client
+
+### 6.1 CRUD client
+
+**Chức năng**
+
+- Tạo client
+- Xem danh sách client
+- Xem chi tiết client
+- Cập nhật client
+- Xoá client
+- Lọc theo trạng thái, nhu cầu, ngân sách
+
+**API**
+
+- `GET /clients`
+- `POST /clients`
+- `GET /clients/{id}`
+- `PATCH /clients/{id}`
+- `DELETE /clients/{id}`
+- `GET /clients/{id}/summary`
+
+**Liên quan schema**
+
+- `clients`
+- `activity_logs`
+
+### 6.2 Ghi chú khách hàng / lịch sử tư vấn
+
+**Chức năng**
+
+- Thêm note cho client
+- Xem timeline tương tác
+- Cập nhật summary tư vấn
+
+**API**
+
+- `GET /clients/{id}/notes`
+- `POST /clients/{id}/notes`
+- `PATCH /clients/{id}/notes/{noteId}`
+- `DELETE /clients/{id}/notes/{noteId}`
+- `GET /clients/{id}/activities`
+
+### 6.3 Preference / nhu cầu khách hàng
+
+**Chức năng**
+
+- Cập nhật ngân sách, khu vực quan tâm, loại BĐS, mục tiêu mua/thuê
+- Lưu preference cho AI dùng làm context
+
+**API**
+
+- `GET /clients/{id}/preferences`
+- `PATCH /clients/{id}/preferences`
+- `POST /clients/{id}/preferences/tags`
+- `DELETE /clients/{id}/preferences/tags/{tag}`
+
+### 6.4 Gán listing cho client
+
+**Chức năng**
+
+- Gửi listing cho khách
+- Xem listing đã gửi
+- Thu hồi / đổi trạng thái send
+
+**API**
+
+- `GET /clients/{id}/listings`
+- `POST /clients/{id}/listings`
+- `PATCH /clients/{id}/listings/{clientListingId}`
+- `DELETE /clients/{id}/listings/{clientListingId}`
+
+**Liên quan schema**
+
+- `client_listings`
+
+### 6.5 Trạng thái khách hàng
+
+**Chức năng**
+
+- Chuyển trạng thái khách: new / care / viewing / closed / canceled
+
+**API**
+
+- `PATCH /clients/{id}/status`
+
+---
+
+## 7. Search / AI Search
+
+### 7.1 Tìm kiếm listing bằng filter
+
+**Chức năng**
+
+- Tìm theo giá, diện tích, loại BĐS, khu vực, trạng thái, tag
+- Sort, paginate, filter nâng cao
+
+**API**
+
+- `GET /search/listings`
+
+### 7.2 Tìm kiếm bằng ngôn ngữ tự nhiên
+
+**Chức năng**
+
+- Parse câu hỏi tự nhiên thành filter
+- Trả kết quả cùng intent
+
+**API**
+
+- `POST /search/ai`
+
+### 7.3 Lưu lịch sử search
+
+**Chức năng**
+
+- Ghi log query
+- Liên kết query với client / chat session
+- Lưu feedback của broker
+
+**API**
+
+- `GET /search/history`
+- `GET /search/history/{id}`
+- `POST /search/history/{id}/feedback`
+- `GET /search/history/{id}/feedback`
+
+**Liên quan schema**
+
+- `search_queries`
+- `search_feedback`
+
+### 7.4 Search suggestions / autocomplete
+
+**Chức năng**
+
+- Gợi ý từ khóa, khu vực, loại BĐS
+
+**API**
+
+- `GET /search/suggestions`
+- `GET /search/autocomplete`
+
+---
+
+## 8. Chat / Conversation / Memory
+
+### 8.1 Chat session
+
+**Chức năng**
+
+- Tạo session chat mới
+- Danh sách session theo broker/client
+- Xem chi tiết session
+- Đóng session
+
+**API**
+
+- `GET /chat/sessions`
+- `POST /chat/sessions`
+- `GET /chat/sessions/{sessionId}`
+- `PATCH /chat/sessions/{sessionId}`
+- `DELETE /chat/sessions/{sessionId}`
+
+**Liên quan schema**
+
+- `chat_sessions`
+
+### 8.2 Chat message
+
+**Chức năng**
+
+- Gửi tin nhắn
+- Nhận phản hồi AI
+- Lấy lịch sử message
+
+**API**
+
+- `GET /chat/sessions/{sessionId}/messages`
+- `POST /chat/sessions/{sessionId}/messages`
+- `POST /chat/sessions/{sessionId}/messages/ai`
+
+### 8.3 Summary hội thoại
+
+**Chức năng**
+
+- Tạo summary theo cụm hội thoại
+- Reset bộ đếm sau khi tóm tắt
+- Lấy summary làm context ngắn hạn
+
+**API**
+
+- `POST /chat/sessions/{sessionId}/summarize`
+- `GET /chat/sessions/{sessionId}/summary`
+- `PATCH /chat/sessions/{sessionId}/summary`
+
+### 8.4 Memory dài hạn
+
+**Chức năng**
+
+- Lưu fact quan trọng: sở thích, khu vực, ngân sách, loại BĐS
+- Truy xuất memory liên quan khi chat
+- Đồng bộ với AI memory layer
+
+**API**
+
+- `GET /memories`
+- `GET /memories/{id}`
+- `POST /memories`
+- `PATCH /memories/{id}`
+- `DELETE /memories/{id}`
+- `POST /memories/search`
+- `POST /memories/sync`
+
+**Liên quan schema**
+
+- `agent_memories` nếu được dùng trong implementation tiếp theo
+- `chat_sessions.context_json`
+- `chat_sessions.summary_text`
+
+### 8.5 Gắn chat với client / search
+
+**Chức năng**
+
+- Link session với client
+- Link session với search query
+
+**API**
+
+- `PATCH /chat/sessions/{sessionId}/client`
+- `PATCH /chat/sessions/{sessionId}/context`
+
+---
+
+## 9. Dashboard / Stats / Activity
+
+### 9.1 Dashboard tổng quan
+
+**Chức năng**
+
+- Số search, số listing active, số client
+- Hoạt động gần đây
+
+**API**
+
+- `GET /dashboard`
+- `GET /dashboard/summary`
+- `GET /dashboard/activity`
+
+### 9.2 Báo cáo theo ngày
+
+**Chức năng**
+
+- Lấy thống kê theo ngày
+- Theo metric key
+
+**API**
+
+- `GET /stats/daily`
+- `GET /stats/daily/{date}`
+- `GET /stats/metrics`
+
+**Liên quan schema**
+
+- `daily_stats`
+
+### 9.3 Activity log chung
+
+**Chức năng**
+
+- Ghi lại thao tác quan trọng
+- Xem lịch sử theo user/resource
+
+**API**
+
+- `GET /activity-logs`
+- `GET /activity-logs/{id}`
+- `POST /activity-logs`
+
+### 9.4 Tracking sự kiện nghiệp vụ
+
+**Chức năng**
+
+- Log khi search, gửi listing, tạo client
+
+**API**
+
+- `POST /events`
+- `POST /events/batch`
+
+**Ghi chú**
+
+- Có thể map sang `activity_logs` hoặc `daily_stats` tùy event type
+
+---
+
+## 10. Sync / Index Job
+
+### 10.1 Sync listing sang search index
+
+**Chức năng**
+
+- Đồng bộ listing sang index
+- Reindex theo lịch hoặc theo yêu cầu
+
+**API**
+
+- `POST /sync/listings`
+- `POST /sync/listings/{id}`
+- `POST /sync/reindex`
+- `GET /sync/jobs`
+- `GET /sync/jobs/{id}`
+
+**Liên quan schema**
+
+- `sync_jobs`
+
+### 10.2 Job monitoring
+
+**Chức năng**
+
+- Xem tiến trình job
+- Xem lỗi job
+
+**API**
+
+- `GET /jobs`
+- `GET /jobs/{id}`
+- `PATCH /jobs/{id}/retry`
+- `PATCH /jobs/{id}/cancel`
+
+---
+
+## 11. Upload / File / Media
+
+### 11.1 Upload file chung
+
+**Chức năng**
+
+- Upload ảnh, excel, tài liệu
+- Trả về URL file
+
+**API**
+
+- `POST /files/upload`
+- `POST /files/batch-upload`
+- `GET /files/{id}`
+- `DELETE /files/{id}`
+
+### 11.2 Media gallery
+
+**Chức năng**
+
+- List file theo listing/client/chat
+
+**API**
+
+- `GET /media`
+- `GET /media/{id}`
+
+---
+
+## 12. Health / System
+
+### 12.1 Healthcheck
+
+**Chức năng**
+
+- Kiểm tra backend sống/chết
+
+**API**
+
+- `GET /health`
+- `GET /health/live`
+- `GET /health/ready`
+
+### 12.2 Metadata hệ thống
+
+**Chức năng**
+
+- Lấy version, environment, build info
+
+**API**
+
+- `GET /meta`
+- `GET /version`
+
+---
+
+## 13. Checklist ưu tiên coding MVP
+
+### Bắt buộc trước
+
+- Auth / session / password reset
+- User / profile
+- Listing CRUD
+- Client CRUD
+- Search filter / AI search
+- Chat session / message / summary
+- Activity log tối thiểu
+
+### Nên làm ngay sau đó
+
+- Role / permission / policy
+- Import listing
+- Dashboard summary
+- Search history / feedback
+- Sync listing sang index
+
+### Có thể để cuối MVP
+
+- Memory layer đầy đủ
+- File gallery nâng cao
+- Job retry/cancel mở rộng
+
+---
+
+## 14. Ghi chú implementation
+
+- Endpoint nào có hậu quả dữ liệu thì nên có service riêng để test dễ hơn
+- Giữ API ngắn, nhất quán, tránh thêm route không cần thiết
+- Nếu một chức năng chưa phục vụ trực tiếp MVP thì không đưa vào file này
