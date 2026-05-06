@@ -1,0 +1,112 @@
+<mxfile host="app.diagrams.net" agent="Gemini" version="24.7.17">
+  <diagram id="realtor-ai-advanced" name="Realtor AI Advanced Use Case">
+    <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3000" pageHeight="2000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="boundary" value="Realtor AI Copilot - MVP Advanced System" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=18;align=center;verticalAlign=top;spacingTop=18;" vertex="1" parent="1">
+          <mxGeometry x="180" y="60" width="2450" height="1500" as="geometry" />
+        </mxCell>
+
+        <mxCell id="actor-broker" value="Broker" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontStyle=1;strokeColor=#111827;fontColor=#111827;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="70" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-tenant-admin" value="Tenant Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontStyle=1;strokeColor=#111827;fontColor=#111827;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="40" y="680" width="70" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-super-admin" value="Super Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontStyle=1;strokeColor=#111827;fontColor=#111827;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="2680" y="680" width="70" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc-login" value="Login / Authentication" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="boundary">
+          <mxGeometry x="1100" y="50" width="240" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc-search" value="Search Listings" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="boundary">
+          <mxGeometry x="220" y="180" width="250" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-rag" value="Semantic Search (RAG)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="boundary">
+          <mxGeometry x="540" y="120" width="230" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-nl-search" value="Natural Language Search" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="boundary">
+          <mxGeometry x="540" y="235" width="230" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc-chat" value="AI Advisory Chat" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="boundary">
+          <mxGeometry x="220" y="380" width="250" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-chat-summary" value="Conversation Summarization" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="boundary">
+          <mxGeometry x="540" y="350" width="250" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-mem0" value="Long-Term Memory Storage (Mem0)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="boundary">
+          <mxGeometry x="540" y="470" width="250" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc-crm" value="Customer Management" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="boundary">
+          <mxGeometry x="220" y="580" width="250" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-pref" value="Customer Preference Management" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="boundary">
+          <mxGeometry x="540" y="560" width="250" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc-booking" value="Viewing Booking" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="boundary">
+          <mxGeometry x="220" y="780" width="250" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-price-intel" value="Price Intelligence" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="boundary">
+          <mxGeometry x="540" y="770" width="230" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc-listing" value="Listing Operations" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="boundary">
+          <mxGeometry x="1500" y="180" width="270" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-import" value="Data Import" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="boundary">
+          <mxGeometry x="1840" y="120" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-sync" value="Search Index Sync" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="boundary">
+          <mxGeometry x="1840" y="240" width="220" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc-manage-brokers" value="Broker Management" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="boundary">
+          <mxGeometry x="1500" y="460" width="270" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-performance" value="Consultation Performance Tracking" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="boundary">
+          <mxGeometry x="1840" y="430" width="240" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc-tenants" value="Tenant Management" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="boundary">
+          <mxGeometry x="1500" y="760" width="250" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-isolation" value="Data Isolation" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="boundary">
+          <mxGeometry x="1840" y="720" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-quota" value="Quota &amp; Feature Flag Management" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="boundary">
+          <mxGeometry x="1840" y="840" width="260" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel1" style="endArrow=none;html=1;rounded=0;strokeColor=#111827;strokeWidth=1;" edge="1" parent="1" source="actor-broker" target="uc-search"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="rel2" style="endArrow=none;html=1;rounded=0;strokeColor=#111827;strokeWidth=1;" edge="1" parent="1" source="actor-broker" target="uc-chat"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="rel3" style="endArrow=none;html=1;rounded=0;strokeColor=#111827;strokeWidth=1;" edge="1" parent="1" source="actor-broker" target="uc-crm"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="rel4" style="endArrow=none;html=1;rounded=0;strokeColor=#111827;strokeWidth=1;" edge="1" parent="1" source="actor-broker" target="uc-booking"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="rel5" style="endArrow=none;html=1;rounded=0;strokeColor=#111827;strokeWidth=1;" edge="1" parent="1" source="actor-tenant-admin" target="uc-listing"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="rel6" style="endArrow=none;html=1;rounded=0;strokeColor=#111827;strokeWidth=1;" edge="1" parent="1" source="actor-tenant-admin" target="uc-manage-brokers"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="rel7" style="endArrow=none;html=1;rounded=0;strokeColor=#111827;strokeWidth=1;" edge="1" parent="1" source="actor-super-admin" target="uc-tenants"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="inc1" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-search" target="uc-rag"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="inc2" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-nl-search" target="uc-search"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="inc3" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-chat" target="uc-chat-summary"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="inc4" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-chat" target="uc-mem0"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="inc5" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-crm" target="uc-pref"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="inc6" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-price-intel" target="uc-booking"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="inc7" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-listing" target="uc-import"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="inc8" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-listing" target="uc-sync"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="inc9" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-manage-brokers" target="uc-performance"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="inc10" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-tenants" target="uc-isolation"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="inc11" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-tenants" target="uc-quota"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="inc-log-1" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=9;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-search" target="uc-login"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="inc-log-2" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=9;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-listing" target="uc-login"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="inc-log-3" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=9;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="uc-tenants" target="uc-login"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -15,14 +15,12 @@ MVP chỉ tập trung vào những chức năng đủ để:
 - Cho broker tìm listing bằng cả bộ lọc và ngôn ngữ tự nhiên
 - Lưu khách hàng, nhu cầu và lịch sử tương tác
 - Gợi ý listing phù hợp dựa trên dữ liệu thực tế
-- Đặt lịch xem nhà và theo dõi trạng thái cơ bản
-- Quản trị dữ liệu theo tenant để dùng cho nhiều sàn
+- Quản lý dữ liệu tập trung cho một sàn duy nhất
 
 ## 3. Người dùng chính
 
 - Broker: người sử dụng chính để tìm nhà, tư vấn và quản lý khách
-- Tenant Admin: quản lý dữ liệu, user và cấu hình của sàn
-- Super Admin: vận hành hệ thống, theo dõi lỗi và hiệu năng
+- Admin: quản lý dữ liệu, user và cấu hình vận hành trong cùng một hệ thống
 
 ## 4. Phạm vi MVP
 
@@ -36,7 +34,7 @@ Broker nhập truy vấn như “3 tỷ ở Thủ Đức gần trường học�
 - Kết hợp search theo điều kiện với search ngữ nghĩa
 - Xếp hạng kết quả theo mức khớp nhu cầu, giá và vị trí
 
-### 4.2 Quản lý khách hàng
+### 4.2 Quản lý khách hàng (Broker quản lý khách hàng)
 
 Lưu hồ sơ khách để broker dùng cho tư vấn và theo dõi chăm sóc.
 
@@ -84,16 +82,15 @@ Quản lý tài khoản và hồ sơ nghiệp vụ của các broker trong hệ 
 **Chức năng quản lý gồm**
 
 - Tạo, khoá, mở tài khoản broker
-- Gán broker vào tenant / sàn cụ thể
 - Phân quyền theo vai trò
 - Lưu hồ sơ broker: tên, liên hệ, trạng thái hoạt động, vai trò
-- Theo dõi hiệu suất cơ bản: số search, số khách, số booking, số listing đã gửi
+- Theo dõi hiệu suất cơ bản: số search, số khách, số listing đã gửi
 - Quản lý trạng thái làm việc: active, inactive, pending
 
 **Ý tưởng triển khai**
 
 - Broker là user chính của hệ thống
-- Tenant Admin có thể quản lý broker trong tenant của mình
+- Admin có thể quản lý broker trong hệ thống
 - Dữ liệu hiệu suất dùng cho dashboard và thống kê
 
 ### 4.5 Conversation / Chat có ngữ cảnh
@@ -101,6 +98,13 @@ Quản lý tài khoản và hồ sơ nghiệp vụ của các broker trong hệ 
 Broker có thể hỏi tiếp kiểu hội thoại mà không phải nhập lại toàn bộ điều kiện.
 
 **Ý tưởng triển khai**
+
+- Lưu lịch sử chat vào Postgres để không mất ngữ cảnh khi refresh hay restart
+- Tạo summary hội thoại theo cụm khoảng 10 lượt chat, không tóm tắt mỗi câu
+- Sau khi tóm tắt xong thì reset bộ đếm, chờ đủ 10 lượt mới tóm tắt tiếp
+- Dùng summary ngắn cho ngữ cảnh ngắn hạn, còn memory dài hạn để Mem0 quản lý qua LangGraph
+- Khi user hỏi, hệ thống lấy summary + vài tin gần nhất + memory liên quan rồi mới sinh câu trả lời
+- Chỉ lưu lại các fact thật sự đáng nhớ như sở thích, ràng buộc, khu vực quan tâm, kiểu BĐS thích
 
 ### 4.6 Price Intelligence
 
@@ -112,16 +116,7 @@ So sánh giá listing với mặt bằng khu vực để gợi ý có hợp lý 
 - Tính median/average theo loại BĐS
 - Trả về nhận định đơn giản: rẻ, hợp lý, cao hơn mặt bằng
 
-### 4.7 Booking xem nhà
-
-Broker có thể tạo lịch hẹn xem nhà và theo dõi trạng thái.
-
-**Ý tưởng triển khai**
-
-- Tạo booking gắn với listing, broker và client
-- Quản lý trạng thái: mới tạo, đã xác nhận, đã hoàn tất, hủy
-
-### 4.8 Realtime Chat cơ bản
+### 4.7 Realtime Chat cơ bản
 
 Gửi listing, trao đổi nhanh giữa broker và client.
 
@@ -130,24 +125,14 @@ Gửi listing, trao đổi nhanh giữa broker và client.
 - WebSocket hoặc realtime channel
 - Lưu message tối thiểu cho lịch sử trao đổi
 
-### 4.9 Admin Dashboard
+### 4.8 Admin Dashboard
 
-Tenant Admin xem được số lượng search, booking, listing nổi bật và hoạt động broker.
-
-**Ý tưởng triển khai**
-
-- Dashboard thống kê theo tenant
-- Metric cơ bản: số search, số booking, số user active, conversion
-
-### 4.10 Multi-tenant
-
-Một hệ thống nhưng nhiều sàn cùng dùng, dữ liệu được tách biệt.
+Admin xem được số lượng search, listing nổi bật và hoạt động broker.
 
 **Ý tưởng triển khai**
 
-- Mọi bảng quan trọng đều có `tenant_id`
-- User chỉ truy cập dữ liệu thuộc tenant của mình
-- Cấu hình riêng theo tenant: branding, feature flag, quota
+- Dashboard thống kê cho một hệ thống
+- Metric cơ bản: số search, số user active, số listing active, conversion
 
 ## 5. Kiến trúc MVP
 
@@ -160,7 +145,6 @@ Một hệ thống nhưng nhiều sàn cùng dùng, dữ liệu được tách b
 - Quản lý listing
 - Quản lý môi giới
 - Conversation module
-- Booking module
 - Analytics module
 - Sync/index pipeline
 
@@ -173,7 +157,6 @@ Một hệ thống nhưng nhiều sàn cùng dùng, dữ liệu được tách b
 
 ## 6. Dữ liệu chính cần có
 
-- Tenant
 - User
 - Broker profile
 - Client
@@ -186,7 +169,6 @@ Một hệ thống nhưng nhiều sàn cùng dùng, dữ liệu được tách b
 - Search query
 - Chat session
 - Chat message
-- Booking
 - Price insight
 - Interaction event
 
@@ -194,11 +176,11 @@ Một hệ thống nhưng nhiều sàn cùng dùng, dữ liệu được tách b
 
 ### Phase 1
 
-- Auth, tenant, listing, search, CRUD cơ bản
+- Auth, listing, search, CRUD cơ bản
 
 ### Phase 2
 
-- CRM khách hàng, chat ngữ cảnh, booking
+- CRM khách hàng, chat ngữ cảnh
 
 ### Phase 3
 
@@ -206,7 +188,7 @@ Một hệ thống nhưng nhiều sàn cùng dùng, dữ liệu được tách b
 
 ### Phase 4
 
-- Multi-tenant nâng cao, dashboard đầy đủ, AI agent
+- Dashboard đầy đủ, AI agent
 
 ## 8. Kết luận
 

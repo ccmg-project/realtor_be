@@ -1,0 +1,48 @@
+<mxfile host="app.diagrams.net" modified="2026-05-04T13:12:00.000Z" agent="Codex" version="24.7.17">
+  <diagram id="listing-share-activity" name="Activity - Gửi listing cho khách">
+    <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="main_table" value="" style="shape=table;childLayout=tableLayout;startSize=0;collapsible=0;recursiveResize=0;expand=0;strokeColor=#000000;fillColor=none;" vertex="1" parent="1"><mxGeometry x="30" y="30" width="1200" height="760" as="geometry" /></mxCell>
+        <mxCell id="header_row" value="" style="shape=tableRow;horizontal=0;startSize=0;" vertex="1" parent="main_table"><mxGeometry width="1200" height="40" as="geometry" /></mxCell>
+        <mxCell id="h1" value="BROKER" style="shape=tableCell;align=center;verticalAlign=middle;fontStyle=1;strokeColor=#000000;" vertex="1" parent="header_row"><mxGeometry width="300" height="40" as="geometry" /></mxCell>
+        <mxCell id="h2" value="LISTING UI" style="shape=tableCell;align=center;verticalAlign=middle;fontStyle=1;strokeColor=#000000;" vertex="1" parent="header_row"><mxGeometry x="300" width="300" height="40" as="geometry" /></mxCell>
+        <mxCell id="h3" value="RECOMMENDATION SERVICE" style="shape=tableCell;align=center;verticalAlign=middle;fontStyle=1;strokeColor=#000000;" vertex="1" parent="header_row"><mxGeometry x="600" width="300" height="40" as="geometry" /></mxCell>
+        <mxCell id="h4" value="CRM / MESSAGE STORE" style="shape=tableCell;align=center;verticalAlign=middle;fontStyle=1;strokeColor=#000000;" vertex="1" parent="header_row"><mxGeometry x="900" width="300" height="40" as="geometry" /></mxCell>
+        <mxCell id="content_row" value="" style="shape=tableRow;horizontal=0;startSize=0;" vertex="1" parent="main_table"><mxGeometry y="40" width="1200" height="720" as="geometry" /></mxCell>
+        <mxCell id="lane1" value="" style="shape=tableCell;strokeColor=#000000;fillColor=none;" vertex="1" parent="content_row"><mxGeometry width="300" height="720" as="geometry" /></mxCell>
+        <mxCell id="lane2" value="" style="shape=tableCell;strokeColor=#000000;fillColor=none;" vertex="1" parent="content_row"><mxGeometry x="300" width="300" height="720" as="geometry" /></mxCell>
+        <mxCell id="lane3" value="" style="shape=tableCell;strokeColor=#000000;fillColor=none;" vertex="1" parent="content_row"><mxGeometry x="600" width="300" height="720" as="geometry" /></mxCell>
+        <mxCell id="lane4" value="" style="shape=tableCell;strokeColor=#000000;fillColor=none;" vertex="1" parent="content_row"><mxGeometry x="900" width="300" height="720" as="geometry" /></mxCell>
+
+        <mxCell id="start" value="" style="ellipse;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="165" y="90" width="30" height="30" as="geometry" /></mxCell>
+        <mxCell id="a1" value="CHỌN KHÁCH TRONG CRM&#xa;VÀ MỤC TIÊU TƯ VẤN" style="rounded=1;whiteSpace=wrap;html=1;arcSize=15;strokeColor=#000000;fillColor=#ffffff;shadow=1;" vertex="1" parent="1"><mxGeometry x="85" y="145" width="190" height="75" as="geometry" /></mxCell>
+        <mxCell id="a2" value="MỞ DANH SÁCH LISTING&#xa;THEO BỘ LỌC HIỆN TẠI" style="rounded=1;whiteSpace=wrap;html=1;arcSize=15;strokeColor=#000000;fillColor=#ffffff;shadow=1;" vertex="1" parent="1"><mxGeometry x="355" y="145" width="190" height="75" as="geometry" /></mxCell>
+        <mxCell id="a3" value="LẤY PREFERENCE KHÁCH&#xa;VÀ ĐIỂM PHÙ HỢP" style="rounded=1;whiteSpace=wrap;html=1;arcSize=15;strokeColor=#000000;fillColor=#ffffff;shadow=1;" vertex="1" parent="1"><mxGeometry x="655" y="145" width="190" height="75" as="geometry" /></mxCell>
+        <mxCell id="a4" value="HIỆN TOP LISTING&#xa;KÈM LÝ DO MATCH" style="rounded=1;whiteSpace=wrap;html=1;arcSize=15;strokeColor=#000000;fillColor=#ffffff;shadow=1;" vertex="1" parent="1"><mxGeometry x="355" y="260" width="190" height="75" as="geometry" /></mxCell>
+        <mxCell id="d1" value="" style="rhombus;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="425" y="375" width="50" height="50" as="geometry" /></mxCell>
+        <mxCell id="a5" value="YÊU CẦU ĐIỀU CHỈNH&#xa;FILTER HOẶC GIÁ" style="rounded=1;whiteSpace=wrap;html=1;arcSize=15;strokeColor=#000000;fillColor=#fff8e1;shadow=1;" vertex="1" parent="1"><mxGeometry x="355" y="475" width="190" height="65" as="geometry" /></mxCell>
+        <mxCell id="a6" value="SOẠN TIN NHẮN TƯ VẤN&#xa;VÀ CHỌN KÊNH GỬI" style="rounded=1;whiteSpace=wrap;html=1;arcSize=15;strokeColor=#000000;fillColor=#ffffff;shadow=1;" vertex="1" parent="1"><mxGeometry x="655" y="260" width="190" height="75" as="geometry" /></mxCell>
+        <mxCell id="a7" value="GHI BẢNG CLIENT_LISTINGS&#xa;VÀ MESSAGE_LOGS" style="rounded=1;whiteSpace=wrap;html=1;arcSize=15;strokeColor=#000000;fillColor=#ffffff;shadow=1;" vertex="1" parent="1"><mxGeometry x="955" y="260" width="200" height="75" as="geometry" /></mxCell>
+        <mxCell id="d2" value="" style="rhombus;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="1025" y="375" width="50" height="50" as="geometry" /></mxCell>
+        <mxCell id="a8" value="TẠO NHẮC LẠI CHĂM SÓC&#xa;(FOLLOW-UP TASK)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=15;strokeColor=#000000;fillColor=#fff2f2;shadow=1;" vertex="1" parent="1"><mxGeometry x="955" y="475" width="200" height="65" as="geometry" /></mxCell>
+        <mxCell id="a9" value="CẬP NHẬT TIMELINE KHÁCH&#xa;VÀ TRẠNG THÁI LEAD" style="rounded=1;whiteSpace=wrap;html=1;arcSize=15;strokeColor=#000000;fillColor=#ffffff;shadow=1;" vertex="1" parent="1"><mxGeometry x="955" y="565" width="200" height="75" as="geometry" /></mxCell>
+        <mxCell id="end" value="" style="ellipse;shape=endState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="165" y="670" width="30" height="30" as="geometry" /></mxCell>
+
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;" edge="1" parent="1" source="start" target="a1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;" edge="1" parent="1" source="a1" target="a2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;" edge="1" parent="1" source="a2" target="a3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;" edge="1" parent="1" source="a3" target="a4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;" edge="1" parent="1" source="a4" target="d1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" value="CHƯA CHỌN" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;fontSize=10;" edge="1" parent="1" source="d1" target="a5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" value="ĐÃ CHỌN" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;fontSize=10;" edge="1" parent="1" source="d1" target="a6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;" edge="1" parent="1" source="a6" target="a7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;" edge="1" parent="1" source="a7" target="d2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" value="GỬI LỖI" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;fontSize=10;" edge="1" parent="1" source="d2" target="a8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" value="GỬI THÀNH CÔNG" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;fontSize=10;" edge="1" parent="1" source="d2" target="a9"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;" edge="1" parent="1" source="a9" target="end"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,394 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:1rem 0}
+.group{margin-bottom:1.5rem}
+.group-label{font-size:11px;font-weight:500;letter-spacing:.06em;color:var(--color-text-tertiary);text-transform:uppercase;margin-bottom:8px;padding-left:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px 14px;cursor:pointer;transition:border-color .15s}
+.card:hover{border-color:var(--color-border-secondary)}
+.card.active{border-color:var(--color-border-info);background:var(--color-background-info)}
+.card-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.tname{font-size:13px;font-weight:500;color:var(--color-text-primary);font-family:var(--font-mono)}
+.card.active .tname{color:var(--color-text-info)}
+.tdesc{font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+.card.active .tdesc{color:var(--color-text-info)}
+
+.detail-box{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px 18px;margin-top:1rem}
+.detail-hidden{display:none}
+.detail-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px;font-family:var(--font-mono)}
+.detail-role{font-size:12px;color:var(--color-text-secondary);margin-bottom:14px}
+.cols-label{font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--color-text-tertiary);margin-bottom:6px}
+.col-row{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.col-row:last-child{border-bottom:none}
+.col-name{font-size:12px;font-family:var(--font-mono);color:var(--color-text-primary);min-width:160px;flex-shrink:0}
+.col-type{font-size:11px;color:var(--color-text-tertiary);min-width:80px;flex-shrink:0}
+.col-note{font-size:12px;color:var(--color-text-secondary)}
+.pk{background:#EAF3DE;color:#3B6D11;font-size:10px;padding:1px 5px;border-radius:4px;font-weight:500}
+.fk{background:#E6F1FB;color:#185FA5;font-size:10px;padding:1px 5px;border-radius:4px;font-weight:500}
+.jb{background:#FAEEDA;color:#854F0B;font-size:10px;padding:1px 5px;border-radius:4px;font-weight:500}
+.hint{font-size:12px;color:var(--color-text-tertiary);text-align:center;margin-top:1rem}
+</style>
+<div class="wrap">
+<h2 class="sr-only">Giải thích toàn bộ các bảng trong schema Realtor AI Copilot MVP</h2>
+
+<div class="group">
+  <div class="group-label">Tenant & Auth</div>
+  <div class="grid">
+    <div class="card" onclick="show('tenants')" id="c-tenants">
+      <div class="card-top"><span class="dot" style="background:#1D9E75"></span><span class="tname">tenants</span></div>
+      <div class="tdesc">Sàn bất động sản, đơn vị thuê hệ thống</div>
+    </div>
+    <div class="card" onclick="show('users')" id="c-users">
+      <div class="card-top"><span class="dot" style="background:#1D9E75"></span><span class="tname">users</span></div>
+      <div class="tdesc">Tài khoản người dùng (broker, admin)</div>
+    </div>
+    <div class="card" onclick="show('user_sessions')" id="c-user_sessions">
+      <div class="card-top"><span class="dot" style="background:#1D9E75"></span><span class="tname">user_sessions</span></div>
+      <div class="tdesc">Quản lý refresh token & phiên đăng nhập</div>
+    </div>
+  </div>
+</div>
+
+<div class="group">
+  <div class="group-label">RBAC & PBAC</div>
+  <div class="grid">
+    <div class="card" onclick="show('roles')" id="c-roles">
+      <div class="card-top"><span class="dot" style="background:#378ADD"></span><span class="tname">roles</span></div>
+      <div class="tdesc">Vai trò trong hệ thống</div>
+    </div>
+    <div class="card" onclick="show('permissions')" id="c-permissions">
+      <div class="card-top"><span class="dot" style="background:#378ADD"></span><span class="tname">permissions</span></div>
+      <div class="tdesc">Quyền hạn chi tiết theo resource</div>
+    </div>
+    <div class="card" onclick="show('role_permissions')" id="c-role_permissions">
+      <div class="card-top"><span class="dot" style="background:#378ADD"></span><span class="tname">role_permissions</span></div>
+      <div class="tdesc">Gán quyền cho role (RBAC)</div>
+    </div>
+    <div class="card" onclick="show('policies')" id="c-policies">
+      <div class="card-top"><span class="dot" style="background:#378ADD"></span><span class="tname">policies</span></div>
+      <div class="tdesc">Chính sách điều kiện động (PBAC)</div>
+    </div>
+  </div>
+</div>
+
+<div class="group">
+  <div class="group-label">Listing & Import</div>
+  <div class="grid">
+    <div class="card" onclick="show('listings')" id="c-listings">
+      <div class="card-top"><span class="dot" style="background:#7F77DD"></span><span class="tname">listings</span></div>
+      <div class="tdesc">Nguồn hàng bất động sản</div>
+    </div>
+    <div class="card" onclick="show('import_jobs')" id="c-import_jobs">
+      <div class="card-top"><span class="dot" style="background:#7F77DD"></span><span class="tname">import_jobs</span></div>
+      <div class="tdesc">Theo dõi tiến trình import listing</div>
+    </div>
+  </div>
+</div>
+
+<div class="group">
+  <div class="group-label">CRM Khách hàng</div>
+  <div class="grid">
+    <div class="card" onclick="show('clients')" id="c-clients">
+      <div class="card-top"><span class="dot" style="background:#D85A30"></span><span class="tname">clients</span></div>
+      <div class="tdesc">Hồ sơ khách hàng của broker</div>
+    </div>
+    <div class="card" onclick="show('client_listings')" id="c-client_listings">
+      <div class="card-top"><span class="dot" style="background:#D85A30"></span><span class="tname">client_listings</span></div>
+      <div class="tdesc">Listing đã gửi cho từng khách</div>
+    </div>
+  </div>
+</div>
+
+<div class="group">
+  <div class="group-label">Chat & AI</div>
+  <div class="grid">
+    <div class="card" onclick="show('chat_sessions')" id="c-chat_sessions">
+      <div class="card-top"><span class="dot" style="background:#D4537E"></span><span class="tname">chat_sessions</span></div>
+      <div class="tdesc">Phiên hội thoại broker - AI</div>
+    </div>
+    <div class="card" onclick="show('chat_messages')" id="c-chat_messages">
+      <div class="card-top"><span class="dot" style="background:#D4537E"></span><span class="tname">chat_messages</span></div>
+      <div class="tdesc">Từng tin nhắn trong phiên chat</div>
+    </div>
+    <div class="card" onclick="show('search_queries')" id="c-search_queries">
+      <div class="card-top"><span class="dot" style="background:#D4537E"></span><span class="tname">search_queries</span></div>
+      <div class="tdesc">Log truy vấn tìm kiếm AI</div>
+    </div>
+    <div class="card" onclick="show('search_feedback')" id="c-search_feedback">
+      <div class="card-top"><span class="dot" style="background:#D4537E"></span><span class="tname">search_feedback</span></div>
+      <div class="tdesc">Phản hồi kết quả tìm kiếm</div>
+    </div>
+  </div>
+</div>
+
+<div class="group">
+  <div class="group-label">Booking & Giá</div>
+  <div class="grid">
+    <div class="card" onclick="show('bookings')" id="c-bookings">
+      <div class="card-top"><span class="dot" style="background:#BA7517"></span><span class="tname">bookings</span></div>
+      <div class="tdesc">Lịch hẹn xem nhà</div>
+    </div>
+    <div class="card" onclick="show('price_insights')" id="c-price_insights">
+      <div class="card-top"><span class="dot" style="background:#BA7517"></span><span class="tname">price_insights</span></div>
+      <div class="tdesc">Phân tích giá theo khu vực</div>
+    </div>
+  </div>
+</div>
+
+<div class="group">
+  <div class="group-label">Logs & Vận hành</div>
+  <div class="grid">
+    <div class="card" onclick="show('audit_logs')" id="c-audit_logs">
+      <div class="card-top"><span class="dot" style="background:#888780"></span><span class="tname">audit_logs</span></div>
+      <div class="tdesc">Lịch sử thay đổi quyền / dữ liệu nhạy cảm</div>
+    </div>
+    <div class="card" onclick="show('activity_logs')" id="c-activity_logs">
+      <div class="card-top"><span class="dot" style="background:#888780"></span><span class="tname">activity_logs</span></div>
+      <div class="tdesc">Log hành động nghiệp vụ</div>
+    </div>
+    <div class="card" onclick="show('daily_stats')" id="c-daily_stats">
+      <div class="card-top"><span class="dot" style="background:#888780"></span><span class="tname">daily_stats</span></div>
+      <div class="tdesc">Thống kê tổng hợp theo ngày</div>
+    </div>
+    <div class="card" onclick="show('sync_jobs')" id="c-sync_jobs">
+      <div class="card-top"><span class="dot" style="background:#888780"></span><span class="tname">sync_jobs</span></div>
+      <div class="tdesc">Đồng bộ dữ liệu sang search index</div>
+    </div>
+  </div>
+</div>
+
+<div class="detail-box detail-hidden" id="detail-panel">
+  <div class="detail-title" id="d-name"></div>
+  <div class="detail-role" id="d-role"></div>
+  <div class="cols-label">Các cột</div>
+  <div id="d-cols"></div>
+</div>
+<div class="hint" id="hint-text">Bấm vào bảng để xem chi tiết các cột</div>
+</div>
+
+<script>
+const data = {
+  tenants:{role:"Mỗi tenant là một sàn / công ty sử dụng hệ thống. Mọi dữ liệu nghiệp vụ đều gắn tenant_id vào đây.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:"Khóa chính"},
+    {n:"name",t:"VARCHAR",note:"Tên sàn"},
+    {n:"slug",t:"VARCHAR",note:"Định danh URL, unique"},
+    {n:"status",t:"VARCHAR",note:"active / inactive"},
+    {n:"logo_url",t:"TEXT",note:"URL logo sàn"},
+    {n:"settings",t:"JSONB",b:"jb",note:"Cấu hình: branding, feature flag, quota"},
+    {n:"created_at / updated_at / deleted_at",t:"TIMESTAMP",note:"Soft delete qua deleted_at"},
+  ]},
+  users:{role:"Bảng trung tâm. Chứa tất cả người dùng: Super Admin (không có tenant), Tenant Admin và Broker (có tenant). Hồ sơ broker được nhúng trong broker_settings để không cần bảng riêng.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:"Khóa chính"},
+    {n:"tenant_id",t:"BIGINT",b:"fk",note:"NULL = Super Admin, có giá trị = thuộc sàn"},
+    {n:"email",t:"VARCHAR",note:"Unique theo tenant_id"},
+    {n:"phone",t:"VARCHAR",note:"Số điện thoại"},
+    {n:"full_name",t:"VARCHAR",note:"Tên hiển thị"},
+    {n:"password_hash",t:"TEXT",note:"Mật khẩu đã hash (bcrypt)"},
+    {n:"status",t:"VARCHAR",note:"active / inactive / pending"},
+    {n:"role_id",t:"BIGINT",b:"fk",note:"Trỏ vào roles"},
+    {n:"broker_settings",t:"JSONB",b:"jb",note:"avatar, license_no, bio, experience_years, working_status..."},
+    {n:"created_at / updated_at / deleted_at",t:"TIMESTAMP",note:"Soft delete"},
+  ]},
+  user_sessions:{role:"Quản lý phiên đăng nhập và refresh token. Cho phép revoke token (đăng xuất mọi thiết bị) mà không cần invalidate JWT.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"user_id",t:"BIGINT",b:"fk",note:"Trỏ vào users"},
+    {n:"tenant_id",t:"BIGINT",b:"fk",note:"Để query nhanh theo tenant"},
+    {n:"refresh_token_hash",t:"TEXT",note:"Hash của refresh token (không lưu plain text)"},
+    {n:"device_info",t:"JSONB",b:"jb",note:"OS, browser, app version"},
+    {n:"ip_address",t:"INET",note:"IP đăng nhập"},
+    {n:"user_agent",t:"TEXT",note:"Browser / app string"},
+    {n:"expires_at",t:"TIMESTAMP",note:"Thời hạn token"},
+    {n:"revoked_at",t:"TIMESTAMP",note:"NULL = còn hiệu lực, có giá trị = đã thu hồi"},
+  ]},
+  roles:{role:"Danh sách vai trò. is_system=true là role hệ thống không được xóa. tenant_id=NULL là role toàn cục (SUPER_ADMIN).",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id",t:"BIGINT",b:"fk",note:"NULL = role hệ thống"},
+    {n:"code",t:"VARCHAR",note:"SUPER_ADMIN / TENANT_ADMIN / BROKER"},
+    {n:"name",t:"VARCHAR",note:"Tên hiển thị"},
+    {n:"description",t:"TEXT",note:"Mô tả vai trò"},
+    {n:"is_system",t:"BOOLEAN",note:"TRUE = không được xóa qua UI"},
+  ]},
+  permissions:{role:"Kho quyền hạn chi tiết. Mỗi permission = 1 resource + 1 action. Không gắn tenant vì là cấu hình hệ thống.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"code",t:"VARCHAR",note:"VD: listing.create, client.read"},
+    {n:"resource",t:"VARCHAR",note:"listing / client / booking / role..."},
+    {n:"action",t:"VARCHAR",note:"create / read / update / delete / manage"},
+    {n:"description",t:"TEXT",note:"Giải thích quyền"},
+  ]},
+  role_permissions:{role:"Bảng nối role ↔ permission. Đây là RBAC core: role BROKER được gán những permission gì. effect='deny' dùng để chặn quyền cụ thể.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"role_id",t:"BIGINT",b:"fk",note:"Trỏ vào roles"},
+    {n:"permission_id",t:"BIGINT",b:"fk",note:"Trỏ vào permissions"},
+    {n:"effect",t:"VARCHAR",note:"allow (mặc định) hoặc deny"},
+  ]},
+  policies:{role:"PBAC — chính sách điều kiện động. Không chỉ 'được làm gì' mà còn 'trong điều kiện nào'. VD: broker chỉ được sửa client của chính mình (scope=own).",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id",t:"BIGINT",b:"fk",note:"NULL = policy toàn hệ thống"},
+    {n:"name",t:"VARCHAR",note:"Tên policy"},
+    {n:"effect",t:"VARCHAR",note:"allow / deny"},
+    {n:"resource",t:"VARCHAR",note:"Tài nguyên áp dụng"},
+    {n:"actions",t:"JSONB",b:"jb",note:'["create","read","update","delete"]'},
+    {n:"conditions",t:"JSONB",b:"jb",note:'{"scope":"own"} / {"scope":"tenant"} / {"scope":"global"}'},
+    {n:"target_type",t:"VARCHAR",note:"role / user / group"},
+    {n:"target_id",t:"BIGINT",note:"ID của role/user được áp dụng policy"},
+  ]},
+  listings:{role:"Bảng nguồn hàng BĐS. Thay vì 5–6 bảng con, toàn bộ media/tags/attributes/geo đều gộp vào JSONB để giảm join. view_count đếm lượt listing được gửi cho khách.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id",t:"BIGINT",b:"fk",note:"Thuộc sàn nào"},
+    {n:"created_by / updated_by",t:"BIGINT",b:"fk",note:"User thao tác"},
+    {n:"owner_user_id",t:"BIGINT",b:"fk",note:"Broker chủ sở hữu listing"},
+    {n:"title",t:"VARCHAR",note:"Tiêu đề listing"},
+    {n:"price / area",t:"NUMERIC",note:"Giá và diện tích"},
+    {n:"listing_type",t:"VARCHAR",note:"sale / rent"},
+    {n:"property_type",t:"VARCHAR",note:"apartment / house / land..."},
+    {n:"status",t:"VARCHAR",note:"draft / active / inactive / sold / rented"},
+    {n:"address_text",t:"TEXT",note:"Địa chỉ dạng text"},
+    {n:"geo",t:"JSONB",b:"jb",note:'{"lat":10.85,"lng":106.77}'},
+    {n:"tags",t:"JSONB",b:"jb",note:'["near_school","high_floor"]'},
+    {n:"attributes",t:"JSONB",b:"jb",note:'{"bedrooms":2,"bathrooms":1,"legal_status":"so hong"}'},
+    {n:"media",t:"JSONB",b:"jb",note:'[{"url":"...","type":"image"}]'},
+    {n:"source_type / source_ref",t:"VARCHAR",note:"manual / import / api, mã nguồn gốc"},
+    {n:"view_count",t:"INT",note:"Số lần listing được gửi/xem"},
+  ]},
+  import_jobs:{role:"Theo dõi các job import listing từ file CSV/Excel hoặc API ngoài. Biết được job nào đang chạy, thành công bao nhiêu dòng, lỗi ở đâu.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id",t:"BIGINT",b:"fk",note:""},
+    {n:"created_by",t:"BIGINT",b:"fk",note:"Ai trigger import"},
+    {n:"source_type",t:"VARCHAR",note:"csv / excel / api"},
+    {n:"file_url",t:"TEXT",note:"Đường dẫn file upload"},
+    {n:"status",t:"VARCHAR",note:"pending / running / done / failed"},
+    {n:"total_rows / success_rows / failed_rows",t:"INT",note:"Thống kê kết quả"},
+    {n:"result_json",t:"JSONB",b:"jb",note:"Chi tiết lỗi từng dòng"},
+    {n:"error_message",t:"TEXT",note:"Lỗi chung nếu job fail"},
+  ]},
+  clients:{role:"Hồ sơ khách hàng của broker. Không tách bảng riêng cho preference/notes/interactions — tất cả gộp vào JSONB để đọc trong 1 query. AI dùng preference_json làm context.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id",t:"BIGINT",b:"fk",note:""},
+    {n:"broker_user_id",t:"BIGINT",b:"fk",note:"Broker phụ trách"},
+    {n:"full_name / phone / email",t:"VARCHAR",note:"Thông tin liên hệ"},
+    {n:"customer_type",t:"VARCHAR",note:"buyer / seller / investor"},
+    {n:"goal_type",t:"VARCHAR",note:"buy / rent / invest"},
+    {n:"budget_min / budget_max",t:"NUMERIC",note:"Ngân sách khách"},
+    {n:"status",t:"VARCHAR",note:"new / care / viewing / booked / closed / cancelled"},
+    {n:"summary",t:"TEXT",note:"Tóm tắt tự do của broker"},
+    {n:"preference_json",t:"JSONB",b:"jb",note:'{"area":"Thu Duc","property_type":"apartment","near":"school"}'},
+    {n:"interaction_json",t:"JSONB",b:"jb",note:'{"last_contact":"2026-05-01","touch_count":3}'},
+  ]},
+  client_listings:{role:"Bảng nối client ↔ listing: listing nào đã gửi cho khách nào, qua broker nào, kèm message và trạng thái. Giúp AI biết khách đã xem gì để không gửi trùng.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id",t:"BIGINT",b:"fk",note:""},
+    {n:"client_id",t:"BIGINT",b:"fk",note:"Khách nhận listing"},
+    {n:"listing_id",t:"BIGINT",b:"fk",note:"Listing được gửi"},
+    {n:"broker_user_id",t:"BIGINT",b:"fk",note:"Broker gửi"},
+    {n:"message",t:"TEXT",note:"Lời nhắn kèm listing"},
+    {n:"status",t:"VARCHAR",note:"sent / viewed / interested / rejected"},
+  ]},
+  chat_sessions:{role:"Mỗi session là một chuỗi hội thoại giữa broker và AI. summary_text lưu tóm tắt ngắn để không phải load toàn bộ tin nhắn khi AI cần context. context_json lưu state hiện tại.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id",t:"BIGINT",b:"fk",note:""},
+    {n:"broker_user_id",t:"BIGINT",b:"fk",note:"Broker chủ phiên"},
+    {n:"client_id",t:"BIGINT",b:"fk",note:"Khách liên quan (nullable)"},
+    {n:"title",t:"VARCHAR",note:"Tên phiên, tự đặt hoặc AI sinh"},
+    {n:"status",t:"VARCHAR",note:"active / archived"},
+    {n:"summary_text",t:"TEXT",note:"Tóm tắt cuộc hội thoại (cập nhật sau mỗi ~10 lượt)"},
+    {n:"context_json",t:"JSONB",b:"jb",note:'{"current_intent":"search","last_results":[1,2]}'},
+  ]},
+  chat_messages:{role:"Từng tin nhắn trong phiên chat. sender_type phân biệt broker / ai / system. metadata chứa data đính kèm như listing card, search results.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"session_id",t:"BIGINT",b:"fk",note:"Thuộc phiên nào"},
+    {n:"sender_type",t:"VARCHAR",note:"broker / ai / system"},
+    {n:"sender_user_id",t:"BIGINT",b:"fk",note:"NULL nếu là AI"},
+    {n:"message_type",t:"VARCHAR",note:"text / listing_card / search_result / system"},
+    {n:"content",t:"TEXT",note:"Nội dung tin nhắn"},
+    {n:"metadata",t:"JSONB",b:"jb",note:"Dữ liệu đính kèm (listing IDs, filter params...)"},
+  ]},
+  search_queries:{role:"Log mọi truy vấn tìm kiếm. Dùng để phân tích hành vi, cải thiện AI và làm context cho gợi ý. session_id liên kết với chat để AI biết search này thuộc cuộc hội thoại nào.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id / broker_user_id / client_id",t:"BIGINT",b:"fk",note:"Ai search, cho khách nào"},
+    {n:"session_id",t:"BIGINT",b:"fk",note:"Thuộc phiên chat nào (nullable)"},
+    {n:"query_text",t:"TEXT",note:"Câu hỏi gốc: '3 tỷ Thủ Đức gần trường'"},
+    {n:"parsed_filters",t:"JSONB",b:"jb",note:'{"price_max":3e9,"district":"Thu Duc","near":"school"}'},
+    {n:"intent",t:"VARCHAR",note:"search_property / compare_price / ask_advice..."},
+  ]},
+  search_feedback:{role:"Phản hồi của broker với từng kết quả tìm kiếm. Dùng để train/fine-tune ranking model và cải thiện độ chính xác gợi ý AI.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"search_query_id",t:"BIGINT",b:"fk",note:"Trỏ về truy vấn gốc"},
+    {n:"listing_id",t:"BIGINT",b:"fk",note:"Listing nào nhận feedback"},
+    {n:"feedback_type",t:"VARCHAR",note:"click / like / dislike / send_to_client / ignore"},
+  ]},
+  bookings:{role:"Lịch hẹn xem nhà, nối ba chiều: listing + broker + client. Broker tạo booking, theo dõi status để follow-up.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id",t:"BIGINT",b:"fk",note:""},
+    {n:"listing_id",t:"BIGINT",b:"fk",note:"Xem nhà nào"},
+    {n:"broker_user_id",t:"BIGINT",b:"fk",note:"Broker dẫn đi xem"},
+    {n:"client_id",t:"BIGINT",b:"fk",note:"Khách xem nhà"},
+    {n:"scheduled_at",t:"TIMESTAMP",note:"Thời gian hẹn"},
+    {n:"status",t:"VARCHAR",note:"new / confirmed / done / cancelled"},
+    {n:"note",t:"TEXT",note:"Ghi chú nội bộ"},
+  ]},
+  price_insights:{role:"Dữ liệu phân tích giá theo khu vực. AI dùng để so sánh giá listing với mặt bằng chung và trả về nhận định: rẻ / hợp lý / cao.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id",t:"BIGINT",b:"fk",note:""},
+    {n:"listing_id",t:"BIGINT",b:"fk",note:"Listing được phân tích (nullable)"},
+    {n:"area_scope",t:"VARCHAR",note:"Khu vực: 'Thu Duc', 'Q9'..."},
+    {n:"property_type",t:"VARCHAR",note:"apartment / house / land"},
+    {n:"insight_label",t:"VARCHAR",note:"cheap / fair / expensive"},
+    {n:"data",t:"JSONB",b:"jb",note:'{"avg_price":4.5e9,"median":4.2e9,"price_per_sqm":62e6}'},
+  ]},
+  audit_logs:{role:"Ghi lại mọi thay đổi liên quan đến quyền, role, policy và dữ liệu nhạy cảm. before_json / after_json cho phép rollback hoặc điều tra sự cố.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id / actor_user_id",t:"BIGINT",b:"fk",note:"Ai làm, trong tenant nào"},
+    {n:"action",t:"VARCHAR",note:"Hành động: update_role, delete_policy..."},
+    {n:"resource_type / resource_id",t:"VARCHAR / BIGINT",note:"Tài nguyên bị thay đổi"},
+    {n:"before_json",t:"JSONB",b:"jb",note:"Trạng thái trước khi thay đổi"},
+    {n:"after_json",t:"JSONB",b:"jb",note:"Trạng thái sau khi thay đổi"},
+  ]},
+  activity_logs:{role:"Log nhẹ hơn audit_logs. Ghi mọi hành động nghiệp vụ thông thường: tạo client, gửi listing, đặt booking. Dùng cho dashboard và phân tích hành vi broker.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id / user_id",t:"BIGINT",b:"fk",note:""},
+    {n:"action",t:"VARCHAR",note:"create / send / book / update..."},
+    {n:"resource_type / resource_id",t:"VARCHAR / BIGINT",note:"client / listing / booking + ID"},
+    {n:"metadata",t:"JSONB",b:"jb",note:'{"client_id":1,"source":"manual"}'},
+  ]},
+  daily_stats:{role:"Bảng aggregate tổng hợp theo ngày. Job chạy hàng đêm đọc activity_logs và ghi vào đây. Admin dashboard query bảng này thay vì query trực tiếp log.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id",t:"BIGINT",b:"fk",note:""},
+    {n:"stat_date",t:"DATE",note:"Ngày thống kê"},
+    {n:"metric_key",t:"VARCHAR",note:"search_count / booking_count / active_user_count..."},
+    {n:"metric_value",t:"NUMERIC",note:"Giá trị metric"},
+    {n:"dimension_json",t:"JSONB",b:"jb",note:'{"broker_id":3} — phân tách theo chiều nào'},
+  ]},
+  sync_jobs:{role:"Theo dõi job đồng bộ dữ liệu từ Postgres sang search index (Elasticsearch / pgvector). Đảm bảo listing mới/cập nhật được index kịp thời cho AI search.",cols:[
+    {n:"id",t:"BIGSERIAL",b:"pk",note:""},
+    {n:"tenant_id",t:"BIGINT",b:"fk",note:""},
+    {n:"job_type",t:"VARCHAR",note:"listing_sync / client_sync..."},
+    {n:"source_table",t:"VARCHAR",note:"Bảng nguồn: listings"},
+    {n:"target_index",t:"VARCHAR",note:"Index đích: listing_index"},
+    {n:"status",t:"VARCHAR",note:"pending / running / done / failed"},
+    {n:"total / processed / failed_records",t:"INT",note:"Tiến trình xử lý"},
+    {n:"error_message",t:"TEXT",note:"Lỗi nếu có"},
+  ]},
+};
+
+let current = null;
+function show(key){
+  if(current) document.getElementById('c-'+current).classList.remove('active');
+  current = key;
+  document.getElementById('c-'+key).classList.add('active');
+  const t = data[key];
+  document.getElementById('d-name').textContent = key;
+  document.getElementById('d-role').textContent = t.role;
+  const colsEl = document.getElementById('d-cols');
+  colsEl.innerHTML = t.cols.map(c=>`
+    <div class="col-row">
+      <span class="col-name">${c.n}${c.b?` <span class="${c.b}">${c.b.toUpperCase()}</span>`:''}</span>
+      <span class="col-type">${c.t}</span>
+      <span class="col-note">${c.note}</span>
+    </div>`).join('');
+  document.getElementById('detail-panel').classList.remove('detail-hidden');
+  document.getElementById('hint-text').style.display='none';
+}
+</script>

@@ -1,45 +1,151 @@
 # Kế hoạch làm việc
 
 ## Mục tiêu
+
 Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sau đó bổ sung hướng thiết kế database và các sơ đồ cần thiết để bắt đầu triển khai dự án.
 
 ## Phạm vi
+
 - Giữ đủ chức năng chính của hệ thống
 - Thêm ý tưởng triển khai cho từng chức năng
 - Bổ sung thiết kế dữ liệu, ERD, Mermaid và danh sách diagram cần có
 - Ưu tiên hướng đi thực tế, tránh over-engineering
 
 ## Phases
+
 ### Phase 1 - Chuẩn hóa tài liệu MVP
+
 - Rút gọn HLR hiện tại
 - Viết lại theo cấu trúc dễ đọc, tập trung MVP
 - Ghi rõ ý tưởng triển khai cho từng chức năng
 
 ### Phase 2 - Thiết kế database và ERD
+
 - Xác định entities chính
 - Mô tả quan hệ giữa các bảng
 - Chuẩn bị sơ đồ ERD dạng Mermaid
 
 ### Phase 3 - Thiết kế diagram phân tích
-- Use Case Diagram
+
+- Use Case Diagram tổng quan
+- Use Case Diagram chi tiết theo module
 - Class Diagram
 - Sequence Diagram
 - Activity Diagram
 
+#### Phase 3A - Plan use case diagram theo module
+
+- Search module
+- CRM / Customer module
+- Listing module
+- Chat / Memory module
+- Admin / Permission module
+
+### Cập nhật phạm vi MVP mới
+
+- MVP hiện tại theo hướng single-tenant (một sàn duy nhất)
+- Loại khỏi phạm vi MVP: Booking và Multi-tenant
+
+#### Quy tắc cho từng use case diagram
+
+- Mỗi module phải có 1 use case diagram riêng nếu số chức năng đủ lớn
+- Phải chỉ rõ actor chính của module
+- Phải chỉ rõ use case bắt buộc bằng `<<include>>`
+- Phải chỉ rõ use case mở rộng bằng `<<extend>>`
+- Không trộn quá nhiều module vào một sơ đồ nếu làm sơ đồ khó đọc
+
+#### Mục tiêu đầu ra của Phase 3A
+
+- Danh sách use case chi tiết cho từng module
+- Danh sách include/extend tương ứng
+- Thứ tự ưu tiên vẽ theo mức độ quan trọng MVP
+
 ### Phase 4 - Hoàn thiện bộ tài liệu khởi đầu dự án
+
 - Tổng hợp thành một bản dễ dùng cho coding
 - Đảm bảo có thể làm nền cho backend/frontend/database
 
+### Phase 5 - Cập nhật cấu trúc dự án FastAPI + LLM
+
+- Chuẩn hóa lại skeleton dự án theo FastAPI native style + dependency injection
+- Tách rõ `api/`, `services/`, `orchestrator/`, `repositories/`, `policies/`, `infrastructure/`
+- Bám sát phạm vi MVP Realtor AI và schema database hiện có
+- Làm rõ flow `/chat`, `/search`, `/clients`, `/listings` để phục vụ triển khai thực tế
+
+#### Mục tiêu đầu ra của Phase 5
+
+- Có một tài liệu cấu trúc dự án đủ rõ để bắt đầu code
+- Service layer được mô tả riêng, không bị trộn với orchestrator
+- Kiến trúc thể hiện đầy đủ auth, RBAC/PBAC, tenant isolation, audit, jobs và analytics
+
 ## Nguyên tắc
+
 - Không đưa chi tiết kỹ thuật quá sớm nếu chưa cần cho MVP
 - Luôn tách rõ chức năng nào thuộc MVP, chức năng nào để sau
 - Mọi bổ sung diagram phải phục vụ trực tiếp cho việc triển khai
 
 ## Trạng thái
+
 - Phase 1: hoàn tất
-- Phase 2: đang chuẩn bị
-- Phase 3: chưa bắt đầu
+- Phase 2: hoàn tất (schema MVP đã có)
+- Phase 3: đang thực hiện (đã có use case + activity chính)
 - Phase 4: chưa bắt đầu
 
+## Bổ sung sau yêu cầu mới
+
+### Phase 3B - Inventory chức năng và API theo module
+
+- Đọc lại toàn bộ tài liệu `docs/` và `docs/Realtor_AI_HLR_MVP.md`
+- Thống kê đầy đủ module, chức năng, API dự kiến
+- Ghi rõ chức năng nào thuộc MVP, chức năng nào để sau
+- Tạo file inventory để dùng trực tiếp khi code
+- Cập nhật tiến trình vào `docs/plan/progress.md`
+
+### Trạng thái Phase 3B
+
+- Đã hoàn tất bản inventory đầu tiên tại `docs/plan/api_inventory.md`
+- Cần review lại nếu sau này có thay đổi phạm vi MVP hoặc tách controller/service chi tiết hơn
+
 ## Ghi chú
+
 Bản làm việc hiện tại đang nằm trong `docs/` để dễ tiếp tục và tái sử dụng giữa các session.
+
+## Cập nhật mới - Phần chat có ngữ cảnh (Mem0 + LangGraph)
+
+### Mục tiêu bổ sung
+
+- Tích hợp kiến thức đã nghiên cứu về Mem0 vào phần chat có ngữ cảnh của MVP
+- Mô tả rõ cách summary hội thoại, memory dài hạn và cập nhật bộ nhớ hoạt động cùng nhau
+- Giữ thiết kế đơn giản, không tách quá nhiều lớp không cần thiết
+
+### Phạm vi cập nhật
+
+- `docs/Realtor_AI_HLR_MVP.md` tại phần 4.5 Conversation / Chat có ngữ cảnh
+- Ghi chú cách summary theo cụm khoảng 10 lượt chat rồi reset bộ đếm
+- Ghi chú cách Mem0/LangGraph xử lý memory dài hạn tách khỏi summary
+
+### Trạng thái mới
+
+- Chat có ngữ cảnh: đang chuẩn bị cập nhật
+- Cần phản ánh rõ trong tài liệu MVP trước khi sang bước database/ERD nếu phần chat ảnh hưởng schema
+
+## Cập nhật mới - Activity Diagram theo module chính
+
+### Mục tiêu bổ sung
+
+- Bổ sung activity diagram chi tiết cho các flow MVP quan trọng để làm tài liệu bám flow code.
+- Dùng chung style với `docs/diagram/activity_diagram/demo2.drawio` để giữ tính nhất quán.
+
+### Phạm vi cập nhật
+
+- Duy trì `search_activity.drawio` cho luồng tìm kiếm.
+- Thêm các flow còn thiếu trong `docs/diagram/activity_diagram/`:
+  - `crm_client_activity.drawio`
+  - `listing_share_activity.drawio`
+  - `booking_activity.drawio`
+  - `chat_context_activity.drawio`
+  - `tenant_user_admin_activity.drawio`
+
+### Trạng thái mới
+
+- Bộ activity diagram chính của MVP: đã có bản v1 đủ chi tiết để đọc flow nghiệp vụ và định hướng code.

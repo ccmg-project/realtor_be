@@ -1,26 +1,105 @@
 # Tiến độ
 
 ## Session 1
+
 - Đã tạo bộ planning-with-files bằng tiếng Việt trong `docs/plan/`
 - Đã chuyển nội dung HLR sang dạng markdown đọc được
 - Đã chuẩn hóa lại bố cục `docs/Realtor_AI_HLR.md`
 - Đã cập nhật `findings.md` với đánh giá sơ bộ
 
 ## Session 2
+
 - Đã đọc lại file HLR sau khi người dùng đổi định dạng
 - Đã xác định tài liệu có thể đọc và phân tích được
 - Đã ghi nhận rằng tài liệu có xu hướng đưa quá nhiều giải pháp kỹ thuật ngay ở HLR
 
 ## Session 3
+
 - Đã rút gọn HLR thành bản MVP clean hơn tại `docs/Realtor_AI_HLR_MVP.md`
 - Đã bổ sung danh sách chức năng chính kèm ý tưởng triển khai cho từng chức năng
 - Đã chuẩn bị kế hoạch tiếp theo cho database, ERD và các diagram phân tích
 
 ## Session 4
-- Đã cập nhật `docs/Realtor_AI_HLR.md` với độ ưu tiên `0/1/2` cho từng phần
-- Đã phân biệt rõ phần nào nên vào MVP, phần nào để sau
-- Đã giữ cấu trúc tài liệu gốc nhưng thêm chú thích ưu tiên để dễ ra quyết định
 
-## Việc tiếp theo
-- Nếu cần, tiếp tục tách HLR thành backlog MVP chi tiết hơn
-- Hoặc chuyển sang thiết kế database / ERD theo các mục ưu tiên `0`
+- Đã chốt schema MVP cuối cùng vào `docs/database/schema.sql`
+- Đã thêm seed data mẫu để dễ vẽ bảng và thử query
+- Đã thêm README mô tả phạm vi schema tại `docs/database/README.md`
+- Đã bổ sung các thành phần còn thiếu: `user_sessions`, `daily_stats`, `import_jobs`, `search_queries.session_id`, `agent_memories`, `view_count`
+
+## Session 5
+
+- Đã rà lại `docs/Realtor_AI_HLR_MVP.md` và `docs/plan/` theo yêu cầu xác định sơ đồ còn thiếu
+- Đã bổ sung danh sách sơ đồ cần vẽ còn thiếu vào `findings.md`
+- Cần dùng danh sách này để chốt phạm vi diagram trước khi sang bước vẽ chi tiết
+
+## Session 6
+
+- Đã tạo file draw.io import được cho use case diagram tại `docs/diagram/use_case_diagram/realtor_ai_usecase.drawio`
+- Đã phân màu khác nhau cho 3 nhóm user: Broker, Tenant Admin, Super Admin
+- Đã cập nhật `findings.md` để ghi nhận file sơ đồ đã tạo
+
+## Session 7
+
+- Đã lên plan chi tiết để tách use case diagram theo từng module
+- Đã bổ sung yêu cầu rõ ràng về `<<include>>` và `<<extend>>` trong `task_plan.md`
+- Đã ghi nhận rằng nên tách diagram theo module để dễ đọc và đúng phạm vi MVP
+- Đã bắt đầu soạn các file diagram riêng cho từng module
+- Đã tạo các file: `search_module_usecase.drawio`, `crm_module_usecase.drawio`, `listing_module_usecase.drawio`, `booking_module_usecase.drawio`, `chat_memory_module_usecase.drawio`, `tenant_module_usecase.drawio`
+
+## Session 8
+
+- Đã vẽ lại các use case module theo style UML chuyên nghiệp, gần với bố cục ảnh mẫu người dùng cung cấp
+- Đã chuẩn hóa system boundary, actor, oval use case, và đường `<<include>>` / `<<extend>>`
+- Cần bổ sung thêm module `admin_permission_module_usecase.drawio` nếu tiếp tục hoàn thiện bộ diagram chi tiết
+
+## Session 9
+
+- Đã lấy `booking_module_usecase.drawio` làm chuẩn XML cho Draw.io
+- Đã sửa lại toàn bộ file use case module trong `docs/diagram/use_case_diagram/` theo chuẩn: actor-solid line, include/extend là edge có label trực tiếp
+- Đã bỏ mô hình label text rời, chuyển hoàn toàn sang value của edge để ổn định khi kéo thả trong Draw.io
+- Các file đã đồng bộ lại: `booking_module_usecase.drawio`, `search_module_usecase.drawio`, `crm_module_usecase.drawio`, `listing_module_usecase.drawio`, `chat_memory_module_usecase.drawio`, `tenant_module_usecase.drawio`
+
+## Session 10
+
+- Đã sửa lại `listing_module_usecase.drawio` theo đúng style chuẩn UML của bộ diagram
+- Đã thêm mới `admin_permission_module_usecase.drawio` cho nhóm quản trị phân quyền
+- Đã giữ bộ diagram use case theo cùng một layout thống nhất để dễ import và chỉnh trong Draw.io
+
+## Session 11
+
+- Đã tiếp tục theo hướng `planning-with-files`: đọc lại `task_plan.md`, `findings.md`, `progress.md` trước khi làm.
+- Đã đối chiếu `docs/Realtor_AI_HLR_MVP.md` để chọn các luồng chính cần ưu tiên cho activity diagram.
+- Đã dùng `docs/diagram/activity_diagram/demo2.drawio` làm chuẩn style và tạo thêm các file:
+  - `docs/diagram/activity_diagram/crm_client_activity.drawio`
+  - `docs/diagram/activity_diagram/listing_share_activity.drawio`
+  - `docs/diagram/activity_diagram/booking_activity.drawio`
+  - `docs/diagram/activity_diagram/chat_context_activity.drawio`
+  - `docs/diagram/activity_diagram/tenant_user_admin_activity.drawio`
+- Các sơ đồ đã có decision node, branch lỗi, và phân tách swimlane rõ để hỗ trợ đọc flow và bám code khi triển khai.
+
+## Session 12
+
+- Đã cập nhật `docs/Realtor_AI_HLR_MVP.md` theo scope MVP mới: single-tenant (một sàn duy nhất).
+- Đã loại khỏi tài liệu MVP các phần liên quan Booking và Multi-tenant.
+- Đã đồng bộ ghi chú phạm vi mới vào `docs/plan/task_plan.md` và `docs/plan/findings.md`.
+
+## Session 13
+
+- Đã đọc lại `docs/` và `docs/Realtor_AI_HLR_MVP.md` để chuẩn hóa lại toàn bộ chức năng theo module.
+- Đã tạo file inventory API / chức năng tại `docs/plan/api_inventory.md`.
+- File mới bao phủ các module: auth, user, permission, tenant, listing, CRM, search, chat/memory, analytics, activity log, sync/job, file upload, system health.
+- Đã giữ inventory ở trạng thái gọn hơn và loại bỏ `booking` + `price-insight` theo yêu cầu mới.
+
+## Session 14
+
+- Đã chuẩn hoá lại `docs/plan/api_inventory.md` theo hướng code-friendly, sát nguyên tắc `/karpathy-guidelines`.
+- Cấu trúc mới chia rõ `MVP` và `Later`, ưu tiên CRUD trước rồi mới đến action route.
+- Đã loại bỏ toàn bộ module/API liên quan `booking` và `price-insight` khỏi inventory.
+- Đã thêm phần coding rules để dùng trực tiếp khi implement backend/frontend.
+
+## Session 15
+
+- Đã cập nhật `docs/plan/task_plan.md` để phản ánh hướng kiến trúc FastAPI native style + dependency injection cho Realtor AI Copilot.
+- Đã bổ sung Phase 5 cho việc chuẩn hóa cấu trúc dự án theo `api/`, `services/`, `orchestrator/`, `repositories/`, `policies/`, `infrastructure/`.
+- Đã ghi rõ mục tiêu làm sáng tỏ flow `/chat`, `/search`, `/clients`, `/listings` để phục vụ triển khai thực tế.
+- Đã giữ `docs/plan/` làm nơi theo dõi tiến độ và kế hoạch triển khai dự án.
