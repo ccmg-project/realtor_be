@@ -1,0 +1,41 @@
+"""Application configuration settings."""
+from functools import lru_cache
+from typing import List
+
+from dotenv import load_dotenv
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+load_dotenv()
+
+
+class Settings(BaseSettings):
+    app_name: str = "Realtor AI Copilot"
+    app_version: str = "1.0.0"
+    debug: bool = True
+    api_v1_prefix: str = "/api/v1"
+    host: str = "0.0.0.0"
+    port: int = 8000
+    log_level: str = "INFO"
+    allowed_origins: List[str] = Field(default_factory=lambda: ["*"])
+
+    model_config = SettingsConfigDict(case_sensitive=False)
+
+    @field_validator("allowed_origins", mode="before")
+    @classmethod
+    def parse_allowed_origins(cls, value):
+        if isinstance(value, str):
+            stripped = value.strip()
+            if not stripped:
+                return []
+            return [item.strip() for item in stripped.split(",") if item.strip()]
+        return value
+
+
+@lru_cache()
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()
