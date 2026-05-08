@@ -131,11 +131,11 @@ Xây dựng lớp config và dependency injection đủ để các module sau n�
 - Không hardcode secret hoặc config nhạy cảm trong code.
 
 ### Checklist theo dõi
-- [ ] Tạo `Settings` theo pattern thống nhất với `ref/app/config/settings.py`
-- [ ] Có `get_settings()` cache được cấu hình
-- [ ] Có chỗ parse list config từ env/.env khi cần
-- [ ] Thiết lập dependency provider cơ bản cho app
-- [ ] Chuẩn bị hook cho user/tenant/policy dependency sau này
+- [x] Tạo `Settings` theo pattern thống nhất với `ref/app/config/settings.py`
+- [x] Có `get_settings()` cache được cấu hình
+- [x] Có chỗ parse list config từ env/.env khi cần
+- [x] Thiết lập dependency provider cơ bản cho app
+- [x] Chuẩn bị hook cho user/tenant/policy dependency sau này
 
 ### Implementation notes
 - Ưu tiên `pydantic-settings` hoặc pattern tương đương nếu dự án đã dùng Pydantic.
