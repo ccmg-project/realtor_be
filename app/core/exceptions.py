@@ -7,10 +7,6 @@ class AppError(Exception):
     """Base application error."""
 
 
-class HealthCheckError(AppError):
-    """Raised when health check fails."""
-
-
 class NotFoundError(HTTPException):
     """Raised when a requested resource is not found."""
 

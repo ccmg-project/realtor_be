@@ -1,3 +1,4 @@
 """Security utilities placeholder."""
 
-# TODO: Implement password hashing and JWT when authentication is added.
+
+# Authentication and JWT helpers will be added when auth is implemented.

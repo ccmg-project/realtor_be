@@ -136,6 +136,7 @@ Xây dựng lớp config và dependency injection đủ để các module sau n�
 - [x] Có chỗ parse list config từ env/.env khi cần
 - [x] Thiết lập dependency provider cơ bản cho app
 - [x] Chuẩn bị hook cho user/tenant/policy dependency sau này
+- [x] Tạo dependency context mẫu để cắm auth/tenant về sau
 
 ### Implementation notes
 - Ưu tiên `pydantic-settings` hoặc pattern tương đương nếu dự án đã dùng Pydantic.
@@ -177,10 +178,10 @@ Cung cấp bộ khung vận hành tối thiểu để team debug và kiểm tra 
 - Có chỗ mở rộng sang metrics/tracing mà không phá cấu trúc hiện tại.
 
 ### Checklist theo dõi
-- [ ] Tạo logger dùng chung cho app
-- [ ] Tạo lifespan startup/shutdown cơ bản
-- [ ] Có healthcheck endpoint hoạt động
-- [ ] Có chỗ mở rộng cho metrics/tracing sau này
+- [x] Tạo logger dùng chung cho app
+- [x] Tạo lifespan startup/shutdown cơ bản
+- [x] Có healthcheck endpoint hoạt động
+- [x] Có chỗ mở rộng cho metrics/tracing sau này
 
 ### Implementation notes
 - Healthcheck nên kiểm tra tối thiểu app sống.
