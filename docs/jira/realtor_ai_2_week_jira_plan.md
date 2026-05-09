@@ -72,7 +72,7 @@ Xây dựng flow authentication cho user nội bộ của sàn, ưu tiên đơn 
 
 **Output:**
 - Login flow
-- Token/session handling
+- Token/refresh token handling
 - Base auth middleware/dependency
 
 ### TASK 2.2 — Implement RBAC/PBAC policy layer

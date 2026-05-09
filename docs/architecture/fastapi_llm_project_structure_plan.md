@@ -25,7 +25,8 @@ FastAPI nên được dùng theo đúng thế mạnh của nó:
 - `APIRouter` cho endpoint grouping
 - `Depends(...)` cho auth, tenant, permission, pagination, locale, request-scoped context
 - `Security(...)` khi cần security scheme rõ ràng trong OpenAPI
-- Pydantic schemas cho request/response validation
+- Pydantic `BaseModel` schemas cho request/response validation
+- Schema application layer nên đặt trong `app/schemas/` để tách khỏi database schema và làm DTO layer rõ ràng hơn
 - service injection qua dependencies hoặc factory
 
 Không cố mô phỏng NestJS 100% bằng decorator tự chế nếu làm code khó đọc hơn.
@@ -195,6 +196,7 @@ project-root/
 │   │   ├── dashboard.py
 │   │   ├── job.py
 │   │   └── common.py
+│   │   # Application schema layer for FastAPI request/response models
 │   ├── infrastructure/
 │   │   ├── db/
 │   │   │   ├── postgres.py

@@ -19,6 +19,12 @@ class Settings(BaseSettings):
     port: int = 8000
     log_level: str = "INFO"
     allowed_origins: List[str] = Field(default_factory=lambda: ["*"])
+    database_url: str = Field(default="sqlite+pysqlite:///./realtor_ai.db")
+    jwt_secret_key: str = Field(default="bancutewa10304")
+    jwt_algorithm: str = Field(default="HS256")
+    access_token_expire_minutes: int = 60
+    refresh_token_expire_days: int = 7
+    password_hash_scheme: str = "bcrypt"
 
     model_config = SettingsConfigDict(case_sensitive=False)
 
