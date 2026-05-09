@@ -7,7 +7,7 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
 from app.core.database import Base
-from app.repositories import models  # noqa: F401
+from app.repositories.models import Permission, Role, RolePermission, Tenant, User, UserSession  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)
