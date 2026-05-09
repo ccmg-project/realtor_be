@@ -4,7 +4,6 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import Base, engine
 from app.core.security import hash_password
 from app.repositories.models import Permission, Role, RolePermission, Tenant, User
 
@@ -32,13 +31,7 @@ PERMISSIONS = [
 ]
 
 
-def bootstrap_database() -> None:
-    Base.metadata.create_all(bind=engine)
-
-
 def seed_dev_database(session: Session) -> None:
-    bootstrap_database()
-
     tenant = session.scalar(select(Tenant).where(Tenant.slug == SEED_TENANT_SLUG))
     if tenant is None:
         tenant = Tenant(name="Realtor Demo", slug=SEED_TENANT_SLUG, status="active")
@@ -121,13 +114,14 @@ def _seed_role_permissions(session: Session, roles: dict[str, Role], permissions
 
 def _seed_users(session: Session, tenant_id: int, roles: dict[str, Role]) -> None:
     existing_emails = {user.email for user in session.scalars(select(User)).all()}
+    password_hash = hash_password(SEED_PASSWORD[:72])
     seed_users = [
         {
             "tenant_id": None,
             "email": SEED_ADMIN_EMAIL,
             "phone": "0900000000",
             "full_name": "Super Admin",
-            "password_hash": hash_password(SEED_PASSWORD),
+            "password_hash": password_hash,
             "status": "active",
             "role_id": roles["SUPER_ADMIN"].id,
         },
@@ -136,7 +130,7 @@ def _seed_users(session: Session, tenant_id: int, roles: dict[str, Role]) -> Non
             "email": SEED_TENANT_ADMIN_EMAIL,
             "phone": "0900000001",
             "full_name": "Tenant Admin",
-            "password_hash": hash_password(SEED_PASSWORD),
+            "password_hash": password_hash,
             "status": "active",
             "role_id": roles["TENANT_ADMIN"].id,
         },
@@ -145,7 +139,7 @@ def _seed_users(session: Session, tenant_id: int, roles: dict[str, Role]) -> Non
             "email": SEED_BROKER_EMAIL,
             "phone": "0900000002",
             "full_name": "Broker A",
-            "password_hash": hash_password(SEED_PASSWORD),
+            "password_hash": password_hash,
             "status": "active",
             "role_id": roles["BROKER"].id,
         },

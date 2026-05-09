@@ -1,10 +1,10 @@
 """Application configuration settings."""
 from functools import lru_cache
-from typing import List
+from typing import Annotated, List
 
 from dotenv import load_dotenv
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 load_dotenv()
@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = 8000
     log_level: str = "INFO"
-    allowed_origins: List[str] = Field(default_factory=lambda: ["*"])
+    allowed_origins: Annotated[List[str], NoDecode] = Field(default_factory=lambda: ["*"])
     database_url: str = Field(default="sqlite+pysqlite:///./realtor_ai.db")
     jwt_secret_key: str = Field(default="bancutewa10304")
     jwt_algorithm: str = Field(default="HS256")

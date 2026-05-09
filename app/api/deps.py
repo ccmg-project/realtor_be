@@ -29,8 +29,8 @@ class RequestContext:
 
 
 async def get_request_context(
-    authorization: Annotated[str | None, Header(default=None)] = None,
-    x_refresh_token: Annotated[str | None, Header(default=None)] = None,
+    authorization: Annotated[str | None, Header()] = None,
+    x_refresh_token: Annotated[str | None, Header()] = None,
 ) -> RequestContext:
     """Return a minimal request context for auth/tenant wiring."""
     if not authorization:

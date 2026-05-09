@@ -3,10 +3,11 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import DatabaseService
+from app.core.database import DatabaseService, get_db
 from app.repositories.models import Permission, Role, RolePermission, Tenant, User, UserSession
 from app.core.security import hash_value
 
@@ -65,5 +66,5 @@ class AuthDatabaseService(DatabaseService):
         return list(self.session.scalars(stmt).all())
 
 
-def build_auth_database_service(session: Session) -> AuthDatabaseService:
+def build_auth_database_service(session: Session = Depends(get_db)) -> AuthDatabaseService:
     return AuthDatabaseService(session)

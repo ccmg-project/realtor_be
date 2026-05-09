@@ -9,14 +9,21 @@ Usage examples:
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
+from sqlalchemy import inspect, text
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 from app.core.config import settings
 from app.core.database import Base, engine, get_session
 from app.seeds.initial import seed_dev_database
+
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 ALEMBIC_INI = ROOT_DIR / "alembic.ini"
@@ -37,13 +44,29 @@ def run_migrations() -> None:
     command.upgrade(alembic_config, "head")
 
 
+def stamp_head_if_schema_already_exists() -> bool:
+    inspector = inspect(engine)
+    existing_tables = set(inspector.get_table_names())
+
+    if "tenants" in existing_tables and "alembic_version" not in existing_tables:
+        with engine.begin() as connection:
+            connection.execute(text("CREATE TABLE IF NOT EXISTS alembic_version (version_num VARCHAR(32) NOT NULL)"))
+            connection.execute(text("DELETE FROM alembic_version"))
+            connection.execute(text("INSERT INTO alembic_version (version_num) VALUES (:version_num)"), {"version_num": "0001_initial"})
+        return True
+
+    return False
+
+
 def run_seed() -> None:
     with get_session() as session:
         seed_dev_database(session)
 
 
 def bootstrap() -> None:
-    create_db()
+    # If the database was already initialized manually, mark the first Alembic
+    # revision as applied so we don't try to create existing tables again.
+    stamp_head_if_schema_already_exists()
     run_migrations()
     run_seed()
 
