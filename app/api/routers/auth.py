@@ -1,34 +1,62 @@
 """Auth endpoints for Task 2.1."""
 from fastapi import APIRouter
 
-from app.api.deps import AuthDbDep, CurrentUserDep
-from app.schemas.auth import LoginRequest, LoginResponse, LogoutRequest, RefreshRequest
+from app.api.docs.common import COMMON_ERROR_RESPONSES
+from app.api.deps import AuthDbDep, CurrentUserDep, RefreshTokenDep
+from app.core.security import AuthenticationError
+from app.schemas.auth import LoginRequest, LoginResponse
 from app.schemas.user import UserPublic
 from app.services.auth import AuthService
 
 auth_router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@auth_router.post("/login", response_model=LoginResponse)
+@auth_router.post(
+    "/login",
+    response_model=LoginResponse,
+    summary="Login with email and password",
+    responses={401: COMMON_ERROR_RESPONSES[401]},
+)
 def login(payload: LoginRequest, auth_db: AuthDbDep) -> LoginResponse:
     service = AuthService(auth_db)
     return service.login(payload.email, payload.password)
 
 
-@auth_router.post("/refresh", response_model=LoginResponse)
-def refresh(payload: RefreshRequest, auth_db: AuthDbDep) -> LoginResponse:
+@auth_router.post(
+    "/refresh",
+    response_model=LoginResponse,
+    summary="Refresh access token using Swagger Authorize",
+    responses=COMMON_ERROR_RESPONSES,
+    openapi_extra={"security": [{"RefreshTokenAuth": []}]},
+)
+def refresh(auth_db: AuthDbDep, refresh_token: RefreshTokenDep) -> LoginResponse:
+    if not refresh_token:
+        raise AuthenticationError("Missing refresh token")
     service = AuthService(auth_db)
-    return service.refresh(payload.refresh_token)
+    return service.refresh(refresh_token)
 
 
-@auth_router.post("/logout")
-def logout(payload: LogoutRequest, auth_db: AuthDbDep) -> dict[str, str]:
+@auth_router.post(
+    "/logout",
+    summary="Logout using Swagger Authorize",
+    responses=COMMON_ERROR_RESPONSES,
+    openapi_extra={"security": [{"RefreshTokenAuth": []}]},
+)
+def logout(auth_db: AuthDbDep, refresh_token: RefreshTokenDep) -> dict[str, str]:
+    if not refresh_token:
+        raise AuthenticationError("Missing refresh token")
     service = AuthService(auth_db)
-    service.logout(payload.refresh_token)
+    service.logout(refresh_token)
     return {"message": "logged out"}
 
 
-@auth_router.get("/me", response_model=UserPublic)
+@auth_router.get(
+    "/me",
+    response_model=UserPublic,
+    summary="Get current user from Swagger Authorize",
+    responses=COMMON_ERROR_RESPONSES,
+    openapi_extra={"security": [{"BearerAuth": []}]},
+)
 def me(current_user: CurrentUserDep) -> UserPublic:
     return UserPublic(
         id=current_user.id,

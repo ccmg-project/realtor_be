@@ -1,7 +1,6 @@
 """Shared FastAPI dependencies."""
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import Depends, Header
@@ -18,40 +17,20 @@ from app.services.auth import AuthService
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 DbSessionDep = Annotated[Session, Depends(get_db)]
 AuthDbDep = Annotated[AuthDatabaseService, Depends(build_auth_database_service)]
+AccessTokenDep = Annotated[str | None, Header(alias="Authorization")]
+RefreshTokenDep = Annotated[str | None, Header(alias="X-Refresh-Token")]
 
 
-@dataclass(frozen=True)
-class RequestContext:
-    """Minimal request-scoped context placeholder."""
+async def get_current_user(access_token: AccessTokenDep, auth_db: AuthDbDep) -> User:
+    if not access_token:
+        raise AuthenticationError("Missing authorization header")
 
-    access_token: str | None = None
-    refresh_token: str | None = None
-
-
-async def get_request_context(
-    authorization: Annotated[str | None, Header()] = None,
-    x_refresh_token: Annotated[str | None, Header()] = None,
-) -> RequestContext:
-    """Return a minimal request context for auth/tenant wiring."""
-    if not authorization:
-        return RequestContext(refresh_token=x_refresh_token)
-
-    scheme, _, token = authorization.partition(" ")
+    scheme, _, token = access_token.partition(" ")
     if scheme.lower() != "bearer" or not token:
-        return RequestContext(refresh_token=x_refresh_token)
-
-    return RequestContext(access_token=token, refresh_token=x_refresh_token)
-
-
-RequestContextDep = Annotated[RequestContext, Depends(get_request_context)]
-
-
-async def get_current_user(request_context: RequestContextDep, auth_db: AuthDbDep) -> User:
-    if not request_context.access_token:
         raise AuthenticationError("Missing authorization header")
 
     service = AuthService(auth_db)
-    return service.current_user_from_access_token(request_context.access_token)
+    return service.current_user_from_access_token(token)
 
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]

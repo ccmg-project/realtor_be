@@ -1,0 +1,39 @@
+"""Consistent API responses and exception handlers."""
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.core.logger import logger
+
+
+def api_error_response(status_code: int, message: str, *, details: Any | None = None) -> JSONResponse:
+    payload: dict[str, Any] = {
+        "success": False,
+        "status_code": status_code,
+        "message": message,
+    }
+    if details is not None:
+        payload["details"] = details
+    return JSONResponse(status_code=status_code, content=payload)
+
+
+def register_exception_handlers(app: FastAPI) -> None:
+    @app.exception_handler(StarletteHTTPException)
+    async def handle_http_exception(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+        logger.warning("HTTP %s: %s", exc.status_code, exc.detail)
+        return api_error_response(exc.status_code, str(exc.detail))
+
+    @app.exception_handler(RequestValidationError)
+    async def handle_validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+        logger.warning("Validation error: %s", exc.errors())
+        return api_error_response(422, "Validation error", details=exc.errors())
+
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(_: Request, exc: Exception) -> JSONResponse:
+        logger.exception("Unexpected error", exc_info=exc)
+        return api_error_response(500, "Internal server error")
