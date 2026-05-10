@@ -103,3 +103,28 @@
 - Đã bổ sung Phase 5 cho việc chuẩn hóa cấu trúc dự án theo `api/`, `services/`, `orchestrator/`, `repositories/`, `policies/`, `infrastructure/`.
 - Đã ghi rõ mục tiêu làm sáng tỏ flow `/chat`, `/search`, `/clients`, `/listings` để phục vụ triển khai thực tế.
 - Đã giữ `docs/plan/` làm nơi theo dõi tiến độ và kế hoạch triển khai dự án.
+
+## Session 16
+
+### Đánh giá cấu trúc dự án
+- Đọc và đánh giá toàn diện cấu trúc thực tế vs `fastapi_llm_project_structure_plan.md` và `schema.sql`.
+- Phát hiện và ghi nhận vào artifact: `repositories/models.py` sai vị trí, `api/docs/` là OpenAPI helpers (không phải log), `jwt_secret_key` hardcode.
+- Xác định pattern `database_service.py` là DAO intentional — chỉ cần tách nhỏ hơn theo domain.
+
+### Refactor cấu trúc code (Phase 6)
+- **Tạo `app/models/`** — tách từ `repositories/models.py`, chia thành 8 file domain:
+  - `user.py`: Tenant, Role, User, UserSession, Permission, RolePermission
+  - `policy.py`: Policy
+  - `listing.py`: Listing, ImportJob
+  - `client.py`: Client, ClientListing
+  - `chat.py`: ChatSession, ChatMessage
+  - `search.py`: SearchQuery, SearchFeedback
+  - `audit.py`: AuditLog, ActivityLog
+  - `analytics.py`: DailyStats, SyncJob
+- **19/19 bảng** trong `schema.sql` đã có ORM model (trước chỉ có 6/19).
+- **Merge `api/docs/`** → gộp `common.py` và `security.py` vào `core/openapi.py`, xóa folder `api/docs/`.
+- **Xóa `repositories/models.py`** — file cũ đã bị thay thế hoàn toàn bởi `app/models/`.
+- **Update imports** ở 4 files bị ảnh hưởng: `api/deps.py`, `api/routers/auth.py`, `repositories/database_service.py`, `seeds/initial.py`.
+- **Fix `jwt_secret_key`** — bỏ default hardcode `"bancutewa10304"`, dùng `Field(...)` để bắt buộc từ `.env`.
+- **Sửa lỗi SQLAlchemy** — đổi tên column `metadata` → `meta_json` trong `ChatMessage` và `ActivityLog` (reserved word).
+- **Verify**: `from app.models import ... 19 models` → OK; `from app.main import app` → OK.

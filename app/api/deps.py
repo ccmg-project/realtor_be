@@ -10,7 +10,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.security import AuthenticationError
 from app.repositories.database_service import AuthDatabaseService, build_auth_database_service
-from app.repositories.models import User
+from app.models.user import User
 from app.services.auth import AuthService
 
 

@@ -84,12 +84,33 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 - Luôn tách rõ chức năng nào thuộc MVP, chức năng nào để sau
 - Mọi bổ sung diagram phải phục vụ trực tiếp cho việc triển khai
 
+### Phase 6 - Refactor cấu trúc code & bootstrap ORM models
+
+#### Mục tiêu
+- Tách `repositories/models.py` thành `app/models/` theo từng domain
+- Gộp `api/docs/` vào `core/openapi.py`
+- Thêm đủ ORM models cho toàn bộ schema MVP
+- Fix bảo mật `jwt_secret_key`
+
+#### Kết quả
+- Tạo `app/models/` với 8 file domain: `user`, `policy`, `listing`, `client`, `chat`, `search`, `audit`, `analytics`
+- Toàn bộ 19 bảng trong `schema.sql` đã có ORM model tương ứng
+- `api/docs/common.py` và `api/docs/security.py` đã được merge vào `core/openapi.py` và xóa
+- `repositories/models.py` đã được xóa, imports toàn bộ chuyển sang `app/models.*`
+- `jwt_secret_key` không còn hardcode default, bắt buộc từ `.env`
+
+#### Trạng thái: **hoàn tất**
+
+---
+
 ## Trạng thái
 
 - Phase 1: hoàn tất
 - Phase 2: hoàn tất (schema MVP đã có)
 - Phase 3: đang thực hiện (đã có use case + activity chính)
 - Phase 4: chưa bắt đầu
+- Phase 5: hoàn tất (kiến trúc FastAPI + plan cấu trúc thư mục)
+- Phase 6: hoàn tất (refactor models, openapi, xóa file cũ, fix jwt)
 
 ## Bổ sung sau yêu cầu mới
 

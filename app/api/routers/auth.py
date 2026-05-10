@@ -1,7 +1,7 @@
 """Auth endpoints for Task 2.1."""
 from fastapi import APIRouter
 
-from app.api.docs.common import COMMON_ERROR_RESPONSES
+from app.core.openapi import COMMON_ERROR_RESPONSES
 from app.api.deps import AuthDbDep, CurrentUserDep, RefreshTokenDep
 from app.core.security import AuthenticationError
 from app.schemas.auth import LoginRequest, LoginResponse

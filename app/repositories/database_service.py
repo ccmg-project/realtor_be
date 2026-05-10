@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import DatabaseService, get_db
-from app.repositories.models import Permission, Role, RolePermission, Tenant, User, UserSession
+from app.models.user import Permission, Role, RolePermission, Tenant, User, UserSession
 from app.core.security import hash_value
 
 

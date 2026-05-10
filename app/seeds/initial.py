@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
-from app.repositories.models import Permission, Role, RolePermission, Tenant, User
+from app.models.user import Permission, Role, RolePermission, Tenant, User
 
 SEED_TENANT_SLUG = "realtor-demo"
 SEED_ADMIN_EMAIL = "admin@realtor.ai"
