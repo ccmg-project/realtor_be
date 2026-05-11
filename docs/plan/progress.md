@@ -137,3 +137,11 @@
 - Đã update dependency injection trong `app/api/deps.py` để sử dụng các repository nhỏ giọt (e.g. `UserDbDep`, `SessionDbDep`) thay vì `AuthDbDep`.
 - Đã refactor `AuthService` và `auth_router` để sử dụng các DAO mới một cách chính xác.
 - Xoá hoàn toàn file `database_service.py` cũ và kiểm tra ứng dụng khởi động thành công mà không gặp lỗi module.
+
+## Session 18
+
+### Rà soát TASK 2.1 và cập nhật planning files
+- Đối chiếu lại toàn bộ TASK 2.1 / 2.1A / 2.1B theo `docs/jira/realtor_ai_epic2_detailed_plan.md`.
+- Xác nhận code hiện tại đã có login, refresh, logout, me, forgot password, reset password, reset token store, và mail service.
+- Ghi nhận một điểm còn cần chốt: `reset_password_base_url` nên lấy từ `.env`/config chính thức thay vì hardcode nếu frontend đã có URL thật.
+- Cập nhật `docs/plan/task_plan.md`, `docs/plan/findings.md` để phản ánh trạng thái hiện tại và các điểm còn open.

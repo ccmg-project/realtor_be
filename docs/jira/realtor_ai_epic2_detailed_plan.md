@@ -4,12 +4,14 @@
 Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riêng Epic 2, theo hướng đủ chi tiết để team có thể bắt đầu implement lớp bảo vệ nền tảng ngay, không cần suy diễn thêm về phạm vi.
 
 **Nguồn tham chiếu chính:**
+
 - `docs/jira/realtor_ai_2_week_jira_plan.md`
 - `docs/architecture/fastapi_llm_project_structure_plan.md`
 - `docs/database/schema.sql`
 - `docs/jira/realtor_ai_epic1_detailed_plan.md`
 
 **Nguyên tắc cho Epic 2:**
+
 - Chỉ làm lớp bảo vệ nền tảng cho MVP, chưa đi sâu vào business logic của listings/clients/chat.
 - Auth, RBAC/PBAC, tenant isolation phải thống nhất một flow, không làm rời rạc theo từng module.
 - Ưu tiên FastAPI dependency-based security, router mỏng, policy rõ, guard tách biệt.
@@ -17,7 +19,10 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 - Tránh over-engineering: không dựng IAM framework phức tạp nếu chưa có nhu cầu thật.
 
 **Checklist tổng Epic 2:**
+
 - [x] TASK 2.1 — Implement đăng nhập và xác thực người dùng
+- [x] TASK 2.1A — Implement quên mật khẩu (forgot password)
+- [x] TASK 2.1B — Implement reset mật khẩu qua email
 - [ ] TASK 2.2 — Implement RBAC/PBAC policy layer
 - [ ] TASK 2.3 — Bảo vệ tenant isolation cho toàn bộ request
 - [ ] TASK 2.4 — Chuẩn hóa seed user/role cho môi trường dev
@@ -27,11 +32,15 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 ## Epic 2 — Authentication, RBAC/PBAC & tenant isolation
 
 ### Epic goal
+
 Thiết lập lớp bảo vệ nền tảng cho toàn bộ hệ thống để mọi module sau này đều đi qua cùng một chuẩn xác thực, phân quyền, và giới hạn dữ liệu theo tenant.
 
 ### Definition of done
+
 Epic 2 được xem là hoàn tất khi:
+
 - Hệ thống có flow xác thực người dùng ổn định cho môi trường dev/MVP.
+- Có flow quên mật khẩu và reset mật khẩu qua email (Google App/SMTP).
 - Có lớp RBAC/PBAC để kiểm tra quyền theo vai trò và theo hành động.
 - Mọi request có tenant context rõ ràng và dữ liệu được scope đúng tenant.
 - Có seed data tối thiểu để dev/test các API cần quyền.
@@ -42,9 +51,11 @@ Epic 2 được xem là hoàn tất khi:
 ## TASK 2.1 — Implement đăng nhập và xác thực người dùng
 
 ### Mục tiêu
+
 Xây dựng flow authentication cho user nội bộ của sàn, ưu tiên đơn giản, dễ test, và sẵn sàng mở rộng sang các flow auth khác về sau.
 
 ### Phạm vi công việc
+
 - Xác định chiến lược auth cho MVP:
   - username/password nội bộ, hoặc
   - email/password nội bộ, hoặc
@@ -72,21 +83,84 @@ Xây dựng flow authentication cho user nội bộ của sàn, ưu tiên đơn 
   - token hết hạn
   - token không hợp lệ
 
+### TASK 2.1A — Implement quên mật khẩu (forgot password)
+
+### Mục tiêu
+
+Cho phép user yêu cầu đặt lại mật khẩu bằng email, hệ thống tạo token reset có hạn dùng và gửi link qua email qua Google App/SMTP.
+
+### Phạm vi công việc
+
+- Xây dựng endpoint nhận email để bắt đầu quy trình forgot password.
+- Tạo reset token ngắn hạn, dùng một lần.
+- Lưu hash token và thời điểm hết hạn vào DB hoặc cơ chế lưu trữ phù hợp.
+- Tích hợp gửi email qua Google App/SMTP.
+- Trả response an toàn, không tiết lộ email có tồn tại hay không.
+- Chuẩn bị email template reset password.
+
 ### Output mong đợi
+
+- Có endpoint forgot password chạy được end-to-end.
+- Có token reset mật khẩu có thời hạn.
+- Có email gửi link reset qua Google App/SMTP.
+
+### Acceptance criteria
+
+- [x] User nhập email hợp lệ nhận được email reset nếu tài khoản tồn tại.
+- [x] Response không lộ việc email có tồn tại hay không.
+- [x] Reset token hết hạn hoặc đã dùng thì không hợp lệ.
+- [x] Logic gửi mail tách khỏi router.
+
+### TASK 2.1B — Implement reset mật khẩu qua email
+
+### Mục tiêu
+
+Cho phép user đặt lại mật khẩu bằng token reset hợp lệ, đồng thời vô hiệu hóa token cũ và các phiên đăng nhập liên quan nếu cần.
+
+### Phạm vi công việc
+
+- Xây dựng endpoint nhận token reset + mật khẩu mới.
+- Verify token còn hạn và chưa bị dùng.
+- Hash password mới và cập nhật vào user record.
+- Vô hiệu hóa token reset sau khi sử dụng.
+- Nếu cần, revoke các session/refresh token cũ của user.
+- Chuẩn hóa lỗi khi token sai, hết hạn, hoặc password không hợp lệ.
+
+### Output mong đợi
+
+- Có endpoint reset password chạy được end-to-end.
+- Password được cập nhật an toàn.
+- Token reset không dùng lại được.
+
+### Acceptance criteria
+
+- [x] User dùng link/token hợp lệ có thể đặt lại mật khẩu.
+- [x] Token sai hoặc hết hạn bị chặn đúng cách.
+- [x] Mật khẩu cũ không còn dùng để login sau khi reset.
+- [x] Session cũ được xử lý theo rule bảo mật đã thống nhất.
+
+### Output mong đợi
+
 - Có flow login chạy được end-to-end
 - Có dependency lấy current user từ request
 - Có lớp xử lý auth rõ ràng, không nhét logic vào router
 - Có `app/schemas/` để quản lý request/response schema bằng `BaseModel`
 - Có thể dùng ngay cho các endpoint cần bảo vệ
+- Có luồng forgot/reset password qua email hoạt động được
+- [x] TASK 2.1A / 2.1B đã hoàn tất, sẵn sàng chuyển sang TASK 2.2
 
 ### Acceptance criteria
-- User hợp lệ đăng nhập thành công và nhận token/session.
-- User sai credentials bị từ chối đúng lỗi.
-- Endpoint bảo vệ có thể đọc current user từ request context.
-- Token không hợp lệ hoặc hết hạn bị chặn đúng cách.
-- Không hardcode secret, password hash, hoặc logic auth trong router.
+
+- [x] User hợp lệ đăng nhập thành công và nhận token/session.
+- [x] User sai credentials bị từ chối đúng lỗi.
+- [x] Endpoint bảo vệ có thể đọc current user từ request context.
+- [x] Token không hợp lệ hoặc hết hạn bị chặn đúng cách.
+- [x] Không hardcode secret, password hash, hoặc logic auth trong router.
+- [x] User có thể yêu cầu reset mật khẩu qua email mà không lộ account existence.
+- [x] User có thể reset mật khẩu bằng token hợp lệ trong thời gian cho phép.
 
 ### Checklist theo dõi
+
 - [x] Xác định format credential cho MVP
 - [x] Tạo `app/schemas/auth.py` với `LoginRequest`, `LoginResponse`, `TokenResponse` nếu cần
 - [x] Tạo `app/schemas/user.py` với `UserOut` hoặc schema user tối thiểu
@@ -98,12 +172,14 @@ Xây dựng flow authentication cho user nội bộ của sàn, ưu tiên đơn 
 - [x] Chuẩn bị endpoint profile/me nếu cần cho test và UI
 
 ### Implementation notes
+
 - Ưu tiên đơn giản và nhất quán với cấu trúc `app/core/` và `app/api/deps.py` hiện có.
 - Nếu đã có schema user trong database thì bám schema đó, không tự tạo model auth lệch chuẩn.
 - Nếu chưa cần refresh token ở MVP thì chỉ dùng access token/session ngắn gọn.
 - Tất cả logic verify credentials nên nằm ở service/auth utility, không để trong dependency.
 
 ### Dependencies
+
 - Skeleton project từ Epic 1
 - Config runtime và dependency wiring từ Epic 1
 - Schema user/role trong `docs/database/schema.sql`
@@ -113,9 +189,11 @@ Xây dựng flow authentication cho user nội bộ của sàn, ưu tiên đơn 
 ## TASK 2.2 — Implement RBAC/PBAC policy layer
 
 ### Mục tiêu
+
 Tạo policy layer để kiểm soát quyền truy cập theo vai trò và theo hành động cụ thể trong từng module, đúng hướng tách `policies/` trong architecture.
 
 ### Phạm vi công việc
+
 - Xác định mô hình phân quyền MVP:
   - role-based checks cho quyền lớn
   - action-based checks cho hành động cụ thể
@@ -141,12 +219,14 @@ Tạo policy layer để kiểm soát quyền truy cập theo vai trò và theo 
 - Chuẩn bị chỗ để mở rộng sang PBAC phức tạp hơn mà không phá API hiện tại
 
 ### Output mong đợi
+
 - Có policy layer có thể tái sử dụng
 - Có helper check quyền theo vai trò và hành động
 - Có chuẩn lỗi 401/403 nhất quán
 - Có thể gắn quyền vào endpoint mà code vẫn sạch
 
 ### Acceptance criteria
+
 - Có ít nhất một policy check hoạt động end-to-end.
 - Endpoint bị chặn đúng khi thiếu quyền.
 - Policy logic tách khỏi router và business service.
@@ -154,6 +234,7 @@ Tạo policy layer để kiểm soát quyền truy cập theo vai trò và theo 
 - Default deny hoạt động rõ ràng.
 
 ### Checklist theo dõi
+
 - [ ] Xác định danh sách role MVP
 - [ ] Xác định danh sách permission/action MVP
 - [ ] Implement policy helpers dùng chung
@@ -163,11 +244,13 @@ Tạo policy layer để kiểm soát quyền truy cập theo vai trò và theo 
 - [ ] Chuẩn bị hook ownership check nếu cần
 
 ### Implementation notes
+
 - Đừng gắn rule quyền trực tiếp vào router từng nơi nếu có thể gom bằng helper/dependency.
 - Nếu module nào cần quyền riêng, hãy để policy file/module riêng, không copy-paste logic.
 - PBAC MVP có thể chỉ là action + resource + role, chưa cần policy engine phức tạp.
 
 ### Dependencies
+
 - Auth flow từ TASK 2.1
 - Config/dependency layer từ Epic 1
 - Quy ước role/permission từ schema và product MVP
@@ -177,9 +260,11 @@ Tạo policy layer để kiểm soát quyền truy cập theo vai trò và theo 
 ## TASK 2.3 — Bảo vệ tenant isolation cho toàn bộ request
 
 ### Mục tiêu
+
 Thiết kế và áp dụng cơ chế đảm bảo dữ liệu chỉ truy cập trong phạm vi tenant hiện tại, đặc biệt cho clients, listings, chat, và audit.
 
 ### Phạm vi công việc
+
 - Xác định tenant context lấy từ đâu:
   - từ user đang đăng nhập
   - từ header/subdomain
@@ -213,12 +298,14 @@ Thiết kế và áp dụng cơ chế đảm bảo dữ liệu chỉ truy cập 
   - audit
 
 ### Output mong đợi
+
 - Mọi request đều có tenant context rõ ràng
 - Query dữ liệu mặc định bị scope theo tenant
 - Có guard chặn cross-tenant access
 - Tenant isolation có thể cắm vào module khác mà không sửa cấu trúc lớn
 
 ### Acceptance criteria
+
 - Request của tenant A không thể đọc/sửa dữ liệu tenant B.
 - Tenant context được resolve nhất quán trong request lifecycle.
 - Repository/service có cách scope dữ liệu theo tenant rõ ràng.
@@ -226,6 +313,7 @@ Thiết kế và áp dụng cơ chế đảm bảo dữ liệu chỉ truy cập 
 - Không phụ thuộc vào việc dev “nhớ lọc tenant” bằng tay ở mọi nơi.
 
 ### Checklist theo dõi
+
 - [ ] Xác định nguồn tenant context chính thức
 - [ ] Implement dependency resolve tenant context
 - [ ] Implement guard chặn cross-tenant access
@@ -235,12 +323,14 @@ Thiết kế và áp dụng cơ chế đảm bảo dữ liệu chỉ truy cập 
 - [ ] Chuẩn bị cách áp dụng vào repository/service của listings và clients
 
 ### Implementation notes
+
 - Tenant isolation nên được enforce ở nhiều lớp, tối thiểu là dependency + repository filter.
 - Không nên chỉ dựa vào frontend truyền tenant id.
 - Nếu admin có quyền cross-tenant thì rule này phải được encode rõ ràng, không để “ngoại lệ ngầm”.
 - Hãy ưu tiên chống quên lọc tenant ở tầng persistence hơn là chỉ tin vào service.
 
 ### Dependencies
+
 - Auth từ TASK 2.1
 - Policy layer từ TASK 2.2
 - Schema tenant/user relation từ `docs/database/schema.sql`
@@ -250,9 +340,11 @@ Thiết kế và áp dụng cơ chế đảm bảo dữ liệu chỉ truy cập 
 ## TASK 2.4 — Chuẩn hóa seed user/role cho môi trường dev
 
 ### Mục tiêu
+
 Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để team có thể test nhanh các API cần quyền.
 
 ### Phạm vi công việc
+
 - Xác định bộ seed tối thiểu cho môi trường local/dev:
   - 1 admin
   - 1 broker/user nghiệp vụ
@@ -270,17 +362,20 @@ Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để 
 - Gắn seed vào flow setup local/dev để dễ onboarding
 
 ### Output mong đợi
+
 - Có tài khoản dev dùng ngay để test auth/policy
 - Có role/permission sample để verify quyền
 - Có tenant seed nếu cần cho luồng isolation
 
 ### Acceptance criteria
+
 - Dev có thể chạy seed và đăng nhập bằng tài khoản mẫu.
 - Seed không làm hỏng dữ liệu khi chạy lại.
 - Role và permission mẫu đủ để test endpoint protected.
 - Nếu có tenant seed thì user mẫu được gắn đúng tenant.
 
 ### Checklist theo dõi
+
 - [ ] Xác định danh sách seed user cần có
 - [ ] Xác định danh sách role/permission cần có
 - [ ] Implement seed script hoặc migration seed
@@ -290,11 +385,13 @@ Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để 
 - [ ] Kiểm tra login và quyền của user seed
 
 ### Implementation notes
+
 - Seed data nên phục vụ testing, không nên pha logic sản phẩm vào đây.
 - Không dùng password thực hoặc secret thật trong seed.
 - Nếu schema đã có dữ liệu bootstrap mặc định thì chỉ chuẩn hóa lại cho nhất quán.
 
 ### Dependencies
+
 - Auth flow từ TASK 2.1
 - Role/permission mapping từ TASK 2.2
 - Tenant context từ TASK 2.3
@@ -304,14 +401,19 @@ Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để 
 ## Recommended implementation order
 
 ### Phase A — Identity core
+
 1. TASK 2.1 — Implement đăng nhập và xác thực người dùng
-2. TASK 2.4 — Chuẩn hóa seed user/role cho môi trường dev
+2. TASK 2.1A — Implement quên mật khẩu (forgot password)
+3. TASK 2.1B — Implement reset mật khẩu qua email
+4. TASK 2.4 — Chuẩn hóa seed user/role cho môi trường dev
 
 ### Phase B — Access control
-3. TASK 2.2 — Implement RBAC/PBAC policy layer
-4. TASK 2.3 — Bảo vệ tenant isolation cho toàn bộ request
+
+5. TASK 2.2 — Implement RBAC/PBAC policy layer
+6. TASK 2.3 — Bảo vệ tenant isolation cho toàn bộ request
 
 ### Phase C — Handoff
+
 5. Rà lại integration points để cắm vào Epic 3, 4, 5, 6
 
 ---
@@ -319,7 +421,9 @@ Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để 
 ## Gợi ý chia nhỏ Jira theo story/sub-task
 
 ### Story 1 — Authentication flow
+
 **Sub-tasks:**
+
 - Xác định credential format MVP
 - Implement verify password / credential validation
 - Implement token/session generation
@@ -327,7 +431,9 @@ Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để 
 - Tạo endpoint login/me tối thiểu
 
 ### Story 2 — RBAC/PBAC policy layer
+
 **Sub-tasks:**
+
 - Xác định roles và permissions MVP
 - Implement helper check quyền
 - Tạo guard cho endpoint protected
@@ -335,7 +441,9 @@ Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để 
 - Test mapping role-permission
 
 ### Story 3 — Tenant isolation
+
 **Sub-tasks:**
+
 - Implement tenant context resolver
 - Tạo helper scope query theo tenant
 - Enforce guard ở service/repository
@@ -343,7 +451,9 @@ Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để 
 - Test case tenant mismatch
 
 ### Story 4 — Dev seed data
+
 **Sub-tasks:**
+
 - Tạo seed admin/user
 - Tạo seed role/permission
 - Tạo tenant seed nếu cần
@@ -355,6 +465,7 @@ Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để 
 ## Suggested technical boundaries for Epic 2
 
 ### Nên làm
+
 - Dùng FastAPI dependency cho auth và policy
 - Enforce tenant scoping ở nhiều lớp
 - Có role/permission map rõ ràng
@@ -362,6 +473,7 @@ Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để 
 - Giữ auth/policy tách khỏi business module
 
 ### Không nên làm
+
 - Làm auth đa kênh quá sớm
 - Xây policy engine generic quá mức
 - Cho phép query cross-tenant bằng default
@@ -371,7 +483,9 @@ Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để 
 ---
 
 ## Definition of ready cho Epic 3
+
 Epic 3 chỉ nên bắt đầu khi:
+
 - User đăng nhập được và auth dependency hoạt động
 - Policy layer chặn được endpoint theo quyền
 - Tenant isolation đã enforce ở request/data access level
@@ -381,7 +495,9 @@ Epic 3 chỉ nên bắt đầu khi:
 ---
 
 ## Notes for Jira import
+
 Nếu muốn import sang Jira, có thể tách file này thành:
+
 - `Epic`
 - `Story`
 - `Sub-task`

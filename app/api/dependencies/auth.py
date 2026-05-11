@@ -7,12 +7,14 @@ from fastapi import Depends, Header
 
 from app.core.security import AuthenticationError
 from app.models.user import User
+from app.repositories.password_reset_repository import PasswordResetDatabaseService, build_password_reset_db
 from app.repositories.session_repository import SessionDatabaseService, build_session_db
 from app.repositories.user_repository import UserDatabaseService, build_user_db
 from app.services.auth import AuthService
 
 UserDbDep = Annotated[UserDatabaseService, Depends(build_user_db)]
 SessionDbDep = Annotated[SessionDatabaseService, Depends(build_session_db)]
+PasswordResetDbDep = Annotated[PasswordResetDatabaseService, Depends(build_password_reset_db)]
 AccessTokenDep = Annotated[str | None, Header(alias="Authorization")]
 RefreshTokenDep = Annotated[str | None, Header(alias="X-Refresh-Token")]
 

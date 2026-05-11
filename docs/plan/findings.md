@@ -18,6 +18,7 @@
 - Nếu cần tối ưu thêm, bước tiếp theo là chuẩn hóa index, unique constraints, và tách schema thành migration files
 - Scope MVP đã đổi sang single-tenant; Booking và Multi-tenant không còn trong phạm vi hiện tại
 - Đã tạo bản inventory chức năng/API đầu tiên tại `docs/plan/api_inventory.md` để làm nền coding
+- Rà soát TASK 2.1 cho thấy login/auth core, forgot password, reset password đã được implement trong code hiện tại; còn cần chốt `reset_password_base_url` từ env và kiểm tra migration bảng reset token nếu schema DB thực tế chưa có
 
 ## Các sơ đồ còn thiếu cần vẽ
 

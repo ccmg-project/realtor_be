@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
     refresh_token_expire_days: int = 7
     password_hash_scheme: str = "bcrypt"
+    mail_user: str | None = None
+    mail_password: str | None = None
+    mail_host: str = "smtp.gmail.com"
+    mail_port: int = 587
+    reset_password_base_url: str = "http://localhost:3000"
+    password_reset_token_expire_minutes: int = 30
 
     model_config = SettingsConfigDict(case_sensitive=False)
 

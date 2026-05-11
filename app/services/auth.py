@@ -1,4 +1,4 @@
-"""Authentication service for MVP login flow."""
+"""Authentication and password reset service for MVP."""
 from __future__ import annotations
 
 from app.core.security import (
@@ -10,16 +10,26 @@ from app.core.security import (
     normalize_email,
     verify_password,
 )
+from app.repositories.password_reset_repository import PasswordResetDatabaseService
 from app.repositories.session_repository import SessionDatabaseService
 from app.repositories.user_repository import UserDatabaseService
 from app.schemas.auth import AuthUserOut, LoginResponse, TokenPair
+from app.schemas.password_reset import ForgotPasswordResponse, ResetPasswordResponse
+from app.services.mail import MailService
 
 
 class AuthService:
-    def __init__(self, user_db: UserDatabaseService, session_db: SessionDatabaseService | None = None):
+    def __init__(
+        self,
+        user_db: UserDatabaseService,
+        session_db: SessionDatabaseService | None = None,
+        password_reset_db: PasswordResetDatabaseService | None = None,
+        mail_service: MailService | None = None,
+    ):
         self.user_db = user_db
-        # session_db có thể None khi chỉ cần current_user_from_access_token
         self.session_db = session_db
+        self.password_reset_db = password_reset_db
+        self.mail_service = mail_service or MailService()
 
     def login(self, email: str, password: str) -> LoginResponse:
         normalized_email = normalize_email(email)
@@ -80,6 +90,38 @@ class AuthService:
     def logout(self, refresh_token: str) -> None:
         self._require_session_db().revoke(refresh_token)
 
+    def forgot_password(self, email: str) -> ForgotPasswordResponse:
+        user = self.user_db.find_by_email(normalize_email(email))
+        if user is None or user.status != "active":
+            return ForgotPasswordResponse()
+
+        from app.core.config import settings
+
+        _, raw_token = self._require_password_reset_db().create_token(
+            user,
+            expires_minutes=settings.password_reset_token_expire_minutes,
+        )
+        reset_link = f"{self.mail_service_base_url()}/reset-password?token={raw_token}"
+        self.mail_service.send_reset_password_email(user.email, reset_link)
+        return ForgotPasswordResponse()
+
+    def reset_password(self, token: str, new_password: str) -> ResetPasswordResponse:
+        reset_db = self._require_password_reset_db()
+        token_row = reset_db.find_active_by_token(token)
+        if token_row is None:
+            raise AuthenticationError("Invalid or expired token")
+
+        user = self.user_db.find_by_id(token_row.user_id)
+        if user is None or user.status != "active":
+            raise AuthenticationError("Invalid or expired token")
+
+        user.password_hash = hash_password(new_password)
+        token_row.used_at = reset_db.now()
+        if self.session_db is not None:
+            self.session_db.revoke_all_for_user(user.id)
+        reset_db.flush()
+        return ResetPasswordResponse()
+
     def current_user_from_access_token(self, access_token: str):
         payload = decode_access_token(access_token)
         user_id = payload.get("sub")
@@ -106,6 +148,16 @@ class AuthService:
         if self.session_db is None:
             raise RuntimeError("SessionDatabaseService is required for this operation")
         return self.session_db
+
+    def _require_password_reset_db(self) -> PasswordResetDatabaseService:
+        if self.password_reset_db is None:
+            raise RuntimeError("PasswordResetDatabaseService is required for this operation")
+        return self.password_reset_db
+
+    def mail_service_base_url(self) -> str:
+        from app.core.config import settings
+
+        return settings.reset_password_base_url.rstrip("/")
 
 
 def build_dev_password_hash(password: str) -> str:

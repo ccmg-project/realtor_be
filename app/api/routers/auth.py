@@ -1,10 +1,17 @@
-"""Auth endpoints for Task 2.1."""
+"""Auth endpoints for Task 2.1 and password reset flows."""
 from fastapi import APIRouter
 
 from app.core.openapi import COMMON_ERROR_RESPONSES
-from app.api.dependencies.auth import CurrentUserDep, RefreshTokenDep, SessionDbDep, UserDbDep
+from app.api.dependencies.auth import (
+    CurrentUserDep,
+    PasswordResetDbDep,
+    RefreshTokenDep,
+    SessionDbDep,
+    UserDbDep,
+)
 from app.core.security import AuthenticationError
 from app.schemas.auth import LoginRequest, LoginResponse
+from app.schemas.password_reset import ForgotPasswordRequest, ForgotPasswordResponse, ResetPasswordRequest, ResetPasswordResponse
 from app.schemas.user import UserPublic
 from app.services.auth import AuthService
 
@@ -48,6 +55,28 @@ def logout(user_db: UserDbDep, session_db: SessionDbDep, refresh_token: RefreshT
     service = AuthService(user_db, session_db)
     service.logout(refresh_token)
     return {"message": "logged out"}
+
+
+@auth_router.post(
+    "/forgot-password",
+    response_model=ForgotPasswordResponse,
+    summary="Request a password reset email",
+    responses=COMMON_ERROR_RESPONSES,
+)
+def forgot_password(payload: ForgotPasswordRequest, user_db: UserDbDep, password_reset_db: PasswordResetDbDep) -> ForgotPasswordResponse:
+    service = AuthService(user_db, password_reset_db=password_reset_db)
+    return service.forgot_password(payload.email)
+
+
+@auth_router.post(
+    "/reset-password",
+    response_model=ResetPasswordResponse,
+    summary="Reset password using a valid reset token",
+    responses=COMMON_ERROR_RESPONSES,
+)
+def reset_password(payload: ResetPasswordRequest, user_db: UserDbDep, password_reset_db: PasswordResetDbDep, session_db: SessionDbDep) -> ResetPasswordResponse:
+    service = AuthService(user_db, session_db=session_db, password_reset_db=password_reset_db)
+    return service.reset_password(payload.token, payload.new_password.get_secret_value())
 
 
 @auth_router.get(

@@ -39,36 +39,108 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - Đăng nhập bằng email + mật khẩu
 - Lưu session đăng nhập
 - Làm mới access token
-- Đăng xuất 1 thiết bị hoặc tất cả thiết bị
+- Đăng xuất 1 phiên đăng nhập
+- Lấy thông tin user hiện tại để FE hydrate state
 
-**API**
+**API đã làm**
 
 - `POST /auth/login`
-- `POST /auth/refresh-token`
+- `POST /auth/refresh`
 - `POST /auth/logout`
-- `POST /auth/logout-all`
 - `GET /auth/me`
+
+**Request/response thực tế**
+
+- `POST /auth/login`
+  - body
+    - `email`
+    - `password`
+  - response
+    - `user`
+    - `tokens.access_token`
+    - `tokens.refresh_token`
+    - `tokens.token_type`
+    - `tokens.expires_in`
+- `POST /auth/refresh`
+  - header
+    - `X-Refresh-Token: <refresh_token>`
+  - response giống `login`
+- `POST /auth/logout`
+  - header
+    - `X-Refresh-Token: <refresh_token>`
+  - response
+    - `{ "message": "logged out" }`
+- `GET /auth/me`
+  - header
+    - `Authorization: Bearer <access_token>`
+  - response
+    - `UserPublic`
 
 **Liên quan schema**
 
 - `users`
 - `user_sessions`
-- `activity_logs`
+
+**Role sử dụng**
+
+- `admin` / `super_admin`: đăng nhập bình thường, có thể vào toàn bộ màn hình quản trị
+- `broker` / `agent`: đăng nhập bình thường, chỉ thấy dữ liệu nghiệp vụ của mình / tenant mình
+- `tenant_admin`: đăng nhập bình thường, dùng để quản trị user/role trong tenant
+
+**Gợi ý cho FE**
+
+- Sau `login`, FE lưu `access_token` và `refresh_token` ở nơi an toàn theo chiến lược của dự án.
+- FE set `Authorization: Bearer <access_token>` cho các API cần auth.
+- Khi access token hết hạn, FE gọi `POST /auth/refresh` với `X-Refresh-Token` để lấy token mới.
+- Khi logout, FE gọi `POST /auth/logout` rồi xoá token local.
+- `GET /auth/me` nên gọi lúc app khởi động để hydrate user state.
 
 ### 2.2 Quên mật khẩu / đặt lại mật khẩu
 
 **Chức năng**
 
-- Gửi OTP hoặc token reset
-- Xác nhận mã OTP
-- Đặt lại mật khẩu mới
+- User nhập email để nhận link reset password
+- Hệ thống gửi email chứa token reset 1 lần, có thời hạn
+- User dùng token để đặt mật khẩu mới
 
-**API**
+**API đã làm**
 
 - `POST /auth/forgot-password`
-- `POST /auth/send-otp`
-- `POST /auth/verify-otp`
 - `POST /auth/reset-password`
+
+**Request/response thực tế**
+
+- `POST /auth/forgot-password`
+  - body
+    - `email`
+  - response
+    - `{"message": "If the email exists, a reset link has been sent"}` hoặc schema tương đương an toàn
+  - FE không cần hiển thị khác nhau giữa email có tồn tại hay không
+- `POST /auth/reset-password`
+  - body
+    - `token`
+    - `new_password`
+  - response
+    - `{"message": "password reset successfully"}` hoặc schema tương đương
+
+**Liên quan schema**
+
+- `password_reset_tokens` (model/repository hiện đã có trong code)
+- `users`
+- `user_sessions` (revoke session cũ khi reset)
+
+**Role sử dụng**
+
+- Không cần role đặc biệt. Endpoint này là public, không cần auth.
+
+**Gợi ý cho FE**
+
+- Màn hình “Quên mật khẩu” chỉ cần 1 input email.
+- Khi submit, FE gọi `POST /auth/forgot-password`.
+- FE luôn hiển thị message trung tính kiểu “Nếu email hợp lệ, chúng tôi đã gửi link đặt lại mật khẩu”.
+- Link trong email trỏ về FE route dạng `/reset-password?token=...`.
+- Màn hình reset password đọc `token` từ query string và gửi cùng `new_password` lên API.
+- Sau khi reset thành công, FE redirect user về login.
 
 ### 2.3 Đổi mật khẩu
 
@@ -134,6 +206,13 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - `PATCH /users/{id}/role`
 - `DELETE /users/{id}`
 
+**Role sử dụng**
+
+- `super_admin`: xem/quản trị toàn hệ thống nếu product cho phép
+- `tenant_admin`: quản lý user trong tenant của mình
+- `admin`: quản lý user nghiệp vụ theo phạm vi được cấp
+- `broker` / `agent`: thường chỉ xem/sửa chính hồ sơ của mình, không quản trị user khác
+
 **Ghi chú**
 
 - `DELETE` có thể là soft delete theo `deleted_at`
@@ -151,6 +230,12 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - Sửa role
 - Xoá role
 - Gán role cho user
+
+**Role sử dụng**
+
+- `super_admin`: quản lý role toàn hệ thống
+- `tenant_admin`: có thể được phép quản lý role trong tenant nếu product muốn mở
+- `admin`: thường chỉ xem role hoặc gán user theo quyền được cấp
 
 **API**
 
@@ -170,6 +255,12 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - Xem permission
 - Tạo / sửa / xoá permission
 - Gán permission cho role
+
+**Role sử dụng**
+
+- `super_admin`: tạo và gán permission
+- `tenant_admin`: chỉ dùng nếu product cho phép cấu hình quyền trong tenant
+- `admin`: thường chỉ xem, không sửa permission hệ thống
 
 **API**
 
@@ -191,6 +282,12 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - Cập nhật policy
 - Xoá policy
 - Kiểm tra policy theo resource/action
+
+**Role sử dụng**
+
+- `super_admin`: quản lý policy toàn hệ thống hoặc policy mẫu
+- `tenant_admin`: quản lý policy trong tenant nếu được bật
+- `admin`: chỉ được đánh giá theo policy, không cấu hình policy
 
 **API**
 
@@ -227,6 +324,13 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - Cập nhật listing
 - Xoá listing
 - Đổi trạng thái listing
+
+**Role sử dụng**
+
+- `super_admin`: toàn quyền nếu có scope toàn hệ thống
+- `tenant_admin`: quản lý listing trong tenant
+- `admin`: tạo/sửa/xoá listing trong phạm vi được cấp
+- `broker` / `agent`: tạo và quản lý listing của chính mình nếu business cho phép
 
 **API**
 
@@ -317,6 +421,13 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - Xoá client
 - Lọc theo trạng thái, nhu cầu, ngân sách
 
+**Role sử dụng**
+
+- `super_admin`: toàn quyền nếu cần
+- `tenant_admin`: xem/quản lý client trong tenant
+- `admin`: quản lý khách hàng theo phạm vi được cấp
+- `broker` / `agent`: CRUD client của chính mình
+
 **API**
 
 - `GET /clients`
@@ -401,6 +512,13 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - Tìm theo giá, diện tích, loại BĐS, khu vực, trạng thái, tag
 - Sort, paginate, filter nâng cao
 
+**Role sử dụng**
+
+- `super_admin`: xem tất cả nếu có scope toàn hệ thống
+- `tenant_admin`: xem toàn bộ listing tenant
+- `admin`: xem listing theo phạm vi được cấp
+- `broker` / `agent`: xem listing phục vụ công việc của mình
+
 **API**
 
 - `GET /search/listings`
@@ -479,6 +597,13 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - Gửi tin nhắn
 - Nhận phản hồi AI
 - Lấy lịch sử message
+
+**Role sử dụng**
+
+- `super_admin`: dùng cho giám sát hoặc test nếu product cho phép
+- `tenant_admin`: xem và can thiệp hội thoại trong tenant
+- `admin`: sử dụng chat AI trong nghiệp vụ hằng ngày
+- `broker` / `agent`: role chính của chat/search trong MVP
 
 **API**
 

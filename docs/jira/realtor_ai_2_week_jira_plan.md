@@ -75,6 +75,24 @@ Xây dựng flow authentication cho user nội bộ của sàn, ưu tiên đơn 
 - Token/refresh token handling
 - Base auth middleware/dependency
 
+### TASK 2.1A — Implement quên mật khẩu (forgot password)
+**Description:**
+Cho phép user nhập email để hệ thống tạo token reset mật khẩu và gửi link reset qua email (Google App/SMTP), không tiết lộ email có tồn tại hay không.
+
+**Output:**
+- Forgot password endpoint
+- Reset token generation and expiry
+- Email sending flow qua Google App/SMTP
+
+### TASK 2.1B — Implement reset mật khẩu qua email
+**Description:**
+Cho phép user đặt lại mật khẩu bằng token reset hợp lệ, đồng thời vô hiệu hóa token cũ và các phiên đăng nhập liên quan nếu cần.
+
+**Output:**
+- Reset password endpoint
+- Token validation flow
+- Password update + session invalidation handling
+
 ### TASK 2.2 — Implement RBAC/PBAC policy layer
 **Description:**
 Tạo policy layer để kiểm soát quyền truy cập theo vai trò và theo hành động cụ thể trong từng module, đúng hướng tách `policies/` trong architecture.

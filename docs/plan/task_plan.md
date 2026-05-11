@@ -130,6 +130,15 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 
 ## Bổ sung sau yêu cầu mới
 
+### Rà soát TASK 2.1 theo Epic 2
+
+- TASK 2.1 login/auth core: đã triển khai trong code hiện tại
+- TASK 2.1A forgot password: đã triển khai endpoint + reset token + email flow
+- TASK 2.1B reset password: đã triển khai endpoint + đổi mật khẩu + revoke session
+- Cần xác nhận lại `reset_password_base_url` là biến môi trường chính thức hay hardcode tạm cho FE dev
+- Nếu schema DB chưa có bảng `password_reset_tokens`, cần bổ sung migration/model đồng bộ trước khi coi xong phần này
+
+
 ### Phase 3B - Inventory chức năng và API theo module
 
 - Đọc lại toàn bộ tài liệu `docs/` và `docs/Realtor_AI_HLR_MVP.md`
