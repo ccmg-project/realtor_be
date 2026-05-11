@@ -1,0 +1,77 @@
+"""Client (CRM) domain DAO — clients, client_listings."""
+from __future__ import annotations
+
+from fastapi import Depends
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.database import DatabaseService, get_db
+from app.models.client import Client, ClientListing
+
+
+class ClientDatabaseService(DatabaseService):
+    """Thao tác DB cho domain: clients, client_listings."""
+
+    def find_by_id(self, client_id: int) -> Client | None:
+        return self.session.get(Client, client_id)
+
+    def find_active_by_id(self, client_id: int, tenant_id: int) -> Client | None:
+        stmt = select(Client).where(
+            Client.id == client_id,
+            Client.tenant_id == tenant_id,
+            Client.deleted_at.is_(None),
+        ).limit(1)
+        return self.session.scalars(stmt).first()
+
+    def list_by_broker(
+        self,
+        broker_user_id: int,
+        tenant_id: int,
+        status: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[Client]:
+        stmt = select(Client).where(
+            Client.broker_user_id == broker_user_id,
+            Client.tenant_id == tenant_id,
+            Client.deleted_at.is_(None),
+        )
+        if status:
+            stmt = stmt.where(Client.status == status)
+        stmt = stmt.offset(offset).limit(limit)
+        return list(self.session.scalars(stmt).all())
+
+    def soft_delete(self, client: Client) -> Client:
+        from datetime import datetime, timezone
+        client.deleted_at = datetime.now(timezone.utc)
+        self.flush()
+        return client
+
+    # --- Client listings (sent listings) ---
+
+    def list_sent_listings(
+        self,
+        client_id: int,
+        tenant_id: int,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[ClientListing]:
+        stmt = (
+            select(ClientListing)
+            .where(ClientListing.client_id == client_id, ClientListing.tenant_id == tenant_id)
+            .order_by(ClientListing.created_at.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        return list(self.session.scalars(stmt).all())
+
+    def already_sent(self, client_id: int, listing_id: int) -> bool:
+        stmt = select(ClientListing).where(
+            ClientListing.client_id == client_id,
+            ClientListing.listing_id == listing_id,
+        ).limit(1)
+        return self.session.scalars(stmt).first() is not None
+
+
+def build_client_db(session: Session = Depends(get_db)) -> ClientDatabaseService:
+    return ClientDatabaseService(session)

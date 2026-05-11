@@ -101,6 +101,21 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 
 #### Trạng thái: **hoàn tất**
 
+### Phase 7 - Tách nhỏ DatabaseService theo domain
+
+#### Mục tiêu
+- Tách `app/repositories/database_service.py` (monolithic DAO) thành nhiều class nhỏ.
+- Vẫn giữ nguyên pattern DatabaseService (DAO) nhưng phân tách ranh giới rõ ràng.
+- Chỉnh sửa `deps.py` và các file service để dùng dependencies mới.
+
+#### Kết quả
+- Tạo `app/repositories/__init__.py` và 8 files repository: `user_repository.py`, `session_repository.py`, `permission_repository.py`, `listing_repository.py`, `client_repository.py`, `chat_repository.py`, `search_repository.py`, `audit_repository.py`, `analytics_repository.py`.
+- Tách AuthService để nhận 2 injected DAO: `UserDatabaseService` và `SessionDatabaseService`.
+- Sửa `auth.py` router để truyền đúng dependency.
+- Đã xóa file cũ `app/repositories/database_service.py`.
+
+#### Trạng thái: **hoàn tất**
+
 ---
 
 ## Trạng thái
@@ -111,6 +126,7 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 - Phase 4: chưa bắt đầu
 - Phase 5: hoàn tất (kiến trúc FastAPI + plan cấu trúc thư mục)
 - Phase 6: hoàn tất (refactor models, openapi, xóa file cũ, fix jwt)
+- Phase 7: hoàn tất (tách nhỏ DatabaseService theo domain)
 
 ## Bổ sung sau yêu cầu mới
 

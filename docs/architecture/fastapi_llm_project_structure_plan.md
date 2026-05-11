@@ -1,6 +1,7 @@
 # FastAPI + LLM Project Structure Plan for Realtor AI Copilot
 
 ## 0. Mục tiêu của tài liệu
+
 Tài liệu này mô tả cấu trúc dự án FastAPI cho **Realtor AI Copilot MVP**, bám sát:
 
 - `docs/Realtor_AI_HLR_MVP.md`
@@ -8,6 +9,7 @@ Tài liệu này mô tả cấu trúc dự án FastAPI cho **Realtor AI Copilot 
 - nguyên tắc **FastAPI native style + dependency injection**
 
 Mục tiêu là tạo một kiến trúc:
+
 - sạch,
 - dễ maintain,
 - dễ test,
@@ -20,6 +22,7 @@ Mục tiêu là tạo một kiến trúc:
 ## 1. Nguyên tắc kiến trúc
 
 ### 1.1 FastAPI native style là mặc định
+
 FastAPI nên được dùng theo đúng thế mạnh của nó:
 
 - `APIRouter` cho endpoint grouping
@@ -32,6 +35,7 @@ FastAPI nên được dùng theo đúng thế mạnh của nó:
 Không cố mô phỏng NestJS 100% bằng decorator tự chế nếu làm code khó đọc hơn.
 
 ### 1.2 Router mỏng, service rõ, orchestrator riêng
+
 Phân chia trách nhiệm:
 
 - **Router**: nhận request, validate, inject dependencies, trả response
@@ -41,12 +45,14 @@ Phân chia trách nhiệm:
 - **Policy layer**: RBAC/PBAC, tenant isolation, ownership checks
 
 ### 1.3 Logic phải đúng chỗ
+
 - Nếu là **luật nghiệp vụ bất động sản** → `service`
 - Nếu là **quyết định AI: search / rewrite / generate / summarize** → `orchestrator`
 - Nếu là **đọc/ghi DB** → `repository`
 - Nếu là **quyền truy cập** → `dependencies` + `policies`
 
 ### 1.4 MVP-first
+
 Thiết kế phải bám sát MVP hiện tại:
 
 - AI Search
@@ -60,6 +66,7 @@ Thiết kế phải bám sát MVP hiện tại:
 - Import/sync pipeline
 
 ### 1.5 Database-driven domain
+
 `docs/database/schema.sql` là nguồn chuẩn cho domain model MVP:
 
 - multi-tenant
@@ -77,6 +84,7 @@ Thiết kế phải bám sát MVP hiện tại:
 ## 2. Bức tranh tổng thể của request flow
 
 ### Flow chuẩn khi gọi một endpoint
+
 ```text
 Client
   -> FastAPI Router
@@ -90,6 +98,7 @@ Client
 ```
 
 ### Quy tắc thực tế
+
 - Router không chứa business logic.
 - Service không tự build graph chi tiết.
 - Orchestrator không tự quyết policy truy cập dữ liệu.
@@ -105,18 +114,17 @@ project-root/
 │   ├── main.py
 │   ├── api/
 │   │   ├── deps.py
-│   │   └── v1/
-│   │       ├── routers/
-│   │       │   ├── auth.py
-│   │       │   ├── users.py
-│   │       │   ├── listings.py
-│   │       │   ├── clients.py
-│   │       │   ├── chat.py
-│   │       │   ├── search.py
-│   │       │   ├── dashboard.py
-│   │       │   ├── import_jobs.py
-│   │       │   ├── sync_jobs.py
-│   │       │   └── health.py
+│   │   ├── routers/
+│   │   ├── auth.py
+│   │   ├── users.py
+│   │   ├── listings.py
+│   │   ├── clients.py
+│   │   ├── chat.py
+│   │   ├── search.py
+│   │   ├── dashboard.py
+│   │   ├── import_jobs.py
+│   │   ├── sync_jobs.py
+│   │   └── health.py
 │   │       └── __init__.py
 │   ├── core/
 │   │   ├── config.py
@@ -240,7 +248,9 @@ project-root/
 ## 4. Mapping MVP modules to code layers
 
 ## 4.1 Auth / RBAC / PBAC
+
 ### Bảng liên quan
+
 - `users`
 - `roles`
 - `permissions`
@@ -250,6 +260,7 @@ project-root/
 - `tenants`
 
 ### Kiến trúc đề xuất
+
 - `services/auth_service.py`
 - `repositories/user_repository.py`
 - `repositories/session_repository.py`
@@ -258,6 +269,7 @@ project-root/
 - `api/deps.py`
 
 ### Logic
+
 - xác thực user bằng JWT + refresh token
 - inject `current_user` bằng dependency
 - inject `current_tenant`
@@ -268,13 +280,16 @@ project-root/
 ---
 
 ## 4.2 Listing management
+
 ### Bảng liên quan
+
 - `listings`
 - `audit_logs`
 - `import_jobs`
 - `sync_jobs` nếu có ở schema mở rộng
 
 ### Kiến trúc đề xuất
+
 - `services/listing_service.py`
 - `repositories/listing_repository.py`
 - `repositories/audit_log_repository.py`
@@ -283,6 +298,7 @@ project-root/
 - `orchestrator/graphs/listing_recommendation_graph.py`
 
 ### Logic
+
 - CRUD listing
 - import/export listing
 - attach media, tags, attributes, geo
@@ -292,7 +308,9 @@ project-root/
 ---
 
 ## 4.3 CRM / Client management
+
 ### Bảng liên quan
+
 - `clients`
 - `client_listings`
 - `chat_sessions`
@@ -300,6 +318,7 @@ project-root/
 - `search_queries`
 
 ### Kiến trúc đề xuất
+
 - `services/client_service.py`
 - `repositories/client_repository.py`
 - `repositories/chat_repository.py`
@@ -307,6 +326,7 @@ project-root/
 - `orchestrator/graphs/chat_graph.py`
 
 ### Logic
+
 - tạo/sửa/xoá khách hàng
 - quản lý nhu cầu, budget, preference, interaction history
 - lưu listing đã gửi cho khách
@@ -315,13 +335,16 @@ project-root/
 ---
 
 ## 4.4 Chat / Conversation có ngữ cảnh
+
 ### Bảng liên quan
+
 - `chat_sessions`
 - `chat_messages`
 - `search_queries`
 - `user_sessions`
 
 ### Kiến trúc đề xuất
+
 - `services/chat_service.py`
 - `repositories/chat_repository.py`
 - `orchestrator/graphs/chat_graph.py`
@@ -330,6 +353,7 @@ project-root/
 - `orchestrator/nodes/generate_answer.py`
 
 ### Logic
+
 - lưu message ngay khi user gửi
 - lấy session history gần nhất
 - summarize theo chu kỳ 10 lượt hoặc ngưỡng token
@@ -337,12 +361,15 @@ project-root/
 - dùng memory store nếu cần long-term preference
 
 ### Quan trọng
+
 `chat_service` sở hữu business flow của session và persistence. `orchestrator` chỉ quyết định cách AI trả lời dựa trên context đã được service cấp.
 
 ---
 
 ## 4.5 AI Search
+
 ### Bảng liên quan
+
 - `search_queries`
 - `search_feedback`
 - `listings`
@@ -350,6 +377,7 @@ project-root/
 - `chat_sessions`
 
 ### Kiến trúc đề xuất
+
 - `services/search_service.py`
 - `orchestrator/graphs/search_graph.py`
 - `orchestrator/nodes/parse_filters.py`
@@ -359,6 +387,7 @@ project-root/
 - `repositories/listing_repository.py`
 
 ### Logic
+
 - parse natural language query thành structured filters
 - kết hợp filter search + semantic search
 - xếp hạng theo khớp nhu cầu, giá, vị trí, tiện ích, dự án
@@ -367,17 +396,21 @@ project-root/
 ---
 
 ## 4.6 Price intelligence
+
 ### Bảng liên quan
+
 - `listings`
 - `daily_stats`
 - `search_queries`
 
 ### Kiến trúc đề xuất
+
 - `services/price_insight_service.py`
 - `repositories/stats_repository.py`
 - `repositories/listing_repository.py`
 
 ### Logic
+
 - tính median/average theo khu vực, loại BĐS, diện tích
 - sinh insight: rẻ / hợp lý / cao hơn mặt bằng
 - phục vụ broker ra quyết định
@@ -385,7 +418,9 @@ project-root/
 ---
 
 ## 4.7 Dashboard / analytics
+
 ### Bảng liên quan
+
 - `daily_stats`
 - `audit_logs`
 - `search_queries`
@@ -393,11 +428,13 @@ project-root/
 - `clients`
 
 ### Kiến trúc đề xuất
+
 - `services/dashboard_service.py`
 - `repositories/stats_repository.py`
 - `repositories/audit_log_repository.py`
 
 ### Logic
+
 - tổng hợp search count
 - listing active count
 - active users
@@ -407,18 +444,22 @@ project-root/
 ---
 
 ## 4.8 Import / Sync jobs
+
 ### Bảng liên quan
+
 - `import_jobs`
 - `sync_jobs`
 - `listings`
 
 ### Kiến trúc đề xuất
+
 - `services/import_service.py`
 - `services/sync_service.py`
 - `repositories/import_job_repository.py`
 - `repositories/sync_job_repository.py`
 
 ### Logic
+
 - import listing từ file/nguồn ngoài
 - tracking trạng thái job
 - log error / success rows
@@ -429,6 +470,7 @@ project-root/
 ## 5. Luồng xử lý chuẩn cho `/chat`
 
 ### 5.1 Flow tổng quát
+
 ```text
 POST /api/v1/chat
   -> auth dependency
@@ -444,13 +486,16 @@ POST /api/v1/chat
 ```
 
 ### 5.2 Phân công trách nhiệm
+
 #### Router
+
 - nhận request
 - validate payload
 - inject dependencies
 - gọi service
 
 #### Service
+
 - kiểm tra session thuộc tenant/user nào
 - tải client/listing context liên quan
 - lưu message
@@ -458,6 +503,7 @@ POST /api/v1/chat
 - lưu kết quả
 
 #### Orchestrator
+
 - classify intent
 - decide search vs no-search
 - parse filters nếu cần
@@ -466,11 +512,13 @@ POST /api/v1/chat
 - generate answer
 
 #### Repository
+
 - query chat history
 - persist messages
 - fetch client/listing/search context
 
 ### 5.3 Kết luận cho `/chat`
+
 `orchestrator` xử lý **AI workflow logic**. `service` xử lý **business logic + persistence + access control orchestration**.
 
 ---
@@ -488,6 +536,7 @@ POST /api/v1/search
 ```
 
 ### Điểm cần lưu ý
+
 - nếu search phục vụ broker, service phải biết context broker và tenant
 - orchestrator chỉ nên nhận input đã được chuẩn hóa
 - query raw nên được lưu vào `search_queries`
@@ -497,6 +546,7 @@ POST /api/v1/search
 ## 7. RBAC/PBAC theo FastAPI native style
 
 ### 7.1 Các dependency nên có
+
 - `get_current_user`
 - `get_current_tenant`
 - `require_roles([...])`
@@ -505,11 +555,13 @@ POST /api/v1/search
 - `require_tenant_access()`
 
 ### 7.2 Ví dụ sử dụng
+
 - `POST /listings` → `require_permissions(["listing:create"])`
 - `DELETE /clients/{id}` → `require_permissions(["client:delete"])`
 - `GET /dashboard` → `require_roles(["admin"])`
 
 ### 7.3 Cách tổ chức code
+
 - dependency factory trong `api/deps.py`
 - permission definitions trong `policies/permissions.py`
 - role map trong `policies/roles.py`
@@ -520,12 +572,14 @@ POST /api/v1/search
 ## 8. Mapping database schema sang domain layer
 
 ### 8.1 Identity / access
+
 - `tenants` → tenant domain
 - `users` → user account + broker profile
 - `roles`, `permissions`, `role_permissions`, `policies` → authorization domain
 - `user_sessions` → session/revocation domain
 
 ### 8.2 Realtor operations
+
 - `listings` → inventory/listing domain
 - `clients` → CRM domain
 - `client_listings` → recommendation / outreach domain
@@ -536,6 +590,7 @@ POST /api/v1/search
 - `daily_stats` → analytics domain
 
 ### 8.3 Kết luận
+
 Schema hiện tại đã đủ để triển khai MVP nếu kiến trúc code bám đúng domain ở trên.
 
 ---
@@ -543,11 +598,13 @@ Schema hiện tại đã đủ để triển khai MVP nếu kiến trúc code b�
 ## 9. Prompt versioning strategy
 
 ### Nguyên tắc
+
 - prompt là asset có version
 - không hardcode prompt trong service
 - mỗi thay đổi prompt phải trace được
 
 ### Tổ chức đề xuất
+
 ```text
 app/orchestrator/prompts/
 ├── v1/
@@ -560,6 +617,7 @@ app/orchestrator/prompts/
 ```
 
 ### PromptManager
+
 - load theo version
 - fallback version an toàn
 - inject variables từ context
@@ -570,18 +628,23 @@ app/orchestrator/prompts/
 ## 10. Graph organization strategy
 
 ### 10.1 `graphs/`
+
 Chỉ mô tả workflow.
 
 ### 10.2 `nodes/`
+
 Mỗi node nên nhỏ, test được, ít side effects.
 
 ### 10.3 `state/`
+
 Typed state cho từng workflow:
+
 - chat state
 - search state
 - recommendation state
 
 ### 10.4 Mục tiêu cho MVP
+
 - chat graph
 - search graph
 - memory graph
@@ -592,11 +655,13 @@ Typed state cho từng workflow:
 ## 11. Deployment / runtime
 
 ### Local development
+
 - FastAPI app chạy bằng Uvicorn
 - UI nếu có chạy tách riêng
 - Postgres và các infra service qua Docker Compose
 
 ### Production-ready direction
+
 - env-based config
 - healthcheck endpoint
 - structured logging
@@ -608,6 +673,7 @@ Typed state cho từng workflow:
 ## 12. MVP implementation order
 
 ### Phase 1 — Foundation
+
 - config
 - logging
 - database connections
@@ -615,12 +681,14 @@ Typed state cho từng workflow:
 - healthcheck
 
 ### Phase 2 — Core Realtor modules
+
 - listings CRUD
 - clients CRUD
 - chat sessions/messages
 - search queries
 
 ### Phase 3 — AI layer
+
 - orchestrator graphs
 - search graph
 - chat graph
@@ -628,12 +696,14 @@ Typed state cho từng workflow:
 - LLM provider abstraction
 
 ### Phase 4 — Intelligence & analytics
+
 - price insight
 - dashboard metrics
 - search feedback
 - audit logs
 
 ### Phase 5 — Jobs & sync
+
 - import jobs
 - sync jobs
 - file ingestion pipelines
@@ -641,6 +711,7 @@ Typed state cho từng workflow:
 ---
 
 ## 13. Tổng kết
+
 Kiến trúc đúng cho Realtor AI Copilot MVP nên là:
 
 - **FastAPI native style** cho router và dependency
@@ -650,6 +721,7 @@ Kiến trúc đúng cho Realtor AI Copilot MVP nên là:
 - **Policy layer** cho RBAC/PBAC và tenant isolation
 
 Cách này giúp code:
+
 - dễ hiểu,
 - dễ test,
 - dễ mở rộng,

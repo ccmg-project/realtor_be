@@ -10,17 +10,20 @@ from app.core.security import (
     normalize_email,
     verify_password,
 )
-from app.repositories.database_service import AuthDatabaseService
+from app.repositories.session_repository import SessionDatabaseService
+from app.repositories.user_repository import UserDatabaseService
 from app.schemas.auth import AuthUserOut, LoginResponse, TokenPair
 
 
 class AuthService:
-    def __init__(self, db: AuthDatabaseService):
-        self.db = db
+    def __init__(self, user_db: UserDatabaseService, session_db: SessionDatabaseService | None = None):
+        self.user_db = user_db
+        # session_db có thể None khi chỉ cần current_user_from_access_token
+        self.session_db = session_db
 
     def login(self, email: str, password: str) -> LoginResponse:
         normalized_email = normalize_email(email)
-        user = self.db.find_user_by_email(normalized_email)
+        user = self.user_db.find_by_email(normalized_email)
         if user is None or user.status != "active":
             raise AuthenticationError("Invalid credentials or inactive user")
 
@@ -29,7 +32,7 @@ class AuthService:
 
         payload = {"sub": str(user.id), "tenant_id": str(user.tenant_id or "")}
         token_pair = create_token_pair(payload)
-        self.db.create_user_session(user, token_pair.refresh_token)
+        self._require_session_db().create_session(user, token_pair.refresh_token)
         return LoginResponse(
             user=AuthUserOut(
                 id=user.id,
@@ -48,14 +51,15 @@ class AuthService:
         )
 
     def refresh(self, refresh_token: str) -> LoginResponse:
-        user = self.db.get_user_by_refresh_token(refresh_token)
+        session_db = self._require_session_db()
+        user = session_db.get_user_by_refresh_token(refresh_token)
         if user is None or user.status != "active":
             raise AuthenticationError("Invalid or expired token")
 
-        self.db.revoke_refresh_token(refresh_token)
+        session_db.revoke(refresh_token)
         payload = {"sub": str(user.id), "tenant_id": str(user.tenant_id or "")}
         token_pair = create_token_pair(payload)
-        self.db.create_user_session(user, token_pair.refresh_token)
+        session_db.create_session(user, token_pair.refresh_token)
         return LoginResponse(
             user=AuthUserOut(
                 id=user.id,
@@ -74,7 +78,7 @@ class AuthService:
         )
 
     def logout(self, refresh_token: str) -> None:
-        self.db.revoke_refresh_token(refresh_token)
+        self._require_session_db().revoke(refresh_token)
 
     def current_user_from_access_token(self, access_token: str):
         payload = decode_access_token(access_token)
@@ -82,7 +86,7 @@ class AuthService:
         if not user_id:
             raise AuthenticationError("Invalid or expired token")
 
-        user = self.db.find_user_by_id(int(user_id))
+        user = self.user_db.find_by_id(int(user_id))
         if user is None:
             raise AuthenticationError("Invalid or expired token")
         return user
@@ -93,10 +97,15 @@ class AuthService:
         if not user_id:
             raise AuthenticationError("Invalid or expired token")
 
-        user = self.db.find_user_by_id(int(user_id))
+        user = self.user_db.find_by_id(int(user_id))
         if user is None:
             raise AuthenticationError("Invalid or expired token")
         return user
+
+    def _require_session_db(self) -> SessionDatabaseService:
+        if self.session_db is None:
+            raise RuntimeError("SessionDatabaseService is required for this operation")
+        return self.session_db
 
 
 def build_dev_password_hash(password: str) -> str:

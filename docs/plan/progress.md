@@ -128,3 +128,12 @@
 - **Fix `jwt_secret_key`** — bỏ default hardcode `"bancutewa10304"`, dùng `Field(...)` để bắt buộc từ `.env`.
 - **Sửa lỗi SQLAlchemy** — đổi tên column `metadata` → `meta_json` trong `ChatMessage` và `ActivityLog` (reserved word).
 - **Verify**: `from app.models import ... 19 models` → OK; `from app.main import app` → OK.
+
+## Session 17
+
+### Hoàn thiện tách DAO (Phase 7)
+- Đã tách hoàn toàn `app/repositories/database_service.py` (monolithic DAO) thành 8 class repositories riêng biệt tương ứng với từng domain:
+  - `UserDatabaseService`, `SessionDatabaseService`, `PermissionDatabaseService`, `ListingDatabaseService`, `ClientDatabaseService`, `ChatDatabaseService`, `SearchDatabaseService`, `AuditDatabaseService`, `AnalyticsDatabaseService`.
+- Đã update dependency injection trong `app/api/deps.py` để sử dụng các repository nhỏ giọt (e.g. `UserDbDep`, `SessionDbDep`) thay vì `AuthDbDep`.
+- Đã refactor `AuthService` và `auth_router` để sử dụng các DAO mới một cách chính xác.
+- Xoá hoàn toàn file `database_service.py` cũ và kiểm tra ứng dụng khởi động thành công mà không gặp lỗi module.

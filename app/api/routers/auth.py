@@ -2,7 +2,7 @@
 from fastapi import APIRouter
 
 from app.core.openapi import COMMON_ERROR_RESPONSES
-from app.api.deps import AuthDbDep, CurrentUserDep, RefreshTokenDep
+from app.api.dependencies.auth import CurrentUserDep, RefreshTokenDep, SessionDbDep, UserDbDep
 from app.core.security import AuthenticationError
 from app.schemas.auth import LoginRequest, LoginResponse
 from app.schemas.user import UserPublic
@@ -17,8 +17,8 @@ auth_router = APIRouter(prefix="/auth", tags=["auth"])
     summary="Login with email and password",
     responses={401: COMMON_ERROR_RESPONSES[401]},
 )
-def login(payload: LoginRequest, auth_db: AuthDbDep) -> LoginResponse:
-    service = AuthService(auth_db)
+def login(payload: LoginRequest, user_db: UserDbDep, session_db: SessionDbDep) -> LoginResponse:
+    service = AuthService(user_db, session_db)
     return service.login(payload.email, payload.password)
 
 
@@ -29,10 +29,10 @@ def login(payload: LoginRequest, auth_db: AuthDbDep) -> LoginResponse:
     responses=COMMON_ERROR_RESPONSES,
     openapi_extra={"security": [{"RefreshTokenAuth": []}]},
 )
-def refresh(auth_db: AuthDbDep, refresh_token: RefreshTokenDep) -> LoginResponse:
+def refresh(user_db: UserDbDep, session_db: SessionDbDep, refresh_token: RefreshTokenDep) -> LoginResponse:
     if not refresh_token:
         raise AuthenticationError("Missing refresh token")
-    service = AuthService(auth_db)
+    service = AuthService(user_db, session_db)
     return service.refresh(refresh_token)
 
 
@@ -42,10 +42,10 @@ def refresh(auth_db: AuthDbDep, refresh_token: RefreshTokenDep) -> LoginResponse
     responses=COMMON_ERROR_RESPONSES,
     openapi_extra={"security": [{"RefreshTokenAuth": []}]},
 )
-def logout(auth_db: AuthDbDep, refresh_token: RefreshTokenDep) -> dict[str, str]:
+def logout(user_db: UserDbDep, session_db: SessionDbDep, refresh_token: RefreshTokenDep) -> dict[str, str]:
     if not refresh_token:
         raise AuthenticationError("Missing refresh token")
-    service = AuthService(auth_db)
+    service = AuthService(user_db, session_db)
     service.logout(refresh_token)
     return {"message": "logged out"}
 
