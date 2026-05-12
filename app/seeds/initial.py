@@ -13,7 +13,6 @@ SEED_TENANT_ADMIN_EMAIL = "tenantadmin@realtor.ai"
 SEED_BROKER_EMAIL = "broker@realtor.ai"
 SEED_PASSWORD = "sample-password"
 
-
 PERMISSIONS = [
     {"code": "tenant.read", "resource": "tenant", "action": "read", "description": "Xem tenant"},
     {"code": "tenant.update", "resource": "tenant", "action": "update", "description": "Cập nhật tenant"},
@@ -28,6 +27,14 @@ PERMISSIONS = [
     {"code": "client.read", "resource": "client", "action": "read", "description": "Xem khách hàng"},
     {"code": "client.update", "resource": "client", "action": "update", "description": "Cập nhật khách hàng"},
     {"code": "client.delete", "resource": "client", "action": "delete", "description": "Xóa khách hàng"},
+    {"code": "search.read", "resource": "search", "action": "read", "description": "Tìm kiếm listing"},
+    {"code": "search.create", "resource": "search", "action": "create", "description": "Lưu query tìm kiếm"},
+    {"code": "chat.read", "resource": "chat", "action": "read", "description": "Xem hội thoại"},
+    {"code": "chat.create", "resource": "chat", "action": "create", "description": "Gửi tin nhắn chat"},
+    {"code": "policy.read", "resource": "policy", "action": "read", "description": "Xem policy"},
+    {"code": "policy.create", "resource": "policy", "action": "create", "description": "Tạo policy"},
+    {"code": "policy.update", "resource": "policy", "action": "update", "description": "Cập nhật policy"},
+    {"code": "policy.delete", "resource": "policy", "action": "delete", "description": "Xóa policy"},
 ]
 
 
@@ -93,8 +100,27 @@ def _seed_role_permissions(session: Session, roles: dict[str, Role], permissions
             "client.read",
             "client.update",
             "client.delete",
+            "search.read",
+            "search.create",
+            "chat.read",
+            "chat.create",
+            "policy.read",
+            "policy.create",
+            "policy.update",
+            "policy.delete",
         ],
-        "BROKER": ["listing.read", "client.create", "client.read", "client.update"],
+        "BROKER": [
+            "listing.read",
+            "listing.create",
+            "listing.update",
+            "client.create",
+            "client.read",
+            "client.update",
+            "search.read",
+            "search.create",
+            "chat.read",
+            "chat.create",
+        ],
     }
 
     existing_pairs = {

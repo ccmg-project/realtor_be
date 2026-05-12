@@ -235,13 +235,13 @@ Tạo policy layer để kiểm soát quyền truy cập theo vai trò và theo 
 
 ### Checklist theo dõi
 
-- [ ] Xác định danh sách role MVP
-- [ ] Xác định danh sách permission/action MVP
-- [ ] Implement policy helpers dùng chung
-- [ ] Implement dependency/guard cho endpoint protected
-- [ ] Chuẩn hóa response lỗi 403
-- [ ] Viết mapping role-permission đầu tiên
-- [ ] Chuẩn bị hook ownership check nếu cần
+- [x] Xác định danh sách role MVP
+- [x] Xác định danh sách permission/action MVP
+- [x] Implement policy helpers dùng chung
+- [x] Implement dependency/guard cho endpoint protected
+- [x] Chuẩn hóa response lỗi 403
+- [x] Viết mapping role-permission đầu tiên
+- [x] Chuẩn bị hook ownership check nếu cần
 
 ### Implementation notes
 

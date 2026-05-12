@@ -64,3 +64,22 @@
 
 - State Diagram cho trạng thái listing, booking, client status nếu muốn làm rõ lifecycle
 - Permission/RBAC/PBAC Matrix diagram hoặc bảng quyền nếu sơ đồ riêng không đủ trực quan
+
+## TASK 2.2 research findings (bước đầu)
+
+- Code hiện tại đã có `Permission` / `RolePermission` model và `PermissionDatabaseService` để tra cứu quyền theo `role_id` + `permission_code`.
+- FastAPI dependencies đã tách sẵn: `UserDbDep`, `SessionDbDep`, `PasswordResetDbDep`, `PermissionDbDep`, nhưng `TenantIdDep` vẫn chỉ là placeholder và chưa có tenant resolver thật.
+- `AuthService` đang trả `role_code` trong `AuthUserOut`, nên RBAC layer có thể bắt đầu từ role-based mapping trước khi mở sang PBAC phức tạp hơn.
+- Chưa thấy policy service/guard riêng trong `app/policies/`; hiện `app/models/policy.py` mới chỉ là ORM model, chưa có logic kiểm quyền dùng lại cho router/service.
+- `401`/`403` đã có khung error class trong `app/core/security.py`, phù hợp để chuẩn hóa deny-by-default cho task 2.2.
+- Đã tạo `app/policies/access.py` cho helper policy dùng lại và `app/repositories/policy_repository.py` để đọc policy từ DB.
+- Đã thêm demo guard `permission_guard()` vào `app/api/dependencies/permissions.py` và gắn thử vào route `/auth/me/permission-check` để có một điểm end-to-end cho permission check.
+- Phạm vi cần ưu tiên cho task 2.2 là: định nghĩa role/permission MVP, policy helpers dùng chung, dependency/guard cho router, và mapping permission cho các endpoint auth/listing/client/search/chat sau này.
+- Đã chuẩn hóa mapping quyền MVP trong code và thêm seed role/permission/user mẫu cho `SUPER_ADMIN`, `TENANT_ADMIN`, `BROKER`.
+
+## Ghi chú mới cho TASK 2.2
+
+- Đã chuẩn hóa `app/policies/access.py` theo hướng có `permission_code()`, `RESOURCE_ACTIONS`, `RESOURCE_GUARD_MAP` và các helper `can_read_listing`, `can_create_listing`, `can_manage_client`, `can_use_search`, `can_chat`.
+- Đã có `TenantIdDep` thực thi thật ở `app/api/dependencies/tenant.py`, dùng current user làm nguồn tenant context mặc định.
+- Đã tạo các router placeholder có RBAC guard cho `listings`, `clients`, `search`, `chat` và gắn vào `app/api/api.py` để có đường kiểm tra end-to-end.
+- Cần bước tiếp theo là thay các placeholder bằng logic nghiệp vụ thật khi đi vào từng task module.

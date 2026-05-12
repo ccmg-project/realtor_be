@@ -1,7 +1,6 @@
 """Auth endpoints for Task 2.1 and password reset flows."""
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-from app.core.openapi import COMMON_ERROR_RESPONSES
 from app.api.dependencies.auth import (
     CurrentUserDep,
     PasswordResetDbDep,
@@ -9,7 +8,10 @@ from app.api.dependencies.auth import (
     SessionDbDep,
     UserDbDep,
 )
-from app.core.security import AuthenticationError
+from app.api.dependencies.permissions import permission_guard
+from app.models.user import User
+from app.core.openapi import COMMON_ERROR_RESPONSES
+from app.core.security import AuthenticationError, PermissionDeniedError
 from app.schemas.auth import LoginRequest, LoginResponse
 from app.schemas.password_reset import ForgotPasswordRequest, ForgotPasswordResponse, ResetPasswordRequest, ResetPasswordResponse
 from app.schemas.user import UserPublic
@@ -94,3 +96,33 @@ def me(current_user: CurrentUserDep) -> UserPublic:
         tenant_id=current_user.tenant_id,
         status=current_user.status,
     )
+
+
+@auth_router.get(
+    "/me/permission-check",
+    summary="Demo endpoint for permission guard",
+    responses={
+        200: {"description": "Permission granted"},
+        401: COMMON_ERROR_RESPONSES[401],
+        403: COMMON_ERROR_RESPONSES[403],
+    },
+)
+def me_permission_check(current_user: User = Depends(permission_guard("user", "read"))) -> dict[str, str]:
+    return {"message": f"permission granted for {current_user.email}"}
+
+
+@auth_router.get(
+    "/me/owner-check",
+    summary="Demo endpoint for ownership check",
+    responses={
+        200: {"description": "Ownership granted"},
+        401: COMMON_ERROR_RESPONSES[401],
+        403: COMMON_ERROR_RESPONSES[403],
+    },
+)
+def me_owner_check(current_user: CurrentUserDep, owner_user_id: int) -> dict[str, str]:
+    from app.policies.access import can_access_own_resource
+
+    if not can_access_own_resource(current_user=current_user, owner_user_id=owner_user_id):
+        raise PermissionDeniedError("Not enough permissions")
+    return {"message": f"ownership granted for {current_user.email}"}

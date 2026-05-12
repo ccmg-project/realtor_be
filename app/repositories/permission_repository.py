@@ -10,7 +10,7 @@ from app.models.user import Permission, RolePermission
 
 
 class PermissionDatabaseService(DatabaseService):
-    """Thao tác DB cho domain: permissions, role_permissions."""
+    """DB operations for permissions and role_permissions."""
 
     def list_for_role(self, role_id: int, effect: str = "allow") -> list[Permission]:
         stmt = (
@@ -35,6 +35,29 @@ class PermissionDatabaseService(DatabaseService):
             )
         )
         return self.session.scalars(stmt).first() is not None
+
+    def seed_permission_codes(self) -> list[str]:
+        return [
+            "auth.read",
+            "auth.update",
+            "listing.read",
+            "listing.create",
+            "listing.update",
+            "listing.delete",
+            "client.read",
+            "client.create",
+            "client.update",
+            "client.delete",
+            "search.read",
+            "search.create",
+            "chat.read",
+            "chat.create",
+            "policy.read",
+            "policy.create",
+            "policy.update",
+            "policy.delete",
+        ]
+
 
 
 def build_permission_db(session: Session = Depends(get_db)) -> PermissionDatabaseService:

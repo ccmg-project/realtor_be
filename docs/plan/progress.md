@@ -145,3 +145,98 @@
 - Xác nhận code hiện tại đã có login, refresh, logout, me, forgot password, reset password, reset token store, và mail service.
 - Ghi nhận một điểm còn cần chốt: `reset_password_base_url` nên lấy từ `.env`/config chính thức thay vì hardcode nếu frontend đã có URL thật.
 - Cập nhật `docs/plan/task_plan.md`, `docs/plan/findings.md` để phản ánh trạng thái hiện tại và các điểm còn open.
+
+## Session 19
+
+### Research cho TASK 2.2
+- Đọc `docs/jira/realtor_ai_2_week_jira_plan.md` và `docs/jira/realtor_ai_epic2_detailed_plan.md` để chốt scope TASK 2.2.
+- Quét nhanh toàn bộ `app/` để xác định các điểm đã có sẵn cho RBAC/PBAC và tenant isolation.
+- Ghi nhận rằng code đã có `Permission`/`RolePermission`/`PermissionDatabaseService`, nhưng chưa có policy layer riêng trong `app/policies/`.
+- Ghi nhận `TenantIdDep` vẫn là placeholder và sẽ là một phần việc chính nếu tiếp tục triển khai TASK 2.2.
+
+## Session 20
+
+### Tạo file hướng dẫn đọc tài liệu cho task trong `docs/jira/`
+- Tạo mới `docs/plan/docs_guide.md` làm bản đồ đọc tài liệu trước khi làm task.
+- File này chỉ rõ nên đọc file nào để hiểu cấu trúc dự án, database, auth/policy/tenant, và các module nghiệp vụ.
+- Mục tiêu là mỗi khi nhận task ở `@docs/jira/`, có ngay một checklist tài liệu chuẩn để vào việc nhanh và đúng ngữ cảnh.
+
+## Session 21
+
+### Bắt đầu triển khai TASK 2.2 RBAC/PBAC
+- Đọc lại `docs/plan/docs_guide.md` và `docs/jira/realtor_ai_epic2_detailed_plan.md` trước khi sửa code.
+- Tạo lớp policy helper dùng lại trong `app/policies/access.py`.
+- Tạo repository đọc `policies` tại `app/repositories/policy_repository.py`.
+- Tạo dependency guard `permission_guard()` trong `app/api/dependencies/permissions.py`.
+- Gắn một endpoint demo `/auth/me/permission-check` để có check end-to-end ban đầu.
+- Chạy lint và đã sửa xong các lỗi cSpell liên quan đến thuật ngữ PBAC.
+
+## Session 22
+
+### Tiếp tục triển khai TASK 2.2
+- Bổ sung `TenantIdDep` thực thi thật trong `app/api/dependencies/tenant.py` để resolve tenant từ current user.
+- Chuẩn hóa `app/policies/access.py` với `permission_code()` và `RESOURCE_ACTIONS` để mapping quyền rõ hơn.
+- Duy trì guard demo `/auth/me/permission-check` như một điểm test end-to-end cho RBAC/PBAC.
+- Chạy lint lại cho các file policy/dependency/router và không phát sinh lỗi mới.
+
+## Session 23
+
+### Hoàn thiện TASK 2.2 và đánh dấu checklist
+- Chốt danh sách role/permission MVP trong `app/policies/access.py` và bổ sung helper quyền theo resource.
+- Thêm ownership hook tối thiểu `can_access_own_resource()` để sẵn sàng cho case ownership check.
+- Chuẩn hóa response 401/403 ở endpoint demo bằng `COMMON_ERROR_RESPONSES` và `api_error_response`.
+- Thêm route `/auth/me/owner-check` để có mẫu kiểm tra ownership end-to-end.
+- Cập nhật checklist TASK 2.2 trong `docs/jira/realtor_ai_epic2_detailed_plan.md` sang trạng thái done.
+
+## Session 24
+
+### Chốt TASK 2.2 và viết file tổng hợp dễ đọc
+- Xác nhận TASK 2.2 đã hoàn thiện theo MVP.
+- Tạo `docs/plan/task_2_2_summary.md` để giải thích code theo từng file và flow chạy end-to-end.
+- File summary được viết theo kiểu dễ đọc để mở lên là hiểu ngay code nào làm gì, router gọi gì, policy chạy ra sao.
+
+## Session 25
+
+### Rà lại TASK 2.2 theo hướng Karpathy-guidelines và viết lại docs
+- Rà lại `app/policies/access.py` để rút policy về đúng mức tối thiểu, không thêm abstraction thừa.
+- Viết lại `docs/plan/task_2_2_summary.md` theo hướng giải thích flow thật dễ đọc cho lần mở lại sau này.
+- Tài liệu mới tập trung vào luồng auth → tenant → policy → router thay vì liệt kê quá nhiều chi tiết kỹ thuật.
+
+## Session 26
+
+### Làm rõ dependency nào được gọi trong router
+- Bổ sung ví dụ code trong `docs/plan/task_2_2_summary.md` để chỉ rõ router nào dùng `CurrentUserDep`, router nào dùng `permission_guard()`, và router nào dùng `can_access_own_resource()`.
+- Viết lại summary theo kiểu đọc theo flow request để dễ dùng lại sau này.
+
+## Session 25
+
+### Rà soát lại TASK 2.2 theo karpathy-guidelines
+- Đọc skill `karpathy-guidelines` để kiểm tra lại mức độ tối giản của policy layer.
+- Nhận thấy `RESOURCE_ACTIONS` là abstraction thừa nên đã loại bỏ khỏi `app/policies/access.py`.
+- Rút gọn summary tài liệu để phản ánh đúng hướng MVP: role map + permission code + evaluate policy + tenant check + ownership hook.
+- Giữ lại các phần thật sự cần cho flow: permission guard, tenant dep, seed, router demo.
+
+## Session 23
+
+### Hoàn thiện phần 2 của TASK 2.2
+- Mở rộng policy helper thành bộ hàm theo resource: listing, client, search, chat, policy.
+- Bổ sung `RESOURCE_GUARD_MAP` để các router có thể tạo guard theo resource/action một cách thống nhất.
+- Thêm các router placeholder có guard thật cho `listings`, `clients`, `search`, `chat` và gắn vào `api_router`.
+- Chuẩn hóa seed RBAC bằng cách mở rộng permission list và role-permission mapping cho `SUPER_ADMIN`, `TENANT_ADMIN`, `BROKER`.
+- Chạy lint lại, còn warnings cSpell trong seed file nhưng không có lỗi Python/logic mới.
+
+## Session 23
+
+### Phần 2 của TASK 2.2
+- Mở rộng policy helpers cho từng resource: `listing`, `client`, `search`, `chat`, `policy`.
+- Tạo router placeholder có guard cho `listings`, `clients`, `search`, `chat` để map quyền end-to-end.
+- Gắn các router mới vào `app/api/api.py` để application có thể expose đầy đủ các guard demo.
+- Cập nhật `docs/plan/findings.md` để ghi nhận phạm vi RBAC/PBAC đã được chuẩn hóa thêm một bước.
+
+## Session 21
+
+### Rút gọn file guide theo yêu cầu "vừa đủ"
+- Thu gọn `docs/plan/docs_guide.md` thành danh sách đọc tối thiểu để mở task nhanh.
+- Giữ lại các file cốt lõi: Jira plan, task plan, findings, schema, api inventory.
+- Chỉ giữ thêm file cấu trúc backend và file domain liên quan khi task thực sự cần.
+- Mục tiêu là khi mở một ô chat mới, chỉ cần đọc vài file là đủ để bắt đầu start task.

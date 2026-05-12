@@ -101,6 +101,20 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 
 #### Trạng thái: **hoàn tất**
 
+### Phase 8 - Nghiên cứu và triển khai TASK 2.2 RBAC/PBAC
+
+#### Mục tiêu
+- Đọc toàn bộ tài liệu liên quan để chốt phạm vi TASK 2.2
+- Rà soát `app/` để tìm điểm chèn policy/permission/tenant guard
+- Xác định phần nào đã có, phần nào còn thiếu trước khi implement
+
+#### Kết quả mong đợi
+- Bản research đủ dùng để bắt đầu code TASK 2.2
+- Danh sách file liên quan tới auth/policy/tenant được map rõ
+- Ghi chú rủi ro và điểm cần quyết định trước khi sửa code
+
+#### Trạng thái: **đang thực hiện**
+
 ### Phase 7 - Tách nhỏ DatabaseService theo domain
 
 #### Mục tiêu
