@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import Depends, Header
 
-from app.core.security import AuthenticationError
+from app.security.exceptions import AuthenticationError
 from app.models.user import User
 from app.repositories.password_reset_repository import PasswordResetDatabaseService, build_password_reset_db
 from app.repositories.session_repository import SessionDatabaseService, build_session_db

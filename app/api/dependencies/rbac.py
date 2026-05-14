@@ -7,8 +7,8 @@ from fastapi import Depends
 
 from app.api.dependencies.auth import CurrentUserDep
 from app.models.user import User
-from app.core.rbac import can_access, require_permission
 from app.repositories.permission_repository import PermissionDatabaseService, build_permission_db
+from app.security.rbac import can_access, require_permission
 
 PermissionDbDep = Annotated[PermissionDatabaseService, Depends(build_permission_db)]
 

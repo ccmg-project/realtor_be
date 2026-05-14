@@ -1,7 +1,7 @@
 """Authentication and password reset service for MVP."""
 from __future__ import annotations
 
-from app.core.security import (
+from app.security.auth import (
     AuthenticationError,
     create_token_pair,
     decode_access_token,

@@ -4,7 +4,7 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.security import hash_password
+from app.security.passwords import hash_password
 from app.models.user import Permission, Role, RolePermission, Tenant, User
 
 SEED_TENANT_SLUG = "realtor-demo"
