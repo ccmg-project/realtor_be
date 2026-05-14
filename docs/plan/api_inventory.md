@@ -1,13 +1,20 @@
 # API & Function Inventory - Realtor AI Copilot MVP
 
-Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trực tiếp khi code.
+Tài liệu này là danh sách chức năng và API cần có cho MVP.
+Mục tiêu là viết theo kiểu dễ đọc, dễ hiểu, và đủ rõ để đồng đội có thể dùng ngay khi code.
 
-### Bao gồm
+Nếu một chức năng không phục vụ trực tiếp MVP thì không đưa vào đây.
+
+---
+
+## 1. Phạm vi của tài liệu
+
+Tài liệu này chỉ giữ những phần sau:
 
 - Auth / session / password reset
 - User / profile / broker settings
-- Role / permission cho quản trị quyền cơ bản
-- Tenant guard để chặn truy cập dữ liệu ngoài phạm vi
+- Role / permission cho RBAC
+- Tenant guard để chặn truy cập ngoài phạm vi
 - Listing CRUD
 - Client CRM CRUD
 - Search filter + AI search
@@ -21,147 +28,174 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 
 ---
 
-## 1. Nguyên tắc đặt API
+## 2. Nguyên tắc đặt API
+
+### 2.1 Cách đặt tên
 
 - Auth dùng prefix `/auth`
-- Resource chính dùng plural noun: `/users`, `/listings`, `/clients`
-- API cho dashboard / thống kê dùng `/dashboard` hoặc `/stats`
-- API cho chat / AI search tách riêng để dễ mở rộng
-- Mỗi chức năng chỉ giữ endpoint cần thiết nhất để code MVP
+- Resource chính dùng số nhiều, ví dụ: `/users`, `/listings`, `/clients`
+- API thống kê nên dùng `/dashboard` hoặc `/stats`
+- API search và chat nên tách riêng để dễ mở rộng sau này
+
+### 2.2 Cách cắt scope
+
+- Mỗi chức năng chỉ giữ endpoint thật sự cần cho MVP
+- Không tạo thêm route chỉ để “đủ đẹp” nếu chưa có nhu cầu thật
+- Nếu một hành vi có thể làm trong cùng một endpoint thì không tách ra quá sớm
+
+### 2.3 Cách hiểu quyền
+
+- Router có thể gắn `permission_guard(...)` để check RBAC
+- Tenant guard và ownership check được dùng khi tài nguyên thuộc một tenant hoặc một user cụ thể
+- Những rule này nên dùng lại, không copy-paste trong từng router
 
 ---
 
-## 2. Auth / Session / Password
+## 3. Hệ thống auth / session / password
 
-### 2.1 Đăng nhập / đăng xuất / refresh token
+### 3.1 Đăng nhập, làm mới token, đăng xuất
 
-**Chức năng**
+Đây là nhóm API bắt buộc đầu tiên. Người dùng phải đăng nhập trước thì mới dùng được các API khác.
+
+#### Chức năng
 
 - Đăng nhập bằng email + mật khẩu
-- Lưu session đăng nhập
-- Làm mới access token
-- Đăng xuất 1 phiên đăng nhập
-- Lấy thông tin user hiện tại để FE hydrate state
+- Tạo access token và refresh token
+- Làm mới access token khi hết hạn
+- Đăng xuất một phiên đăng nhập
+- Lấy thông tin user hiện tại để FE dựng state
 
-**API đã làm**
+#### API
 
 - `POST /auth/login`
 - `POST /auth/refresh`
 - `POST /auth/logout`
 - `GET /auth/me`
 
-**Request/response thực tế**
+#### Request / response đơn giản
 
 - `POST /auth/login`
-  - body
+  - body:
     - `email`
     - `password`
-  - response
-    - `user`
-    - `tokens.access_token`
-    - `tokens.refresh_token`
-    - `tokens.token_type`
-    - `tokens.expires_in`
+  - response:
+    - thông tin user
+    - access token
+    - refresh token
+    - thời gian hết hạn
+
 - `POST /auth/refresh`
-  - header
+  - header:
     - `X-Refresh-Token: <refresh_token>`
-  - response giống `login`
+  - response:
+    - giống login, nhưng chỉ để cấp token mới
+
 - `POST /auth/logout`
-  - header
+  - header:
     - `X-Refresh-Token: <refresh_token>`
-  - response
+  - response:
     - `{ "message": "logged out" }`
+
 - `GET /auth/me`
-  - header
+  - header:
     - `Authorization: Bearer <access_token>`
-  - response
+  - response:
     - `UserPublic`
 
-**Liên quan schema**
+#### Schema liên quan
 
 - `users`
 - `user_sessions`
 
-**Role sử dụng**
+#### Role sử dụng
 
-- `admin` / `super_admin`: đăng nhập bình thường, có thể vào toàn bộ màn hình quản trị
-- `broker` / `agent`: đăng nhập bình thường, chỉ thấy dữ liệu nghiệp vụ của mình / tenant mình
-- `tenant_admin`: đăng nhập bình thường, dùng để quản trị user/role trong tenant
-- `super_admin`: quản trị toàn hệ thống, có thể cấu hình role và permission hệ thống
+- `super_admin`: đăng nhập bình thường, có thể vào các màn hình quản trị hệ thống
+- `tenant_admin`: đăng nhập bình thường, quản lý trong tenant của mình
+- `broker`: đăng nhập bình thường, chỉ dùng dữ liệu nghiệp vụ của mình hoặc tenant mình
 
-**Gợi ý cho FE**
+#### Gợi ý cho FE
 
-- Sau `login`, FE lưu `access_token` và `refresh_token` ở nơi an toàn theo chiến lược của dự án.
-- FE set `Authorization: Bearer <access_token>` cho các API cần auth.
-- Khi access token hết hạn, FE gọi `POST /auth/refresh` với `X-Refresh-Token` để lấy token mới.
-- Khi logout, FE gọi `POST /auth/logout` rồi xoá token local.
-- `GET /auth/me` nên gọi lúc app khởi động để hydrate user state.
+- Sau login, FE lưu access token và refresh token theo chiến lược bảo mật của dự án
+- FE gắn `Authorization: Bearer <access_token>` cho các API cần auth
+- Khi access token hết hạn, FE gọi `/auth/refresh`
+- Khi logout, FE gọi `/auth/logout` rồi xóa token local
+- `GET /auth/me` nên gọi lúc app vừa mở để biết user đang là ai
 
-### 2.2 Quên mật khẩu / đặt lại mật khẩu
+---
 
-**Chức năng**
+### 3.2 Quên mật khẩu / reset mật khẩu
 
-- User nhập email để nhận link reset password
-- Hệ thống gửi email chứa token reset 1 lần, có thời hạn
+#### Chức năng
+
+- User nhập email để yêu cầu đặt lại mật khẩu
+- Hệ thống gửi link reset qua email
 - User dùng token để đặt mật khẩu mới
 
-**API đã làm**
+#### API
 
 - `POST /auth/forgot-password`
 - `POST /auth/reset-password`
 
-**Request/response thực tế**
+#### Request / response đơn giản
 
 - `POST /auth/forgot-password`
-  - body
+  - body:
     - `email`
-  - response
-    - `{"message": "If the email exists, a reset link has been sent"}` hoặc schema tương đương an toàn
-  - FE không cần hiển thị khác nhau giữa email có tồn tại hay không
+  - response:
+    - message trung tính kiểu: “Nếu email tồn tại, hệ thống đã gửi link đặt lại mật khẩu”
+
 - `POST /auth/reset-password`
-  - body
+  - body:
     - `token`
     - `new_password`
-  - response
-    - `{"message": "password reset successfully"}` hoặc schema tương đương
+  - response:
+    - message thành công khi đổi mật khẩu xong
 
-**Liên quan schema**
+#### Schema liên quan
 
-- `password_reset_tokens` (model/repository hiện đã có trong code)
+- `password_reset_tokens`
 - `users`
-- `user_sessions` (revoke session cũ khi reset)
+- `user_sessions` để revoke session cũ nếu cần
 
-**Role sử dụng**
+#### Role sử dụng
 
-- Không cần role đặc biệt. Endpoint này là public, không cần auth.
+- Không cần role đặc biệt. Đây là endpoint public.
 
-**Gợi ý cho FE**
+#### Gợi ý cho FE
 
-- Màn hình “Quên mật khẩu” chỉ cần 1 input email.
-- Khi submit, FE gọi `POST /auth/forgot-password`.
-- FE luôn hiển thị message trung tính kiểu “Nếu email hợp lệ, chúng tôi đã gửi link đặt lại mật khẩu”.
-- Link trong email trỏ về FE route dạng `/reset-password?token=...`.
-- Màn hình reset password đọc `token` từ query string và gửi cùng `new_password` lên API.
-- Sau khi reset thành công, FE redirect user về login.
+- Màn hình quên mật khẩu chỉ cần một input email
+- Link email nên trỏ về FE route như `/reset-password?token=...`
+- Sau khi reset thành công, redirect người dùng về trang login
 
-### 2.3 Đổi mật khẩu
+---
 
-**Chức năng**
+### 3.3 Đổi mật khẩu khi đang đăng nhập
 
-- User đang đăng nhập đổi mật khẩu
+#### Chức năng
 
-**API**
+- User đang đăng nhập đổi mật khẩu của chính mình
+
+#### API
 
 - `POST /auth/change-password`
 
-### 2.4 Session management
+#### Ghi chú
 
-**Chức năng**
+- Endpoint này chỉ dành cho user đã login
+- Nên check mật khẩu cũ trước khi cho đổi
+- Sau khi đổi, nên revoke session cũ nếu rule bảo mật yêu cầu
 
-- Xem session đang hoạt động
-- Revoke session
+---
 
-**API**
+### 3.4 Session management
+
+#### Chức năng
+
+- Xem các session đang hoạt động
+- Thu hồi một session cụ thể
+- Thu hồi toàn bộ session của user
+
+#### API
 
 - `GET /users/me/sessions`
 - `DELETE /users/me/sessions/{sessionId}`
@@ -169,36 +203,39 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 
 ---
 
-## 3. User / Broker / Profile
+## 4. User / Broker / Profile
 
-### 3.1 Hồ sơ cá nhân
+### 4.1 Hồ sơ cá nhân
 
-**Chức năng**
+#### Chức năng
 
 - Xem profile của chính mình
 - Cập nhật tên, số điện thoại, avatar, broker settings
 
-**API**
+#### API
 
 - `GET /users/me`
 - `PATCH /users/me`
 - `PATCH /users/me/broker-settings`
 
-**Liên quan schema**
+#### Schema liên quan
 
 - `users.broker_settings`
 
-### 3.2 Quản lý user trong tenant
+---
 
-**Chức năng**
+### 4.2 Quản lý user trong tenant
 
-- Admin xem danh sách user
+#### Chức năng
+
+- Xem danh sách user trong tenant
 - Tạo user mới
 - Cập nhật user
-- Kích hoạt / vô hiệu hóa / khóa tài khoản
-- Phân role cho user
+- Đổi trạng thái user
+- Gán role cho user
+- Xoá user nếu product cho phép
 
-**API**
+#### API
 
 - `GET /users`
 - `POST /users`
@@ -208,24 +245,52 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - `PATCH /users/{id}/role`
 - `DELETE /users/{id}`
 
-**Role sử dụng**
+#### Giải thích rõ trạng thái user
+
+Chỉ dùng 3 trạng thái sau:
+
+- `active`:
+  - user đang sử dụng được
+  - có thể đăng nhập và dùng API bình thường
+
+- `inactive`:
+  - user tạm thời chưa được phép dùng hệ thống
+  - thường dùng khi mới tạo nhưng chưa muốn cho đăng nhập ngay, hoặc tạm thời chưa kích hoạt
+  - user ở trạng thái này không nên đăng nhập được
+
+- `locked`:
+  - user bị khoá
+  - thường dùng khi có vấn đề bảo mật, ví dụ nhập sai mật khẩu quá nhiều lần, hoặc admin khoá thủ công
+  - user ở trạng thái này không được đăng nhập cho tới khi được mở khoá
+
+#### Khi nào dùng `POST /users` và khi nào đổi status?
+
+- `POST /users` dùng để tạo user mới
+- Khi tạo user mới, hệ thống phải set sẵn một trạng thái ban đầu
+- Nếu team muốn cho user dùng ngay thì trạng thái ban đầu là `active`
+- Nếu team muốn tạo trước rồi kích hoạt sau thì trạng thái ban đầu là `inactive`
+- `locked` không phải trạng thái tạo mới thông thường, mà là trạng thái phát sinh sau khi bị khoá
+- `PATCH /users/{id}/status` chỉ dùng để đổi trạng thái sau khi user đã tồn tại
+
+#### Role sử dụng
 
 - `super_admin`: xem/quản trị toàn hệ thống nếu product cho phép
 - `tenant_admin`: quản lý user trong tenant của mình
 - `admin`: quản lý user nghiệp vụ theo phạm vi được cấp
-- `broker` / `agent`: thường chỉ xem/sửa chính hồ sơ của mình, không quản trị user khác
+- `broker`: thường chỉ xem/sửa hồ sơ của chính mình
 
-**Ghi chú**
+#### Ghi chú
 
-- `DELETE` có thể là soft delete theo `deleted_at`
+- `DELETE` có thể là soft delete bằng `deleted_at`
+- Nếu business cần đơn giản, có thể không xoá thật user mà chỉ đổi trạng thái sang `inactive` hoặc `locked`
 
 ---
 
-## 4. Role / Permission / Policy
+## 5. Role / Permission / RBAC guard
 
-### 4.1 Quản lý role
+### 5.1 Quản lý role
 
-**Chức năng**
+#### Chức năng
 
 - Xem danh sách role
 - Tạo role
@@ -233,13 +298,7 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - Xoá role
 - Gán role cho user
 
-**Role sử dụng**
-
-- `super_admin`: quản lý role toàn hệ thống
-- `tenant_admin`: có thể được phép quản lý role trong tenant nếu product muốn mở
-- `admin`: thường chỉ xem role hoặc gán user theo quyền được cấp
-
-**API**
+#### API
 
 - `GET /roles`
 - `POST /roles`
@@ -250,21 +309,23 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - `POST /roles/{id}/users`
 - `DELETE /roles/{id}/users/{userId}`
 
-### 4.2 Quản lý permission
+#### Role sử dụng
 
-**Chức năng**
+- `super_admin`: quản lý role toàn hệ thống
+- `tenant_admin`: quản lý role trong tenant nếu product cho phép
+- `admin`: thường chỉ xem role hoặc gán user theo quyền được cấp
+
+---
+
+### 5.2 Quản lý permission
+
+#### Chức năng
 
 - Xem permission
 - Tạo / sửa / xoá permission
 - Gán permission cho role
 
-**Role sử dụng**
-
-- `super_admin`: tạo và gán permission
-- `tenant_admin`: chỉ dùng nếu product cho phép cấu hình quyền trong tenant
-- `admin`: thường chỉ xem, không sửa permission hệ thống
-
-**API**
+#### API
 
 - `GET /permissions`
 - `POST /permissions`
@@ -275,46 +336,56 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - `POST /roles/{id}/permissions`
 - `DELETE /roles/{id}/permissions/{permissionId}`
 
-### 4.3 Tenant isolation và RBAC guard
+#### Role sử dụng
 
-**Chức năng**
+- `super_admin`: tạo và gán permission
+- `tenant_admin`: chỉ dùng nếu product cho phép cấu hình quyền trong tenant
+- `admin`: thường chỉ xem, không sửa permission hệ thống
+
+---
+
+### 5.3 Tenant isolation và RBAC guard
+
+#### Chức năng
 
 - Chặn user truy cập dữ liệu ngoài tenant
 - Chặn user truy cập tài nguyên ngoài scope role/permission
-- Kiểm tra ownership khi thao tác resource cá nhân
-- Định nghĩa guard dùng chung cho listing, client, chat, search, dashboard
+- Kiểm tra ownership khi làm việc với resource cá nhân
+- Dùng chung cho listing, client, chat, search, dashboard
 
-**Role sử dụng**
+#### API / dependency gợi ý
+
+- Không cần endpoint riêng cho guard
+- Dùng dependency như `get_current_user`, `require_roles`, `require_permissions`, `require_tenant_access`, `require_ownership`
+- Các endpoint nghiệp vụ sẽ gắn guard theo ngữ cảnh riêng
+
+#### Role sử dụng
 
 - `super_admin`: truy cập toàn hệ thống
 - `tenant_admin`: truy cập toàn bộ dữ liệu trong tenant của mình
-- `broker`: chỉ truy cập dữ liệu nghiệp vụ được gán hoặc do mình tạo
+- `broker`: chỉ truy cập dữ liệu được gán hoặc do mình tạo
 
-**API / dependency gợi ý**
+---
 
-- Không cần endpoint riêng cho guard
-- Dùng dependency kiểu `get_current_user`, `require_roles`, `require_permissions`, `require_tenant_access`, `require_ownership`
-- Các endpoint nghiệp vụ như `GET /listings`, `POST /clients`, `GET /chat/sessions` sẽ áp guard theo ngữ cảnh
+### 5.4 Audit log tối thiểu
 
-### 4.4 Audit log tối thiểu
-
-**Chức năng**
+#### Chức năng
 
 - Xem log thay đổi hệ thống
 - Lọc theo user, resource, thời gian
 
-**API**
+#### API
 
 - `GET /audit-logs`
 - `GET /audit-logs/{id}`
 
 ---
 
-## 5. Listing
+## 6. Listing
 
-### 5.1 CRUD listing
+### 6.1 CRUD listing
 
-**Chức năng**
+#### Chức năng
 
 - Tạo listing
 - Xem danh sách listing
@@ -323,15 +394,7 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - Xoá listing
 - Đổi trạng thái listing
 
-**Role sử dụng**
-
-- `super_admin`: toàn quyền nếu có scope toàn hệ thống
-- `tenant_admin`: quản lý listing trong tenant
-- `broker`: chỉ CRUD trên listing do mình tạo hoặc được phân quyền
-- `admin`: tạo/sửa/xoá listing trong phạm vi được cấp
-- `broker` / `agent`: tạo và quản lý listing của chính mình nếu business cho phép
-
-**API**
+#### API
 
 - `GET /listings`
 - `POST /listings`
@@ -340,66 +403,81 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - `DELETE /listings/{id}`
 - `PATCH /listings/{id}/status`
 
-**Liên quan schema**
+#### Role sử dụng
+
+- `super_admin`: toàn quyền nếu scope toàn hệ thống
+- `tenant_admin`: quản lý listing trong tenant
+- `broker`: chỉ CRUD trên listing do mình tạo hoặc được phân quyền
+- `admin`: tạo/sửa/xoá listing trong phạm vi được cấp
+
+#### Schema liên quan
 
 - `listings`
 - `activity_logs`
 - `daily_stats`
 
-### 5.2 Media / ảnh / tài liệu listing
+---
 
-**Chức năng**
+### 6.2 Media / ảnh / tài liệu listing
+
+#### Chức năng
 
 - Upload ảnh
 - Xoá ảnh
 - Sắp xếp media
 
-**API**
+#### API
 
 - `POST /listings/{id}/media`
 - `GET /listings/{id}/media`
 - `DELETE /listings/{id}/media/{mediaId}`
 - `PATCH /listings/{id}/media/reorder`
 
-### 5.3 Tag / attribute / metadata listing
+---
 
-**Chức năng**
+### 6.3 Tag / attribute / metadata listing
+
+#### Chức năng
 
 - Quản lý tag, thuộc tính, tiện ích, đặc tính
 - Lưu metadata cấu trúc cho search và AI
 
-**API**
+#### API
 
 - `PATCH /listings/{id}/tags`
 - `PATCH /listings/{id}/attributes`
 - `PATCH /listings/{id}/geo`
 - `PATCH /listings/{id}/source`
 
-### 5.4 Import listing
+---
 
-**Chức năng**
+### 6.4 Import listing
+
+#### Chức năng
 
 - Import listing từ file
 - Theo dõi job import
 
-**API**
+#### API
 
 - `POST /listings/import`
 - `GET /listings/import-jobs`
 - `GET /listings/import-jobs/{jobId}`
 
-**Liên quan schema**
+#### Schema liên quan
 
 - `import_jobs`
 
-### 5.5 Listing analytics tối thiểu
+---
 
-**Chức năng**
+### 6.5 Listing analytics tối thiểu
+
+#### Chức năng
 
 - Theo dõi listing được xem nhiều
 - Theo dõi listing nổi bật
 
-**API**
+#### API
 
 - `GET /listings/{id}/stats`
 - `GET /listings/popular`
@@ -407,11 +485,11 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 
 ---
 
-## 6. CRM / Client
+## 7. CRM / Client
 
-### 6.1 CRUD client
+### 7.1 CRUD client
 
-**Chức năng**
+#### Chức năng
 
 - Tạo client
 - Xem danh sách client
@@ -420,15 +498,7 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - Xoá client
 - Lọc theo trạng thái, nhu cầu, ngân sách
 
-**Role sử dụng**
-
-- `super_admin`: toàn quyền nếu cần
-- `tenant_admin`: xem/quản lý client trong tenant
-- `broker`: quản lý client của chính mình
-- `admin`: quản lý khách hàng theo phạm vi được cấp
-- `broker` / `agent`: CRUD client của chính mình
-
-**API**
+#### API
 
 - `GET /clients`
 - `POST /clients`
@@ -437,20 +507,29 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - `DELETE /clients/{id}`
 - `GET /clients/{id}/summary`
 
-**Liên quan schema**
+#### Role sử dụng
+
+- `super_admin`: toàn quyền nếu cần
+- `tenant_admin`: xem/quản lý client trong tenant
+- `broker`: quản lý client của chính mình
+- `admin`: quản lý khách hàng theo phạm vi được cấp
+
+#### Schema liên quan
 
 - `clients`
 - `activity_logs`
 
-### 6.2 Ghi chú khách hàng / lịch sử tư vấn
+---
 
-**Chức năng**
+### 7.2 Ghi chú khách hàng / lịch sử tư vấn
+
+#### Chức năng
 
 - Thêm note cho client
 - Xem timeline tương tác
 - Cập nhật summary tư vấn
 
-**API**
+#### API
 
 - `GET /clients/{id}/notes`
 - `POST /clients/{id}/notes`
@@ -458,128 +537,139 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - `DELETE /clients/{id}/notes/{noteId}`
 - `GET /clients/{id}/activities`
 
-### 6.3 Preference / nhu cầu khách hàng
+---
 
-**Chức năng**
+### 7.3 Preference / nhu cầu khách hàng
+
+#### Chức năng
 
 - Cập nhật ngân sách, khu vực quan tâm, loại BĐS, mục tiêu mua/thuê
 - Lưu preference cho AI dùng làm context
 
-**API**
+#### API
 
 - `GET /clients/{id}/preferences`
 - `PATCH /clients/{id}/preferences`
 - `POST /clients/{id}/preferences/tags`
 - `DELETE /clients/{id}/preferences/tags/{tag}`
 
-### 6.4 Gán listing cho client
+---
 
-**Chức năng**
+### 7.4 Gán listing cho client
+
+#### Chức năng
 
 - Gửi listing cho khách
 - Xem listing đã gửi
 - Thu hồi / đổi trạng thái send
 
-**API**
+#### API
 
 - `GET /clients/{id}/listings`
 - `POST /clients/{id}/listings`
 - `PATCH /clients/{id}/listings/{clientListingId}`
 - `DELETE /clients/{id}/listings/{clientListingId}`
 
-**Liên quan schema**
+#### Schema liên quan
 
 - `client_listings`
 
-### 6.5 Trạng thái khách hàng
+---
 
-**Chức năng**
+### 7.5 Trạng thái khách hàng
+
+#### Chức năng
 
 - Chuyển trạng thái khách: new / care / viewing / closed / canceled
 
-**API**
+#### API
 
 - `PATCH /clients/{id}/status`
 
 ---
 
-## 7. Search / AI Search
+## 8. Search / AI Search
 
-### 7.1 Tìm kiếm listing bằng filter
+### 8.1 Tìm kiếm listing bằng filter
 
-**Chức năng**
+#### Chức năng
 
 - Tìm theo giá, diện tích, loại BĐS, khu vực, trạng thái, tag
 - Sort, paginate, filter nâng cao
 
-**Role sử dụng**
+#### API
+
+- `GET /search/listings`
+
+#### Role sử dụng
 
 - `super_admin`: xem tất cả nếu có scope toàn hệ thống
 - `tenant_admin`: xem toàn bộ listing tenant
 - `broker`: xem listing được chia sẻ hoặc do mình tạo
 - `admin`: xem listing theo phạm vi được cấp
-- `broker` / `agent`: xem listing phục vụ công việc của mình
 
-**API**
+---
 
-- `GET /search/listings`
+### 8.2 Tìm kiếm bằng ngôn ngữ tự nhiên
 
-### 7.2 Tìm kiếm bằng ngôn ngữ tự nhiên
-
-**Chức năng**
+#### Chức năng
 
 - Parse câu hỏi tự nhiên thành filter
 - Trả kết quả cùng intent
 
-**API**
+#### API
 
 - `POST /search/ai`
 
-### 7.3 Lưu lịch sử search
+---
 
-**Chức năng**
+### 8.3 Lưu lịch sử search
+
+#### Chức năng
 
 - Ghi log query
 - Liên kết query với client / chat session
 - Lưu feedback của broker
 
-**API**
+#### API
 
 - `GET /search/history`
 - `GET /search/history/{id}`
 - `POST /search/history/{id}/feedback`
 - `GET /search/history/{id}/feedback`
 
-**Liên quan schema**
+#### Schema liên quan
 
 - `search_queries`
 - `search_feedback`
 
-### 7.4 Search suggestions / autocomplete
+---
 
-**Chức năng**
+### 8.4 Search suggestions / autocomplete
+
+#### Chức năng
 
 - Gợi ý từ khóa, khu vực, loại BĐS
 
-**API**
+#### API
 
 - `GET /search/suggestions`
 - `GET /search/autocomplete`
 
 ---
 
-## 8. Chat / Conversation / Memory
+## 9. Chat / Conversation / Memory
 
-### 8.1 Chat session
+### 9.1 Chat session
 
-**Chức năng**
+#### Chức năng
 
 - Tạo session chat mới
-- Danh sách session theo broker/client
+- Xem danh sách session theo broker/client
 - Xem chi tiết session
 - Đóng session
 
-**API**
+#### API
 
 - `GET /chat/sessions`
 - `POST /chat/sessions`
@@ -587,55 +677,60 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - `PATCH /chat/sessions/{sessionId}`
 - `DELETE /chat/sessions/{sessionId}`
 
-**Liên quan schema**
+#### Schema liên quan
 
 - `chat_sessions`
 
-### 8.2 Chat message
+---
 
-**Chức năng**
+### 9.2 Chat message
+
+#### Chức năng
 
 - Gửi tin nhắn
 - Nhận phản hồi AI
-- Lấy lịch sử message
+- Xem lịch sử message
 
-**Role sử dụng**
-
-- `super_admin`: dùng cho giám sát hoặc test nếu product cho phép
-- `tenant_admin`: xem và can thiệp hội thoại trong tenant
-- `broker`: chỉ xem hội thoại của chính mình hoặc client mình phụ trách
-- `admin`: sử dụng chat AI trong nghiệp vụ hằng ngày
-- `broker` / `agent`: role chính của chat/search trong MVP
-
-**API**
+#### API
 
 - `GET /chat/sessions/{sessionId}/messages`
 - `POST /chat/sessions/{sessionId}/messages`
 - `POST /chat/sessions/{sessionId}/messages/ai`
 
-### 8.3 Summary hội thoại
+#### Role sử dụng
 
-**Chức năng**
+- `super_admin`: dùng cho giám sát hoặc test nếu product cho phép
+- `tenant_admin`: xem và can thiệp hội thoại trong tenant
+- `broker`: chỉ xem hội thoại của chính mình hoặc client mình phụ trách
+- `admin`: sử dụng chat AI trong nghiệp vụ hằng ngày
+
+---
+
+### 9.3 Summary hội thoại
+
+#### Chức năng
 
 - Tạo summary theo cụm hội thoại
 - Reset bộ đếm sau khi tóm tắt
-- Lấy summary làm context ngắn hạn
+- Dùng summary làm context ngắn hạn
 
-**API**
+#### API
 
 - `POST /chat/sessions/{sessionId}/summarize`
 - `GET /chat/sessions/{sessionId}/summary`
 - `PATCH /chat/sessions/{sessionId}/summary`
 
-### 8.4 Memory dài hạn
+---
 
-**Chức năng**
+### 9.4 Memory dài hạn
+
+#### Chức năng
 
 - Lưu fact quan trọng: sở thích, khu vực, ngân sách, loại BĐS
 - Truy xuất memory liên quan khi chat
 - Đồng bộ với AI memory layer
 
-**API**
+#### API
 
 - `GET /memories`
 - `GET /memories/{id}`
@@ -645,98 +740,107 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - `POST /memories/search`
 - `POST /memories/sync`
 
-**Liên quan schema**
+#### Schema liên quan
 
-- `agent_memories` nếu được dùng trong implementation tiếp theo
 - `chat_sessions.context_json`
 - `chat_sessions.summary_text`
 
-### 8.5 Gắn chat với client / search
+> Nếu sau này có bảng memory riêng thì tài liệu sẽ bổ sung lại.
 
-**Chức năng**
+---
+
+### 9.5 Gắn chat với client / search
+
+#### Chức năng
 
 - Link session với client
 - Link session với search query
 
-**API**
+#### API
 
 - `PATCH /chat/sessions/{sessionId}/client`
 - `PATCH /chat/sessions/{sessionId}/context`
 
 ---
 
-## 9. Dashboard / Stats / Activity
+## 10. Dashboard / Stats / Activity
 
-### 9.1 Dashboard tổng quan
+### 10.1 Dashboard tổng quan
 
-**Chức năng**
+#### Chức năng
 
 - Số search, số listing active, số client
 - Hoạt động gần đây
 
-**API**
+#### API
 
 - `GET /dashboard`
 - `GET /dashboard/summary`
 - `GET /dashboard/activity`
 
-### 9.2 Báo cáo theo ngày
+---
 
-**Chức năng**
+### 10.2 Báo cáo theo ngày
+
+#### Chức năng
 
 - Lấy thống kê theo ngày
 - Theo metric key
 
-**API**
+#### API
 
 - `GET /stats/daily`
 - `GET /stats/daily/{date}`
 - `GET /stats/metrics`
 
-**Liên quan schema**
+#### Schema liên quan
 
 - `daily_stats`
 
-### 9.3 Activity log chung
+---
 
-**Chức năng**
+### 10.3 Activity log chung
+
+#### Chức năng
 
 - Ghi lại thao tác quan trọng
 - Xem lịch sử theo user/resource
 
-**API**
+#### API
 
 - `GET /activity-logs`
 - `GET /activity-logs/{id}`
 - `POST /activity-logs`
 
-### 9.4 Tracking sự kiện nghiệp vụ
+---
 
-**Chức năng**
+### 10.4 Tracking sự kiện nghiệp vụ
+
+#### Chức năng
 
 - Log khi search, gửi listing, tạo client
 
-**API**
+#### API
 
 - `POST /events`
 - `POST /events/batch`
 
-**Ghi chú**
+#### Ghi chú
 
-- Có thể map sang `activity_logs` hoặc `daily_stats` tùy event type
+- Có thể map sang `activity_logs` hoặc `daily_stats` tùy loại event
 
 ---
 
-## 10. Sync / Index Job
+## 11. Sync / Index Job
 
-### 10.1 Sync listing sang search index
+### 11.1 Sync listing sang search index
 
-**Chức năng**
+#### Chức năng
 
-- Đồng bộ listing sang index
+- Đồng bộ listing sang search index
 - Reindex theo lịch hoặc theo yêu cầu
 
-**API**
+#### API
 
 - `POST /sync/listings`
 - `POST /sync/listings/{id}`
@@ -744,18 +848,20 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - `GET /sync/jobs`
 - `GET /sync/jobs/{id}`
 
-**Liên quan schema**
+#### Schema liên quan
 
 - `sync_jobs`
 
-### 10.2 Job monitoring
+---
 
-**Chức năng**
+### 11.2 Job monitoring
+
+#### Chức năng
 
 - Xem tiến trình job
 - Xem lỗi job
 
-**API**
+#### API
 
 - `GET /jobs`
 - `GET /jobs/{id}`
@@ -764,63 +870,67 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 
 ---
 
-## 11. Upload / File / Media
+## 12. Upload / File / Media
 
-### 11.1 Upload file chung
+### 12.1 Upload file chung
 
-**Chức năng**
+#### Chức năng
 
 - Upload ảnh, excel, tài liệu
 - Trả về URL file
 
-**API**
+#### API
 
 - `POST /files/upload`
 - `POST /files/batch-upload`
 - `GET /files/{id}`
 - `DELETE /files/{id}`
 
-### 11.2 Media gallery
+---
 
-**Chức năng**
+### 12.2 Media gallery
 
-- List file theo listing/client/chat
+#### Chức năng
 
-**API**
+- Danh sách file theo listing / client / chat
+
+#### API
 
 - `GET /media`
 - `GET /media/{id}`
 
 ---
 
-## 12. Health / System
+## 13. Health / System
 
-### 12.1 Healthcheck
+### 13.1 Healthcheck
 
-**Chức năng**
+#### Chức năng
 
-- Kiểm tra backend sống/chết
+- Kiểm tra backend còn sống hay không
 
-**API**
+#### API
 
 - `GET /health`
 - `GET /health/live`
 - `GET /health/ready`
 
-### 12.2 Metadata hệ thống
+---
 
-**Chức năng**
+### 13.2 Metadata hệ thống
+
+#### Chức năng
 
 - Lấy version, environment, build info
 
-**API**
+#### API
 
 - `GET /meta`
 - `GET /version`
 
 ---
 
-## 13. Checklist ưu tiên coding MVP
+## 14. Checklist ưu tiên coding MVP
 
 ### Bắt buộc trước
 
@@ -834,7 +944,7 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 
 ### Nên làm ngay sau đó
 
-- Role / permission / policy
+- Role / permission / RBAC guard
 - Import listing
 - Dashboard summary
 - Search history / feedback
@@ -848,8 +958,9 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 
 ---
 
-## 14. Ghi chú implementation
+## 15. Ghi chú khi code
 
-- Endpoint nào có hậu quả dữ liệu thì nên có service riêng để test dễ hơn
-- Giữ API ngắn, nhất quán, tránh thêm route không cần thiết
+- Endpoint nào có ảnh hưởng dữ liệu thì nên có service riêng để dễ test
+- Giữ API ngắn gọn và nhất quán
 - Nếu một chức năng chưa phục vụ trực tiếp MVP thì không đưa vào file này
+- Khi scope đổi, cập nhật lại inventory trước rồi mới code
