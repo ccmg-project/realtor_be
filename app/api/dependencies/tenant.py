@@ -6,22 +6,27 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.api.dependencies.auth import CurrentUserDep
-from app.core.security import AuthenticationError, PermissionDeniedError
 from app.models.user import User
+from app.security.exceptions import AuthenticationError, PermissionDeniedError
+from app.security.tenant import TenantContext, require_tenant_scope, resolve_tenant_context
+
+
+async def get_tenant_context(current_user: CurrentUserDep) -> TenantContext:
+    return require_tenant_scope(current_user)
+
+
+TenantContextDep = Annotated[TenantContext, Depends(get_tenant_context)]
 
 
 async def resolve_tenant_id(current_user: CurrentUserDep) -> int:
-    tenant_id = current_user.tenant_id
-    if tenant_id is None:
-        raise AuthenticationError("Missing tenant context")
-    return tenant_id
+    return resolve_tenant_context(current_user).tenant_id
 
 
 TenantIdDep = Annotated[int, Depends(resolve_tenant_id)]
 
 
 def require_same_tenant(current_user: User, tenant_id: int) -> None:
-    if current_user.tenant_id is None:
-        raise AuthenticationError("Missing tenant context")
-    if current_user.tenant_id != tenant_id and (current_user.role.code if current_user.role else None) != "SUPER_ADMIN":
-        raise PermissionDeniedError("Tenant scope mismatch")
+    try:
+        require_tenant_scope(current_user, tenant_id)
+    except PermissionDeniedError as exc:
+        raise AuthenticationError("Tenant scope mismatch") from exc

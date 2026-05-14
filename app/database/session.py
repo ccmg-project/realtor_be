@@ -1,4 +1,4 @@
-"""Session factory and FastAPI DB dependency."""
+"""Database sessions and FastAPI dependency helpers."""
 from __future__ import annotations
 
 from contextlib import contextmanager

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import DatabaseService, get_db
 from app.models.search import SearchFeedback, SearchQuery
+from app.security.tenant import scope_to_tenant
 
 
 class SearchDatabaseService(DatabaseService):
@@ -40,16 +41,9 @@ class SearchDatabaseService(DatabaseService):
         limit: int = 50,
         offset: int = 0,
     ) -> list[SearchQuery]:
-        stmt = (
-            select(SearchQuery)
-            .where(
-                SearchQuery.broker_user_id == broker_user_id,
-                SearchQuery.tenant_id == tenant_id,
-            )
-            .order_by(SearchQuery.created_at.desc())
-            .offset(offset)
-            .limit(limit)
-        )
+        stmt = select(SearchQuery).where(SearchQuery.broker_user_id == broker_user_id)
+        stmt = scope_to_tenant(stmt, SearchQuery, tenant_id)
+        stmt = stmt.order_by(SearchQuery.created_at.desc()).offset(offset).limit(limit)
         return list(self.session.scalars(stmt).all())
 
     def save_feedback(

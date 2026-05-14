@@ -4,6 +4,7 @@ Usage examples:
     python -m app.cli.db create-db
     python -m app.cli.db migrate
     python -m app.cli.db seed
+    python -m app.cli.db reset-db
     python -m app.cli.db bootstrap
 """
 from __future__ import annotations
@@ -21,8 +22,8 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from app.core.config import settings
-from app.core.database import Base, engine, get_session
-from app.seeds.initial import seed_dev_database
+from app.database import Base, engine, get_session
+from app.seeds.initial import clear_database, seed_dev_database
 
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -63,6 +64,13 @@ def run_seed() -> None:
         seed_dev_database(session)
 
 
+def run_reset_db() -> None:
+    """Delete all data from the database and seed it again."""
+    with get_session() as session:
+        clear_database(session)
+        seed_dev_database(session)
+
+
 def bootstrap() -> None:
     # If the database was already initialized manually, mark the first Alembic
     # revision as applied so we don't try to create existing tables again.
@@ -78,6 +86,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("create-db", help="Create database tables from ORM metadata")
     subparsers.add_parser("migrate", help="Run Alembic migrations")
     subparsers.add_parser("seed", help="Seed initial dev data")
+    subparsers.add_parser("reset-db", help="Delete all app data and seed again")
     subparsers.add_parser("bootstrap", help="Create db, migrate, then seed")
     return parser
 
@@ -92,6 +101,8 @@ def main() -> None:
         run_migrations()
     elif args.command == "seed":
         run_seed()
+    elif args.command == "reset-db":
+        run_reset_db()
     elif args.command == "bootstrap":
         bootstrap()
 

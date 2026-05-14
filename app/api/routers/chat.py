@@ -4,8 +4,9 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from app.api.dependencies.rbac import permission_guard
+from app.api.dependencies.tenant import TenantContextDep
 
-chat_router = APIRouter(prefix="/chat", tags=["chat"])
+chat_router = APIRouter(prefix="/chat", tags=["chat"], dependencies=[Depends(TenantContextDep)])
 
 
 @chat_router.get("", summary="Read chat sessions")

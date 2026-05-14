@@ -1,11 +1,17 @@
 """Initial database seed for auth bootstrap."""
 from __future__ import annotations
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.models.analytics import DailyStats, SyncJob
+from app.models.audit import ActivityLog, AuditLog
+from app.models.chat import ChatMessage, ChatSession
+from app.models.client import Client, ClientListing
+from app.models.listing import ImportJob, Listing
+from app.models.search import SearchFeedback, SearchQuery
+from app.models.user import Permission, Role, RolePermission, Tenant, User, UserSession
 from app.security.passwords import hash_password
-from app.models.user import Permission, Role, RolePermission, Tenant, User
 
 SEED_TENANT_SLUG = "realtor-demo"
 SEED_ADMIN_EMAIL = "admin@realtor.ai"
@@ -18,7 +24,6 @@ PERMISSIONS = [
     {"code": "tenant.update", "resource": "tenant", "action": "update", "description": "Cập nhật tenant"},
     {"code": "user.manage", "resource": "user", "action": "manage", "description": "Quản lý user"},
     {"code": "role.manage", "resource": "role", "action": "manage", "description": "Quản lý role"},
-    {"code": "policy.manage", "resource": "policy", "action": "manage", "description": "Quản lý policy"},
     {"code": "listing.create", "resource": "listing", "action": "create", "description": "Tạo listing"},
     {"code": "listing.read", "resource": "listing", "action": "read", "description": "Xem listing"},
     {"code": "listing.update", "resource": "listing", "action": "update", "description": "Cập nhật listing"},
@@ -45,6 +50,34 @@ def seed_dev_database(session: Session) -> None:
     permissions = _seed_permissions(session)
     _seed_role_permissions(session, roles, permissions)
     _seed_users(session, tenant.id, roles)
+    session.commit()
+
+
+def clear_database(session: Session) -> None:
+    """Delete all application data while keeping schema intact."""
+    tables = [
+        UserSession,
+        SearchFeedback,
+        SearchQuery,
+        ActivityLog,
+        AuditLog,
+        ChatMessage,
+        ChatSession,
+        ClientListing,
+        Client,
+        ImportJob,
+        Listing,
+        SyncJob,
+        DailyStats,
+        RolePermission,
+        Permission,
+        User,
+        Role,
+        Tenant,
+    ]
+
+    for model in tables:
+        session.execute(delete(model))
     session.commit()
 
 

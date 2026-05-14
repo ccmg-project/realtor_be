@@ -4,8 +4,9 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from app.api.dependencies.rbac import permission_guard
+from app.api.dependencies.tenant import TenantContextDep
 
-search_router = APIRouter(prefix="/search", tags=["search"])
+search_router = APIRouter(prefix="/search", tags=["search"], dependencies=[Depends(TenantContextDep)])
 
 
 @search_router.get("", summary="Search listings")

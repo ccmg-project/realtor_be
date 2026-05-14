@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import DatabaseService, get_db
 from app.models.client import Client, ClientListing
+from app.security.tenant import scope_to_tenant
 
 
 class ClientDatabaseService(DatabaseService):
@@ -33,9 +34,9 @@ class ClientDatabaseService(DatabaseService):
     ) -> list[Client]:
         stmt = select(Client).where(
             Client.broker_user_id == broker_user_id,
-            Client.tenant_id == tenant_id,
             Client.deleted_at.is_(None),
         )
+        stmt = scope_to_tenant(stmt, Client, tenant_id)
         if status:
             stmt = stmt.where(Client.status == status)
         stmt = stmt.offset(offset).limit(limit)
