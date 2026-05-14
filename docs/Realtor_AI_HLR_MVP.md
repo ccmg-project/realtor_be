@@ -20,7 +20,7 @@ MVP chỉ tập trung vào những chức năng đủ để:
 ## 3. Người dùng chính
 
 - Broker: người sử dụng chính để tìm nhà, tư vấn và quản lý khách
-- Admin: quản lý dữ liệu, user và cấu hình vận hành trong cùng một hệ thống
+- Admin: quản lý dữ liệu, user, role và cấu hình vận hành trong cùng một hệ thống
 
 ## 4. Phạm vi MVP
 
@@ -82,7 +82,7 @@ Quản lý tài khoản và hồ sơ nghiệp vụ của các broker trong hệ 
 **Chức năng quản lý gồm**
 
 - Tạo, khoá, mở tài khoản broker
-- Phân quyền theo vai trò
+- Phân quyền theo role và permission
 - Lưu hồ sơ broker: tên, liên hệ, trạng thái hoạt động, vai trò
 - Theo dõi hiệu suất cơ bản: số search, số khách, số listing đã gửi
 - Quản lý trạng thái làm việc: active, inactive, pending
@@ -92,6 +92,7 @@ Quản lý tài khoản và hồ sơ nghiệp vụ của các broker trong hệ 
 - Broker là user chính của hệ thống
 - Admin có thể quản lý broker trong hệ thống
 - Dữ liệu hiệu suất dùng cho dashboard và thống kê
+- Quyền truy cập dựa trên RBAC kết hợp tenant isolation và ownership guard
 
 ### 4.5 Conversation / Chat có ngữ cảnh
 
@@ -139,7 +140,7 @@ Admin xem được số lượng search, listing nổi bật và hoạt động 
 ### 5.1 Các khối chính
 
 - API backend
-- Auth và phân quyền
+- Auth, RBAC và tenant isolation
 - Search engine
 - Quản lý khách hàng
 - Quản lý listing
@@ -154,13 +155,18 @@ Admin xem được số lượng search, listing nổi bật và hoạt động 
 - Search index là dữ liệu phục vụ tìm kiếm
 - Tách rõ domain nghiệp vụ và hạ tầng
 - Làm MVP trước, AI nâng cao sau
+- Authorization của MVP dùng RBAC + tenant isolation + ownership guard, không đưa PBAC vào phạm vi triển khai đầu
 
 ## 6. Dữ liệu chính cần có
 
+- Tenant
 - User
-- Broker profile
+- Role
+- Permission
+- Role permission
+- User session
 - Client
-- Client note
+- Client note / summary
 - Client preference
 - Listing
 - Listing media
@@ -170,7 +176,8 @@ Admin xem được số lượng search, listing nổi bật và hoạt động 
 - Chat session
 - Chat message
 - Price insight
-- Interaction event
+- Audit / activity event
+- Import / sync job
 
 ## 7. Định hướng triển khai theo giai đoạn
 

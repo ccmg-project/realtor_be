@@ -2,13 +2,14 @@
 
 ## Mục tiêu
 
-Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sau đó bổ sung hướng thiết kế database và các sơ đồ cần thiết để bắt đầu triển khai dự án.
+Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sau đó cập nhật thiết kế database và cấu trúc dự án FastAPI theo hướng thực thi thực tế.
 
 ## Phạm vi
 
 - Giữ đủ chức năng chính của hệ thống
 - Thêm ý tưởng triển khai cho từng chức năng
-- Bổ sung thiết kế dữ liệu, ERD, Mermaid và danh sách diagram cần có
+- Cập nhật thiết kế dữ liệu theo hướng **RBAC-only** cho MVP
+- Bổ sung cấu trúc dự án FastAPI + LLM bám sát database/schema hiện có
 - Ưu tiên hướng đi thực tế, tránh over-engineering
 
 ## Phases
@@ -24,6 +25,7 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 - Xác định entities chính
 - Mô tả quan hệ giữa các bảng
 - Chuẩn bị sơ đồ ERD dạng Mermaid
+- Chốt lại hướng authorization là RBAC-only, giữ tenant isolation và ownership guard cho MVP
 
 ### Phase 3 - Thiết kế diagram phân tích
 
@@ -43,8 +45,9 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 
 ### Cập nhật phạm vi MVP mới
 
-- MVP hiện tại theo hướng single-tenant (một sàn duy nhất)
-- Loại khỏi phạm vi MVP: Booking và Multi-tenant
+- MVP hiện tại theo hướng một tenant vận hành chính, nhưng schema vẫn giữ `tenant_id` để sẵn sàng mở rộng
+- Loại khỏi phạm vi MVP: Booking và mô hình PBAC phức tạp
+- Authorization cho MVP dùng RBAC + tenant isolation + ownership guard
 
 #### Quy tắc cho từng use case diagram
 
@@ -71,12 +74,13 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 - Tách rõ `api/`, `services/`, `orchestrator/`, `repositories/`, `policies/`, `infrastructure/`
 - Bám sát phạm vi MVP Realtor AI và schema database hiện có
 - Làm rõ flow `/chat`, `/search`, `/clients`, `/listings` để phục vụ triển khai thực tế
+- Điều chỉnh tài liệu để thể hiện rõ **RBAC-only** thay vì PBAC
 
 #### Mục tiêu đầu ra của Phase 5
 
 - Có một tài liệu cấu trúc dự án đủ rõ để bắt đầu code
 - Service layer được mô tả riêng, không bị trộn với orchestrator
-- Kiến trúc thể hiện đầy đủ auth, RBAC/PBAC, tenant isolation, audit, jobs và analytics
+- Kiến trúc thể hiện đầy đủ auth, RBAC, tenant isolation, audit, jobs và analytics
 
 ## Nguyên tắc
 
@@ -87,12 +91,14 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 ### Phase 6 - Refactor cấu trúc code & bootstrap ORM models
 
 #### Mục tiêu
+
 - Tách `repositories/models.py` thành `app/models/` theo từng domain
 - Gộp `api/docs/` vào `core/openapi.py`
 - Thêm đủ ORM models cho toàn bộ schema MVP
 - Fix bảo mật `jwt_secret_key`
 
 #### Kết quả
+
 - Tạo `app/models/` với 8 file domain: `user`, `policy`, `listing`, `client`, `chat`, `search`, `audit`, `analytics`
 - Toàn bộ 19 bảng trong `schema.sql` đã có ORM model tương ứng
 - `api/docs/common.py` và `api/docs/security.py` đã được merge vào `core/openapi.py` và xóa
@@ -101,16 +107,18 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 
 #### Trạng thái: **hoàn tất**
 
-### Phase 8 - Nghiên cứu và triển khai TASK 2.2 RBAC/PBAC
+### Phase 8 - Nghiên cứu và triển khai TASK 2.2 RBAC
 
 #### Mục tiêu
+
 - Đọc toàn bộ tài liệu liên quan để chốt phạm vi TASK 2.2
-- Rà soát `app/` để tìm điểm chèn policy/permission/tenant guard
+- Rà soát `app/` để tìm điểm chèn role/permission/tenant guard
 - Xác định phần nào đã có, phần nào còn thiếu trước khi implement
 
 #### Kết quả mong đợi
+
 - Bản research đủ dùng để bắt đầu code TASK 2.2
-- Danh sách file liên quan tới auth/policy/tenant được map rõ
+- Danh sách file liên quan tới auth/RBAC/tenant được map rõ
 - Ghi chú rủi ro và điểm cần quyết định trước khi sửa code
 
 #### Trạng thái: **đang thực hiện**
@@ -118,11 +126,13 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 ### Phase 7 - Tách nhỏ DatabaseService theo domain
 
 #### Mục tiêu
+
 - Tách `app/repositories/database_service.py` (monolithic DAO) thành nhiều class nhỏ.
 - Vẫn giữ nguyên pattern DatabaseService (DAO) nhưng phân tách ranh giới rõ ràng.
 - Chỉnh sửa `deps.py` và các file service để dùng dependencies mới.
 
 #### Kết quả
+
 - Tạo `app/repositories/__init__.py` và 8 files repository: `user_repository.py`, `session_repository.py`, `permission_repository.py`, `listing_repository.py`, `client_repository.py`, `chat_repository.py`, `search_repository.py`, `audit_repository.py`, `analytics_repository.py`.
 - Tách AuthService để nhận 2 injected DAO: `UserDatabaseService` và `SessionDatabaseService`.
 - Sửa `auth.py` router để truyền đúng dependency.
@@ -151,7 +161,6 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 - TASK 2.1B reset password: đã triển khai endpoint + đổi mật khẩu + revoke session
 - Cần xác nhận lại `reset_password_base_url` là biến môi trường chính thức hay hardcode tạm cho FE dev
 - Nếu schema DB chưa có bảng `password_reset_tokens`, cần bổ sung migration/model đồng bộ trước khi coi xong phần này
-
 
 ### Phase 3B - Inventory chức năng và API theo module
 

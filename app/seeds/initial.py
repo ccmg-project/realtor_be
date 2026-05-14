@@ -31,10 +31,6 @@ PERMISSIONS = [
     {"code": "search.create", "resource": "search", "action": "create", "description": "Lưu query tìm kiếm"},
     {"code": "chat.read", "resource": "chat", "action": "read", "description": "Xem hội thoại"},
     {"code": "chat.create", "resource": "chat", "action": "create", "description": "Gửi tin nhắn chat"},
-    {"code": "policy.read", "resource": "policy", "action": "read", "description": "Xem policy"},
-    {"code": "policy.create", "resource": "policy", "action": "create", "description": "Tạo policy"},
-    {"code": "policy.update", "resource": "policy", "action": "update", "description": "Cập nhật policy"},
-    {"code": "policy.delete", "resource": "policy", "action": "delete", "description": "Xóa policy"},
 ]
 
 
@@ -91,7 +87,6 @@ def _seed_role_permissions(session: Session, roles: dict[str, Role], permissions
             "tenant.update",
             "user.manage",
             "role.manage",
-            "policy.manage",
             "listing.create",
             "listing.read",
             "listing.update",
@@ -104,10 +99,6 @@ def _seed_role_permissions(session: Session, roles: dict[str, Role], permissions
             "search.create",
             "chat.read",
             "chat.create",
-            "policy.read",
-            "policy.create",
-            "policy.update",
-            "policy.delete",
         ],
         "BROKER": [
             "listing.read",

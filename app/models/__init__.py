@@ -8,8 +8,7 @@ Import convention:
     from app.models.search import SearchQuery, SearchFeedback
     from app.models.audit import AuditLog, ActivityLog
     from app.models.analytics import DailyStats, SyncJob
-    from app.models.policy import Policy
-"""
+    """
 from app.models.analytics import DailyStats, SyncJob
 from app.models.audit import ActivityLog, AuditLog
 from app.models.chat import ChatMessage, ChatSession
@@ -28,7 +27,6 @@ __all__ = [
     "Permission",
     "RolePermission",
     # policy domain
-    "Policy",
     # listing domain
     "Listing",
     "ImportJob",

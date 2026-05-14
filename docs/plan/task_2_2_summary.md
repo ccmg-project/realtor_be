@@ -1,174 +1,153 @@
-# TASK 2.2 Tutorial — RBAC / PBAC policy layer
+# TASK 2.2 Tutorial — RBAC flow trong router FastAPI
 
-Tài liệu này viết theo kiểu tutorial, đọc từ trên xuống dưới.
+Tài liệu này viết theo kiểu step by step, tập trung vào cách một router dùng dependency để check quyền RBAC.
+
 Mục tiêu là sau khi đọc xong, bạn có thể hiểu:
 
-- vì sao TASK 2.2 cần làm
-- code nằm ở file nào
-- router gọi dependency nào
-- policy quyết định quyền ra sao
+- router nhận request như thế nào
+- dependency RBAC được gắn vào router ra sao
+- quyền được check ở đâu
 - tenant và ownership đi theo flow nào
-- cách đọc code trong project mà không bị rối
+- file nào nên đọc trước khi sửa code
 
 ---
 
 ## 1. TASK 2.2 là gì
 
-TASK 2.2 là phần tạo **policy layer** cho hệ thống.
+TASK 2.2 là phần xây dựng lớp kiểm tra quyền cho hệ thống.
 
-Nói đơn giản:
-- user đăng nhập xong chưa đủ
-- user còn phải có quyền đúng để đi vào từng endpoint
-- một số request còn phải đúng tenant
-- một số request cần check ownership
+Trong project hiện tại, ta giữ 3 ý chính:
 
-Mục tiêu của TASK 2.2 là làm cho các rule này được viết ra rõ ràng, dùng lại được, và không nhét logic vào router.
+- **Authentication**: user phải đăng nhập trước
+- **RBAC**: user phải có role/permission phù hợp để vào endpoint
+- **Ownership / tenant guard**: một số request còn phải đúng tenant hoặc đúng tài nguyên của user
 
----
+Điểm quan trọng nhất:
 
-## 2. Ý tưởng tổng quát
-
-Mỗi request sẽ đi theo flow này:
-
-1. Router nhận request
-2. Router gọi dependency auth để lấy `current_user`
-3. Nếu endpoint cần quyền, router gọi thêm dependency policy
-4. Dependency policy gọi `require_permission()`
-5. `require_permission()` gọi `evaluate_policy()`
-6. `evaluate_policy()` kiểm tra user, tenant, role, permission
-7. Nếu đúng → cho qua
-8. Nếu sai → trả lỗi
-
-Flow này là lõi của TASK 2.2.
+- Router **không** tự kiểm tra quyền bằng if/else dài
+- Router chỉ gắn dependency
+- Dependency sẽ gọi helper RBAC
+- Helper RBAC sẽ quyết định allow / deny
 
 ---
 
-## 3. Những file quan trọng cần đọc trước
+## 2. Flow tổng quát của một request có check quyền
 
-### 3.1 `app/api/routers/auth.py`
+Flow chuẩn hiện tại là:
 
-Đây là router demo dễ hiểu nhất.
-Nó có:
-- `/auth/me`
-- `/auth/me/permission-check`
-- `/auth/me/owner-check`
+1. Client gửi request vào router
+2. FastAPI chạy dependency auth để lấy `current_user`
+3. Router gắn thêm dependency RBAC bằng `permission_guard(resource, action)`
+4. Dependency RBAC gọi `require_permission(...)`
+5. `require_permission(...)` gọi `evaluate_rbac(...)`
+6. `evaluate_rbac(...)` kiểm tra:
+   - user có tồn tại không
+   - tenant có khớp không
+   - role có đặc quyền không
+   - permission trong DB có đúng không
+   - role map mặc định có cho phép không
+7. Nếu pass → route chạy tiếp
+8. Nếu fail → trả `401` hoặc `403`
 
-Dùng file này để hiểu request đi qua dependency nào.
+Một câu dễ nhớ:
 
-### 3.2 `app/api/dependencies/permissions.py`
-
-File này nối FastAPI với policy layer.
-Nó chứa `permission_guard()`.
-
-### 3.3 `app/policies/access.py`
-
-Đây là file quyết định allow/deny.
-Nó chứa logic check quyền chính.
-
-### 3.4 `app/api/dependencies/tenant.py`
-
-File này lấy tenant hiện tại từ user.
-
-### 3.5 `app/repositories/permission_repository.py`
-
-File này đọc permission của role từ DB.
-
-### 3.6 `app/seeds/initial.py`
-
-File này tạo dữ liệu dev để test nhanh.
+> Router chỉ khai báo quyền, dependency mới là nơi thực sự chặn request.
 
 ---
 
-## 4. Bắt đầu từ router auth
+## 3. Các file cần đọc trước
 
-Hãy nhìn route đơn giản nhất trước.
+### 3.1 `app/api/routers/listing.py`
 
-### Demo 1 — route chỉ cần auth
+Đây là router demo RBAC dễ nhìn nhất.
+Nó có các route:
+
+- `GET /listings`
+- `POST /listings`
+- `PATCH /listings/{listing_id}`
+- `DELETE /listings/{listing_id}`
+
+Mỗi route gắn một permission khác nhau.
+
+### 3.2 `app/api/dependencies/rbac.py`
+
+File này nối FastAPI với lớp RBAC.
+Nó chứa `permission_guard()` và `permission_allowed()`.
+
+### 3.3 `app/core/rbac.py`
+
+Đây là nơi chứa logic quyết định quyền:
+
+- `AccessContext`
+- `evaluate_rbac()`
+- `require_permission()`
+- `can_access()`
+- `can_access_own_resource()`
+
+### 3.4 `app/repositories/permission_repository.py`
+
+File này đọc permission thật từ DB theo role.
+
+### 3.5 `app/api/dependencies/auth.py`
+
+File này tạo `current_user` từ token.
+Nếu không có user thì RBAC không chạy được.
+
+---
+
+## 4. Bắt đầu từ một router thật
+
+Mở `app/api/routers/listing.py`.
+
+### Code hiện tại
 
 ```python
-from fastapi import APIRouter
-from app.api.dependencies.auth import CurrentUserDep
-from app.schemas.user import UserPublic
+"""Listing API placeholders with RBAC guards."""
+from __future__ import annotations
 
-auth_router = APIRouter(prefix="/auth", tags=["auth"])
-
-
-@auth_router.get("/me", response_model=UserPublic)
-def me(current_user: CurrentUserDep) -> UserPublic:
-    return UserPublic(
-        id=current_user.id,
-        email=current_user.email,
-        full_name=current_user.full_name,
-        tenant_id=current_user.tenant_id,
-        status=current_user.status,
-    )
-```
-
-### Ý nghĩa
-
-- `CurrentUserDep` sẽ đọc access token từ header
-- dependency auth sẽ lấy user hiện tại
-- route chỉ nhận `current_user` đã xác thực
-- route không cần biết token decode thế nào
-
-### Bạn cần nhớ
-
-Router không tự decode token.
-Router chỉ khai báo dependency.
-
----
-
-## 5. Router cần quyền thì làm gì
-
-Khi endpoint cần quyền, ta thêm `permission_guard()`.
-
-### Demo 2 — route cần quyền
-
-```python
 from fastapi import APIRouter, Depends
-from app.api.dependencies.auth import CurrentUserDep
-from app.api.dependencies.permissions import permission_guard
+
+from app.api.dependencies.rbac import permission_guard
 
 listing_router = APIRouter(prefix="/listings", tags=["listings"])
 
 
-@listing_router.get("")
-def list_listings(current_user=Depends(permission_guard("listing", "read"))):
+@listing_router.get("", summary="List listings")
+def list_listings(current_user=Depends(permission_guard("listing", "read"))) -> dict[str, str]:
     return {"message": f"listing read granted for {current_user.email}"}
 ```
 
-### Ý nghĩa từng phần
+### Cách đọc đoạn này
 
-- `permission_guard("listing", "read")`
-  - yêu cầu quyền `listing.read`
-- nếu user không có quyền này → dependency chặn luôn
-- nếu user có quyền → route chạy tiếp
-- route nhận lại `current_user`
+- `listing_router` tạo group route `/listings`
+- `permission_guard("listing", "read")` nghĩa là route này cần quyền `listing.read`
+- nếu user không có quyền đó → request bị chặn ngay từ dependency
+- nếu user có quyền → route chạy tiếp và trả message
 
-### Luồng thực tế
+### Điểm cần nhớ
 
-1. Request vào `/listings`
-2. FastAPI chạy `permission_guard("listing", "read")`
-3. `permission_guard()` gọi `require_permission()`
-4. `require_permission()` gọi `evaluate_policy()`
-5. nếu đủ quyền → route trả message
-6. nếu thiếu quyền → trả `403`
+Router không hề tự kiểm tra quyền.
+Router chỉ khai báo dependency.
 
 ---
 
-## 6. `permission_guard()` hoạt động ra sao
+## 5. `permission_guard()` hoạt động thế nào
 
-Mở file `app/api/dependencies/permissions.py`.
+Mở `app/api/dependencies/rbac.py`.
 
 ### Code chính
 
 ```python
+"""RBAC-related FastAPI dependencies."""
+from __future__ import annotations
+
 from typing import Annotated, Callable
+
 from fastapi import Depends
 
 from app.api.dependencies.auth import CurrentUserDep
 from app.models.user import User
-from app.policies.access import can_access, require_permission
+from app.core.rbac import can_access, require_permission
 from app.repositories.permission_repository import PermissionDatabaseService, build_permission_db
 
 PermissionDbDep = Annotated[PermissionDatabaseService, Depends(build_permission_db)]
@@ -176,141 +155,150 @@ PermissionDbDep = Annotated[PermissionDatabaseService, Depends(build_permission_
 
 def permission_guard(resource: str, action: str) -> Callable[[PermissionDbDep, CurrentUserDep], User]:
     async def _guard(permission_db: PermissionDbDep, current_user: CurrentUserDep) -> User:
-        require_permission(
-            permission_db,
-            user=current_user,
-            resource=resource,
-            action=action,
-            tenant_id=current_user.tenant_id,
-        )
+        require_permission(permission_db, user=current_user, resource=resource, action=action, tenant_id=current_user.tenant_id)
         return current_user
 
     return _guard
 ```
 
-### Dễ hiểu hơn
+### Cách đọc step by step
 
-`permission_guard()` là một hàm tạo dependency.
+#### Bước 1
+`permission_guard(resource, action)` là một hàm tạo dependency.
 
-Nó làm 3 việc:
+#### Bước 2
+Khi router gọi:
 
-1. lấy `permission_db`
-2. lấy `current_user`
-3. gọi `require_permission()` để kiểm tra quyền
+```python
+Depends(permission_guard("listing", "read"))
+```
 
-Nếu không đủ quyền thì ném lỗi.
-Nếu đủ quyền thì trả lại `current_user` cho route.
+FastAPI sẽ tạo ra một dependency thực tế để kiểm tra `listing.read`.
+
+#### Bước 3
+Bên trong `_guard()`:
+
+- lấy `permission_db`
+- lấy `current_user`
+- gọi `require_permission(...)`
+
+#### Bước 4
+Nếu `require_permission(...)` không raise lỗi thì user được phép đi tiếp.
+
+#### Bước 5
+Dependency trả lại `current_user` cho route sử dụng.
 
 ---
 
-## 7. `require_permission()` làm gì
+## 6. `require_permission()` làm gì
 
-Đây là lớp bọc để nếu không đủ quyền thì raise lỗi ngay.
+Mở `app/core/rbac.py`.
 
-### Ý tưởng
+### Code chính
 
 ```python
-def require_permission(permission_db, *, user, resource, action, tenant_id=None):
+def require_permission(permission_db: PermissionDatabaseService, *, user: User | None, resource: str, action: str, tenant_id: int | None = None) -> None:
     if user is None:
         raise AuthenticationError("Missing authenticated user")
 
-    decision = evaluate_policy(
+    decision = evaluate_rbac(
         permission_db,
         AccessContext(user=user, resource=resource, action=action, tenant_id=tenant_id),
     )
-
     if not decision.allowed:
         raise PermissionDeniedError(decision.reason or "Not enough permissions")
 ```
 
 ### Ý nghĩa
 
-- nếu chưa có user → lỗi `401`
-- nếu có user nhưng không đủ quyền → lỗi `403`
-- nếu đủ quyền → không làm gì, để route chạy tiếp
+Hàm này đóng vai trò “cửa kiểm tra”.
+
+- chưa login → `401`
+- login rồi nhưng thiếu quyền → `403`
+- đủ quyền → không làm gì, cho đi tiếp
+
+### Tại sao cần hàm này
+
+Vì router không nên tự viết logic kiểu:
+
+```python
+if user.role != ...:
+    ...
+```
+
+Làm như vậy sẽ:
+
+- khó đọc
+- khó test
+- dễ copy-paste sai
 
 ---
 
-## 8. `evaluate_policy()` là lõi quyết định quyền
+## 7. `evaluate_rbac()` là lõi quyết định allow/deny
 
-Mở file `app/policies/access.py`.
+Cùng file `app/core/rbac.py`.
 
 ### Code chính
 
 ```python
-@dataclass(frozen=True)
-class AccessContext:
-    user: User
-    resource: str
-    action: str
-    tenant_id: int | None = None
-
-
-def evaluate_policy(permission_db: PermissionDatabaseService, context: AccessContext) -> PolicyDecision:
+def evaluate_rbac(permission_db: PermissionDatabaseService, context: AccessContext) -> AccessDecision:
     user = context.user
     if user is None:
-        return PolicyDecision(False, "Unauthenticated")
+        return AccessDecision(False, "Unauthenticated")
 
     if not _is_tenant_scoped(user, context.tenant_id):
-        return PolicyDecision(False, "Tenant scope mismatch")
+        return AccessDecision(False, "Tenant scope mismatch")
 
     role_code = _user_role_code(user)
     if role_code in {"SUPER_ADMIN", "TENANT_ADMIN"}:
-        return PolicyDecision(True)
+        return AccessDecision(True)
 
     permission_codes = _user_permission_codes(permission_db, user)
     required_code = _required_permission(context)
     if required_code in permission_codes:
-        return PolicyDecision(True)
+        return AccessDecision(True)
 
     role_scope_permissions = MVP_ROLE_PERMISSION_MAP.get(role_code or "", set())
-    if required_code in role_scope_permissions:
-        return PolicyDecision(True)
+    if required_code in role_scope_permissions or f"{context.resource}.*" in role_scope_permissions:
+        return AccessDecision(True)
 
-    if "*" in permission_codes:
-        return PolicyDecision(True)
+    if _ROLE_SCOPE_WILDCARD in permission_codes or f"{context.resource}.*" in permission_codes:
+        return AccessDecision(True)
 
-    return PolicyDecision(False, f"Missing permission: {required_code}")
+    return AccessDecision(False, f"Missing permission: {required_code}")
 ```
 
 ### Đọc theo thứ tự
 
-`evaluate_policy()` đi từ trên xuống như sau:
-
 #### Bước 1 — có user chưa?
+Nếu chưa có user → deny ngay.
 
-Nếu không có user → không xét tiếp → deny.
+#### Bước 2 — tenant có đúng không?
+Nếu tenant hiện tại không khớp với tenant của request → deny.
 
-#### Bước 2 — tenant có khớp không?
+#### Bước 3 — role đặc biệt có được ưu tiên không?
+Hiện tại:
 
-Nếu tenant sai → deny.
+- `SUPER_ADMIN` → pass
+- `TENANT_ADMIN` → pass
 
-#### Bước 3 — role có phải role đặc biệt không?
+#### Bước 4 — role có permission đúng không?
+Ví dụ cần `listing.read`, role đó có permission này trong DB → pass.
 
-- `SUPER_ADMIN` → cho qua
-- `TENANT_ADMIN` → cho qua
-
-#### Bước 4 — permission trong DB có đúng không?
-
-Ví dụ cần `listing.read`, nếu role có permission đó thì cho qua.
-
-#### Bước 5 — role map MVP có cho phép không?
-
-Nếu role nằm trong `MVP_ROLE_PERMISSION_MAP` và có quyền đó → cho qua.
+#### Bước 5 — map mặc định của MVP có cho phép không?
+Nếu role được khai báo trong `MVP_ROLE_PERMISSION_MAP` có quyền đó → pass.
 
 #### Bước 6 — wildcard có không?
-
-Nếu role có `*` → cho qua.
+Nếu role có `*` hoặc resource wildcard → pass.
 
 #### Bước 7 — không có gì đúng thì deny
-
-Trả `Missing permission: ...`
+Trả về lý do thiếu permission.
 
 ---
 
-## 9. `MVP_ROLE_PERMISSION_MAP` là gì
+## 8. `MVP_ROLE_PERMISSION_MAP` dùng để làm gì
 
-Trong file `app/policies/access.py` có:
+Trong `app/core/rbac.py` có map role mặc định:
 
 ```python
 MVP_ROLE_PERMISSION_MAP: dict[str, set[str]] = {
@@ -330,10 +318,6 @@ MVP_ROLE_PERMISSION_MAP: dict[str, set[str]] = {
         "search.create",
         "chat.read",
         "chat.create",
-        "policy.read",
-        "policy.create",
-        "policy.update",
-        "policy.delete",
     },
     "BROKER": {
         "auth.read",
@@ -353,91 +337,18 @@ MVP_ROLE_PERMISSION_MAP: dict[str, set[str]] = {
 
 ### Ý nghĩa
 
-Đây là quyền mặc định cho MVP.
+Đây là quyền mặc định theo role cho MVP.
+Nó giúp project dễ chạy ngay trong giai đoạn đầu.
 
-Nó giúp code không phải suy luận quá nhiều.
-Nếu role là `BROKER` thì mặc định biết họ được phép gì.
+### Ví dụ đọc nhanh
 
----
-
-## 10. Tenant được lấy ở đâu
-
-Mở `app/api/dependencies/tenant.py`.
-
-### Code chính
-
-```python
-from fastapi import Depends
-
-from app.api.dependencies.auth import CurrentUserDep
-from app.core.security import AuthenticationError, PermissionDeniedError
-from app.models.user import User
-
-
-async def resolve_tenant_id(current_user: CurrentUserDep) -> int:
-    tenant_id = current_user.tenant_id
-    if tenant_id is None:
-        raise AuthenticationError("Missing tenant context")
-    return tenant_id
-
-
-TenantIdDep = Annotated[int, Depends(resolve_tenant_id)]
-```
-
-### Ý nghĩa
-
-- tenant_id được lấy từ `current_user`
-- không cần frontend gửi tenant id thủ công
-- nếu user không có tenant → lỗi
-
-### Khi nào dùng
-
-Khi endpoint hoặc service cần biết tenant hiện tại.
+- `BROKER` có `listing.read`
+- `BROKER` có `client.create`
+- `BROKER` không có quyền quản trị hệ thống
 
 ---
 
-## 11. Ownership check là gì
-
-Một số resource không chỉ cần role/permission mà còn cần check “có phải của chính user này không”.
-
-### Code chính
-
-```python
-def can_access_own_resource(*, current_user: User, owner_user_id: int | None) -> bool:
-    if current_user.role and current_user.role.code == "SUPER_ADMIN":
-        return True
-    return owner_user_id is not None and current_user.id == owner_user_id
-```
-
-### Ý nghĩa
-
-- `SUPER_ADMIN` luôn qua
-- nếu `current_user.id == owner_user_id` → qua
-- còn lại → không qua
-
-### Demo trong router
-
-```python
-@auth_router.get(
-    "/me/owner-check",
-    summary="Demo endpoint for ownership check",
-    responses={
-        200: {"description": "Ownership granted"},
-        401: COMMON_ERROR_RESPONSES[401],
-        403: COMMON_ERROR_RESPONSES[403],
-    },
-)
-def me_owner_check(current_user: CurrentUserDep, owner_user_id: int) -> dict[str, str]:
-    from app.policies.access import can_access_own_resource
-
-    if not can_access_own_resource(current_user=current_user, owner_user_id=owner_user_id):
-        raise PermissionDeniedError("Not enough permissions")
-    return {"message": f"ownership granted for {current_user.email}"}
-```
-
----
-
-## 12. Repository permission làm gì
+## 9. Permission thật được đọc từ DB như thế nào
 
 Mở `app/repositories/permission_repository.py`.
 
@@ -456,35 +367,50 @@ class PermissionDatabaseService(DatabaseService):
 
 ### Ý nghĩa
 
-File này đi lấy permission thật từ DB.
-Policy layer dùng nó để biết role hiện tại có quyền gì.
+File này query DB để biết role nào có permission nào.
+
+Nói ngắn gọn:
+
+- `role_permissions` là bảng nối
+- `PermissionDatabaseService` đọc bảng đó
+- `core/rbac.py` dùng dữ liệu này để quyết định allow/deny
 
 ---
 
-## 13. Seed chạy thế nào
+## 10. Ownership check đi vào flow ở đâu
 
-Mở `app/seeds/initial.py`.
+Ngoài RBAC, một số endpoint còn cần ownership.
 
-### Flow seed
+### Code chính
 
-1. Tạo tenant demo
-2. Tạo role
-3. Tạo permission
-4. Gắn role_permission
-5. Tạo user mẫu
+```python
+def can_access_own_resource(*, current_user: User, owner_user_id: int | None) -> bool:
+    if current_user.role and current_user.role.code == "SUPER_ADMIN":
+        return True
+    return owner_user_id is not None and current_user.id == owner_user_id
+```
 
-### Tại sao cần
+### Ý nghĩa
 
-Để bạn đăng nhập vào app và test ngay:
-- permission check
-- ownership check
-- tenant scope
+- `SUPER_ADMIN` luôn qua
+- nếu `current_user.id == owner_user_id` → qua
+- còn lại → không qua
+
+### Khi nào dùng
+
+Khi thao tác trên resource cá nhân, ví dụ:
+
+- client thuộc broker nào
+- listing do ai tạo
+- chat session do ai sở hữu
 
 ---
 
-## 14. Router demo nên đọc thế nào
+## 11. Xem router auth để hiểu auth + RBAC cùng nhau
 
-### `/auth/me`
+Mở `app/api/routers/auth.py`.
+
+### Demo route chỉ cần auth
 
 ```python
 @auth_router.get("/me", response_model=UserPublic)
@@ -498,9 +424,13 @@ def me(current_user: CurrentUserDep) -> UserPublic:
     )
 ```
 
-Chỉ cần auth.
+### Cách đọc
 
-### `/auth/me/permission-check`
+- route này chỉ cần đăng nhập
+- không cần permission riêng
+- chỉ lấy thông tin user hiện tại
+
+### Demo route có RBAC
 
 ```python
 @auth_router.get(
@@ -516,9 +446,13 @@ def me_permission_check(current_user=Depends(permission_guard("user", "read"))):
     return {"message": f"permission granted for {current_user.email}"}
 ```
 
-Cần quyền.
+### Cách đọc
 
-### `/auth/me/owner-check`
+- route này yêu cầu quyền `user.read`
+- nếu không có quyền → bị chặn trước khi vào body
+- nếu có quyền → trả message thành công
+
+### Demo route ownership
 
 ```python
 @auth_router.get(
@@ -531,26 +465,18 @@ Cần quyền.
     },
 )
 def me_owner_check(current_user: CurrentUserDep, owner_user_id: int) -> dict[str, str]:
-    from app.policies.access import can_access_own_resource
+    from app.core.rbac import can_access_own_resource
 
     if not can_access_own_resource(current_user=current_user, owner_user_id=owner_user_id):
         raise PermissionDeniedError("Not enough permissions")
     return {"message": f"ownership granted for {current_user.email}"}
 ```
 
-Cần ownership.
-
 ---
 
-## 15. Router module khác đọc thế nào
+## 12. Cách đọc các router khác
 
-### `app/api/routers/listing.py`
-
-```python
-@listing_router.get("")
-def list_listings(current_user=Depends(permission_guard("listing", "read"))):
-    return {"message": f"listing read granted for {current_user.email}"}
-```
+Các router khác đang theo cùng một mẫu.
 
 ### `app/api/routers/client.py`
 
@@ -576,39 +502,97 @@ def create_chat_message(current_user=Depends(permission_guard("chat", "create"))
     return {"message": f"chat create granted for {current_user.email}"}
 ```
 
-### Ý nghĩa chung
+### Mẫu chung
 
-Cùng một pattern:
-- router khai báo `permission_guard(resource, action)`
-- dependency tự kiểm tra quyền
-- route chỉ chạy nếu được phép
+- route khai báo `permission_guard(resource, action)`
+- dependency tự check quyền
+- router chỉ lo xử lý business khi đã qua guard
 
 ---
 
-## 16. Nếu muốn nhớ rất nhanh thì nhớ công thức này
+## 13. Tenant context đi vào flow ở đâu
 
-- `CurrentUserDep` → lấy user
-- `TenantIdDep` → lấy tenant
-- `permission_guard()` → chặn quyền
-- `evaluate_policy()` → quyết định allow/deny
-- `can_access_own_resource()` → check ownership
-- `seed` → tạo dữ liệu để test
+Trong RBAC hiện tại, tenant được check ngay trong `evaluate_rbac()`.
 
-### Công thức ngắn
+### Ý tưởng
 
-> **Router → auth dependency → permission dependency → policy layer → response**
+- user phải thuộc tenant hiện tại
+- nếu tenant mismatch thì deny
+- super admin có thể được cho qua theo rule riêng nếu cần
+
+### Tại sao quan trọng
+
+Vì RBAC mà không có tenant guard thì user có thể đọc dữ liệu ngoài phạm vi.
+
+---
+
+## 14. Seed data giúp test flow thế nào
+
+Mở `app/seeds/initial.py`.
+
+### Flow seed cơ bản
+
+1. tạo tenant demo
+2. tạo role demo
+3. tạo permission demo
+4. gắn `role_permissions`
+5. tạo user mẫu
+
+### Mục đích
+
+Sau khi seed xong, bạn có thể test ngay:
+
+- login
+- permission check
+- ownership check
+- tenant scoping
+
+---
+
+## 15. Cách debug nếu route bị 403
+
+Khi route bị chặn, kiểm tra theo thứ tự:
+
+1. User đã login chưa?
+2. Token có đọc được không?
+3. User có role đúng không?
+4. Role có permission đó không?
+5. Tenant có khớp không?
+6. Route đang yêu cầu `resource.action` nào?
+7. DB seed đã tạo `role_permissions` chưa?
+
+### Ví dụ
+
+Nếu route khai báo:
+
+```python
+Depends(permission_guard("listing", "delete"))
+```
+
+thì bạn phải kiểm tra xem role của user có `listing.delete` hay không.
+
+---
+
+## 16. Công thức nhớ nhanh
+
+Nếu muốn nhớ ngắn gọn, chỉ cần nhớ công thức này:
+
+> `Router -> permission_guard -> require_permission -> evaluate_rbac -> allow/deny`
+
+Và nếu là resource cá nhân thì thêm:
+
+> `Router -> ownership check -> allow/deny`
 
 ---
 
 ## 17. Kết luận
 
-Nếu bạn cần đọc lại TASK 2.2 sau này, chỉ cần nhớ:
+Khi đọc hoặc sửa code RBAC trong project này, bạn nên nhớ:
 
-- `auth.py` cho route demo
-- `permissions.py` cho dependency quyền
-- `tenant.py` cho tenant context
-- `access.py` cho logic quyết định quyền
-- `permission_repository.py` cho dữ liệu permission
-- `initial.py` cho seed dữ liệu
+- `app/api/routers/*` chỉ gắn dependency
+- `app/api/dependencies/rbac.py` là cầu nối FastAPI ↔ RBAC
+- `app/core/rbac.py` là nơi quyết định quyền
+- `app/repositories/permission_repository.py` đọc permission từ DB
+- `app/seeds/initial.py` tạo dữ liệu để test nhanh
 
-Đây là toàn bộ flow của TASK 2.2 theo cách đơn giản và dễ đọc nhất.
+Nếu bạn hiểu được flow của `listing.py`, bạn sẽ đọc được gần như toàn bộ router còn lại theo cùng một pattern.

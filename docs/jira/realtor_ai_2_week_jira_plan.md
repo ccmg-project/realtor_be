@@ -3,7 +3,7 @@
 **Mục tiêu:** Chuẩn bị và khởi động dự án theo cấu trúc FastAPI + LLM đã chốt trong `docs/architecture/fastapi_llm_project_structure_plan.md`, bám sát MVP single-tenant và schema hiện có.
 
 **Phạm vi MVP ưu tiên:**
-- Auth + RBAC/PBAC + tenant isolation
+- Auth + RBAC + tenant isolation + ownership guard
 - Listings
 - Clients / CRM
 - Search
@@ -62,7 +62,7 @@ Viết tài liệu ngắn gọn mô tả cách chạy backend local, cấu hình
 
 ---
 
-## Epic 2 — Authentication, RBAC/PBAC & tenant isolation
+## Epic 2 — Authentication, RBAC & tenant isolation
 
 **Epic goal:** Đảm bảo hệ thống có lớp bảo vệ nền tảng trước khi mở các module nghiệp vụ.
 
@@ -93,7 +93,7 @@ Cho phép user đặt lại mật khẩu bằng token reset hợp lệ, đồng 
 - Token validation flow
 - Password update + session invalidation handling
 
-### TASK 2.2 — Implement RBAC/PBAC policy layer
+### TASK 2.2 — Implement RBAC policy layer
 **Description:**
 Tạo policy layer để kiểm soát quyền truy cập theo vai trò và theo hành động cụ thể trong từng module, đúng hướng tách `policies/` trong architecture.
 
@@ -101,6 +101,7 @@ Tạo policy layer để kiểm soát quyền truy cập theo vai trò và theo 
 - Role checks
 - Permission checks
 - Policy helpers dùng được ở router/service
+- Ownership checks cho resource cá nhân
 
 ### TASK 2.3 — Bảo vệ tenant isolation cho toàn bộ request
 **Description:**
@@ -110,6 +111,7 @@ Thiết kế và áp dụng cơ chế đảm bảo dữ liệu chỉ truy cập 
 - Tenant context per request
 - Data scoping rule
 - Guard chống cross-tenant access
+- Quy ước fallback khi tenant không hợp lệ
 
 ### TASK 2.4 — Chuẩn hóa seed user/role cho môi trường dev
 **Description:**
@@ -369,7 +371,7 @@ Tạo test plan tối thiểu cho auth, listings, clients, search, chat để te
 
 ### Week 1
 - Epic 1: Foundation & architecture skeleton
-- Epic 2: Auth, RBAC/PBAC, tenant isolation
+- Epic 2: Auth, RBAC, tenant isolation
 - Epic 3: Listings core
 - Bắt đầu Epic 4: Clients core
 

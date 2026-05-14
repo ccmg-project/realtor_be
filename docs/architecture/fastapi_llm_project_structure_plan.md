@@ -13,7 +13,7 @@ Mục tiêu là tạo một kiến trúc:
 - sạch,
 - dễ maintain,
 - dễ test,
-- có RBAC/PBAC rõ ràng,
+- có RBAC rõ ràng, tenant isolation và ownership checks,
 - tách bạch business logic khỏi AI orchestration,
 - đủ nhỏ cho MVP nhưng không khóa chặt khả năng mở rộng.
 
@@ -42,7 +42,7 @@ Phân chia trách nhiệm:
 - **Service**: xử lý use case nghiệp vụ của Realtor AI
 - **Orchestrator**: xử lý workflow AI/LLM/RAG/chat reasoning
 - **Repository**: truy cập database / vector store / external persistence
-- **Policy layer**: RBAC/PBAC, tenant isolation, ownership checks
+- **Policy layer**: RBAC, tenant isolation, ownership checks
 
 ### 1.3 Logic phải đúng chỗ
 
@@ -70,7 +70,7 @@ Thiết kế phải bám sát MVP hiện tại:
 `docs/database/schema.sql` là nguồn chuẩn cho domain model MVP:
 
 - multi-tenant
-- RBAC/PBAC
+- RBAC
 - users / sessions
 - listings
 - clients
@@ -88,7 +88,7 @@ Thiết kế phải bám sát MVP hiện tại:
 ```text
 Client
   -> FastAPI Router
-  -> Dependencies (auth / tenant / role / permission / policy)
+  -> Dependencies (auth / tenant / role / permission)
   -> Service (use case)
   -> Repository / Infrastructure
   -> Orchestrator (nếu có AI/RAG/chat)
@@ -101,7 +101,7 @@ Client
 
 - Router không chứa business logic.
 - Service không tự build graph chi tiết.
-- Orchestrator không tự quyết policy truy cập dữ liệu.
+- Orchestrator không tự quyết quyền truy cập dữ liệu.
 - Repository không biết gì về LLM logic.
 
 ---
@@ -137,7 +137,6 @@ project-root/
 │   │   ├── permissions.py
 │   │   ├── roles.py
 │   │   ├── rbac.py
-│   │   ├── pbac.py
 │   │   ├── tenant_isolation.py
 │   │   └── ownership.py
 │   ├── services/
@@ -247,7 +246,7 @@ project-root/
 
 ## 4. Mapping MVP modules to code layers
 
-## 4.1 Auth / RBAC / PBAC
+## 4.1 Auth / RBAC / tenant isolation
 
 ### Bảng liên quan
 
@@ -265,7 +264,8 @@ project-root/
 - `repositories/user_repository.py`
 - `repositories/session_repository.py`
 - `policies/rbac.py`
-- `policies/pbac.py`
+- `policies/tenant_isolation.py`
+- `policies/ownership.py`
 - `api/deps.py`
 
 ### Logic
@@ -274,8 +274,8 @@ project-root/
 - inject `current_user` bằng dependency
 - inject `current_tenant`
 - check role bằng dependency factory
-- check permission bằng policy helper
-- check ownership/tenant isolation ở service hoặc policy layer
+- check permission bằng RBAC helper
+- check ownership/tenant isolation ở service hoặc RBAC guard layer
 
 ---
 
@@ -543,7 +543,7 @@ POST /api/v1/search
 
 ---
 
-## 7. RBAC/PBAC theo FastAPI native style
+## 7. RBAC theo FastAPI native style
 
 ### 7.1 Các dependency nên có
 
@@ -565,7 +565,7 @@ POST /api/v1/search
 - dependency factory trong `api/deps.py`
 - permission definitions trong `policies/permissions.py`
 - role map trong `policies/roles.py`
-- policy evaluation trong `policies/pbac.py`
+- tenant isolation / ownership checks trong `policies/tenant_isolation.py` và `policies/ownership.py`
 
 ---
 
@@ -718,7 +718,7 @@ Kiến trúc đúng cho Realtor AI Copilot MVP nên là:
 - **Service layer** cho nghiệp vụ sản phẩm
 - **Orchestrator** cho AI workflow
 - **Repository** cho persistence
-- **Policy layer** cho RBAC/PBAC và tenant isolation
+- **Policy layer** cho RBAC và tenant isolation
 
 Cách này giúp code:
 

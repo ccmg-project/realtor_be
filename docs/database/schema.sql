@@ -74,23 +74,6 @@ CREATE TABLE role_permissions (
   UNIQUE (role_id, permission_id)
 );
 
-CREATE TABLE policies (
-  id BIGSERIAL PRIMARY KEY,
-  tenant_id BIGINT NULL REFERENCES tenants(id) ON DELETE CASCADE,
-  name VARCHAR(255) NOT NULL,
-  description TEXT,
-  effect VARCHAR(20) NOT NULL DEFAULT 'allow',
-  resource VARCHAR(100) NOT NULL,
-  actions JSONB NOT NULL DEFAULT '[]'::jsonb,
-  conditions JSONB NOT NULL DEFAULT '{}'::jsonb,
-  target_type VARCHAR(50) NOT NULL,
-  target_id BIGINT NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
-  deleted_at TIMESTAMP NULL
-);
-
-
 CREATE TABLE audit_logs (
   id BIGSERIAL PRIMARY KEY,
   tenant_id BIGINT NULL REFERENCES tenants(id) ON DELETE CASCADE,
@@ -276,7 +259,6 @@ VALUES
   ('tenant.update', 'tenant', 'update', 'Cập nhật tenant', NOW(), NOW()),
   ('user.manage', 'user', 'manage', 'Quản lý user', NOW(), NOW()),
   ('role.manage', 'role', 'manage', 'Quản lý role', NOW(), NOW()),
-  ('policy.manage', 'policy', 'manage', 'Quản lý policy', NOW(), NOW()),
   ('listing.create', 'listing', 'create', 'Tạo listing', NOW(), NOW()),
   ('listing.read', 'listing', 'read', 'Xem listing', NOW(), NOW()),
   ('listing.update', 'listing', 'update', 'Cập nhật listing', NOW(), NOW()),
@@ -297,16 +279,9 @@ SELECT r.id, p.id, 'allow', NOW()
 FROM roles r
 JOIN permissions p ON (
   (r.code = 'SUPER_ADMIN') OR
-  (r.code = 'TENANT_ADMIN' AND p.code IN ('tenant.read','tenant.update','user.manage','role.manage','policy.manage','listing.create','listing.read','listing.update','listing.delete','client.create','client.read','client.update','client.delete')) OR
+  (r.code = 'TENANT_ADMIN' AND p.code IN ('tenant.read','tenant.update','user.manage','role.manage','listing.create','listing.read','listing.update','listing.delete','client.create','client.read','client.update','client.delete')) OR
   (r.code = 'BROKER' AND p.code IN ('listing.read','client.create','client.read','client.update'))
 );
-
-INSERT INTO policies (tenant_id, name, description, effect, resource, actions, conditions, target_type, target_id, created_at, updated_at)
-VALUES
-  (1, 'Broker chỉ đọc/sửa client của chính mình', 'Broker chỉ thao tác trên client thuộc quyền sở hữu của họ', 'allow', 'client', '["read","update"]'::jsonb, '{"scope":"own"}'::jsonb, 'role', 3, NOW(), NOW()),
-  (1, 'Tenant admin CRUD listing trong tenant', 'Tenant admin được quản lý listing của tenant', 'allow', 'listing', '["create","read","update","delete"]'::jsonb, '{"scope":"tenant"}'::jsonb, 'role', 2, NOW(), NOW()),
-  (NULL, 'Super admin quản lý role toàn hệ thống', 'Super admin có thể quản lý role và policy', 'allow', 'role', '["read","create","update","delete"]'::jsonb, '{"scope":"global"}'::jsonb, 'role', 1, NOW(), NOW()),
-  (NULL, 'Chặn xóa role khỏi broker', 'Broker không được xóa role dưới mọi điều kiện', 'deny', 'role', '["delete"]'::jsonb, '{"scope":"global"}'::jsonb, 'role', 3, NOW(), NOW());
 
 INSERT INTO listings (tenant_id, created_by, title, description, price, area, listing_type, property_type, status, address_text, geo, tags, attributes, media, source_type, source_ref, view_count, created_at, updated_at)
 VALUES

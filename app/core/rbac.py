@@ -1,4 +1,4 @@
-"""Reusable role-based and policy-based access control helpers."""
+"""Reusable RBAC access control helpers."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -25,10 +25,6 @@ MVP_ROLE_PERMISSION_MAP: dict[str, set[str]] = {
         "search.create",
         "chat.read",
         "chat.create",
-        "policy.read",
-        "policy.create",
-        "policy.update",
-        "policy.delete",
     },
     "BROKER": {
         "auth.read",
@@ -55,7 +51,7 @@ class AccessContext:
 
 
 @dataclass(frozen=True)
-class PolicyDecision:
+class AccessDecision:
     allowed: bool
     reason: str | None = None
 
@@ -93,38 +89,38 @@ def _is_tenant_scoped(user: User, tenant_id: int | None) -> bool:
     return user.tenant_id == tenant_id or user.tenant_id is None
 
 
-def evaluate_policy(permission_db: PermissionDatabaseService, context: AccessContext) -> PolicyDecision:
+def evaluate_rbac(permission_db: PermissionDatabaseService, context: AccessContext) -> AccessDecision:
     user = context.user
     if user is None:
-        return PolicyDecision(False, "Unauthenticated")
+        return AccessDecision(False, "Unauthenticated")
 
     if not _is_tenant_scoped(user, context.tenant_id):
-        return PolicyDecision(False, "Tenant scope mismatch")
+        return AccessDecision(False, "Tenant scope mismatch")
 
     role_code = _user_role_code(user)
     if role_code in {"SUPER_ADMIN", "TENANT_ADMIN"}:
-        return PolicyDecision(True)
+        return AccessDecision(True)
 
     permission_codes = _user_permission_codes(permission_db, user)
     required_code = _required_permission(context)
     if required_code in permission_codes:
-        return PolicyDecision(True)
+        return AccessDecision(True)
 
     role_scope_permissions = MVP_ROLE_PERMISSION_MAP.get(role_code or "", set())
     if required_code in role_scope_permissions or f"{context.resource}.*" in role_scope_permissions:
-        return PolicyDecision(True)
+        return AccessDecision(True)
 
     if _ROLE_SCOPE_WILDCARD in permission_codes or f"{context.resource}.*" in permission_codes:
-        return PolicyDecision(True)
+        return AccessDecision(True)
 
-    return PolicyDecision(False, f"Missing permission: {required_code}")
+    return AccessDecision(False, f"Missing permission: {required_code}")
 
 
 def require_permission(permission_db: PermissionDatabaseService, *, user: User | None, resource: str, action: str, tenant_id: int | None = None) -> None:
     if user is None:
         raise AuthenticationError("Missing authenticated user")
 
-    decision = evaluate_policy(
+    decision = evaluate_rbac(
         permission_db,
         AccessContext(user=user, resource=resource, action=action, tenant_id=tenant_id),
     )
@@ -133,7 +129,7 @@ def require_permission(permission_db: PermissionDatabaseService, *, user: User |
 
 
 def can_access(permission_db: PermissionDatabaseService, *, user: User, resource: str, action: str, tenant_id: int | None = None) -> bool:
-    return evaluate_policy(
+    return evaluate_rbac(
         permission_db,
         AccessContext(user=user, resource=resource, action=action, tenant_id=tenant_id),
     ).allowed

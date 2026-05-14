@@ -8,7 +8,7 @@ from app.api.dependencies.auth import (
     SessionDbDep,
     UserDbDep,
 )
-from app.api.dependencies.permissions import permission_guard
+from app.api.dependencies.rbac import permission_guard
 from app.models.user import User
 from app.core.openapi import COMMON_ERROR_RESPONSES
 from app.core.security import AuthenticationError, PermissionDeniedError
@@ -121,7 +121,7 @@ def me_permission_check(current_user: User = Depends(permission_guard("user", "r
     },
 )
 def me_owner_check(current_user: CurrentUserDep, owner_user_id: int) -> dict[str, str]:
-    from app.policies.access import can_access_own_resource
+    from app.core.rbac import can_access_own_resource
 
     if not can_access_own_resource(current_user=current_user, owner_user_id=owner_user_id):
         raise PermissionDeniedError("Not enough permissions")

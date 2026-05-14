@@ -6,7 +6,8 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 
 - Auth / session / password reset
 - User / profile / broker settings
-- Role / permission / policy cho quản trị quyền cơ bản
+- Role / permission cho quản trị quyền cơ bản
+- Tenant guard để chặn truy cập dữ liệu ngoài phạm vi
 - Listing CRUD
 - Client CRM CRUD
 - Search filter + AI search
@@ -86,6 +87,7 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - `admin` / `super_admin`: đăng nhập bình thường, có thể vào toàn bộ màn hình quản trị
 - `broker` / `agent`: đăng nhập bình thường, chỉ thấy dữ liệu nghiệp vụ của mình / tenant mình
 - `tenant_admin`: đăng nhập bình thường, dùng để quản trị user/role trong tenant
+- `super_admin`: quản trị toàn hệ thống, có thể cấu hình role và permission hệ thống
 
 **Gợi ý cho FE**
 
@@ -273,30 +275,26 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 - `POST /roles/{id}/permissions`
 - `DELETE /roles/{id}/permissions/{permissionId}`
 
-### 4.3 Quản lý policy PBAC
+### 4.3 Tenant isolation và RBAC guard
 
 **Chức năng**
 
-- Xem policy theo tenant
-- Tạo policy mới
-- Cập nhật policy
-- Xoá policy
-- Kiểm tra policy theo resource/action
+- Chặn user truy cập dữ liệu ngoài tenant
+- Chặn user truy cập tài nguyên ngoài scope role/permission
+- Kiểm tra ownership khi thao tác resource cá nhân
+- Định nghĩa guard dùng chung cho listing, client, chat, search, dashboard
 
 **Role sử dụng**
 
-- `super_admin`: quản lý policy toàn hệ thống hoặc policy mẫu
-- `tenant_admin`: quản lý policy trong tenant nếu được bật
-- `admin`: chỉ được đánh giá theo policy, không cấu hình policy
+- `super_admin`: truy cập toàn hệ thống
+- `tenant_admin`: truy cập toàn bộ dữ liệu trong tenant của mình
+- `broker`: chỉ truy cập dữ liệu nghiệp vụ được gán hoặc do mình tạo
 
-**API**
+**API / dependency gợi ý**
 
-- `GET /policies`
-- `POST /policies`
-- `GET /policies/{id}`
-- `PATCH /policies/{id}`
-- `DELETE /policies/{id}`
-- `POST /policies/evaluate`
+- Không cần endpoint riêng cho guard
+- Dùng dependency kiểu `get_current_user`, `require_roles`, `require_permissions`, `require_tenant_access`, `require_ownership`
+- Các endpoint nghiệp vụ như `GET /listings`, `POST /clients`, `GET /chat/sessions` sẽ áp guard theo ngữ cảnh
 
 ### 4.4 Audit log tối thiểu
 
@@ -329,6 +327,7 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 
 - `super_admin`: toàn quyền nếu có scope toàn hệ thống
 - `tenant_admin`: quản lý listing trong tenant
+- `broker`: chỉ CRUD trên listing do mình tạo hoặc được phân quyền
 - `admin`: tạo/sửa/xoá listing trong phạm vi được cấp
 - `broker` / `agent`: tạo và quản lý listing của chính mình nếu business cho phép
 
@@ -425,6 +424,7 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 
 - `super_admin`: toàn quyền nếu cần
 - `tenant_admin`: xem/quản lý client trong tenant
+- `broker`: quản lý client của chính mình
 - `admin`: quản lý khách hàng theo phạm vi được cấp
 - `broker` / `agent`: CRUD client của chính mình
 
@@ -516,6 +516,7 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 
 - `super_admin`: xem tất cả nếu có scope toàn hệ thống
 - `tenant_admin`: xem toàn bộ listing tenant
+- `broker`: xem listing được chia sẻ hoặc do mình tạo
 - `admin`: xem listing theo phạm vi được cấp
 - `broker` / `agent`: xem listing phục vụ công việc của mình
 
@@ -602,6 +603,7 @@ Tài liệu này chỉ giữ đúng phạm vi MVP hiện tại để dùng trự
 
 - `super_admin`: dùng cho giám sát hoặc test nếu product cho phép
 - `tenant_admin`: xem và can thiệp hội thoại trong tenant
+- `broker`: chỉ xem hội thoại của chính mình hoặc client mình phụ trách
 - `admin`: sử dụng chat AI trong nghiệp vụ hằng ngày
 - `broker` / `agent`: role chính của chat/search trong MVP
 

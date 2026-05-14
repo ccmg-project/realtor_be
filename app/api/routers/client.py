@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
-from app.api.dependencies.permissions import permission_guard
+from app.api.dependencies.rbac import permission_guard
 
 client_router = APIRouter(prefix="/clients", tags=["clients"])
 

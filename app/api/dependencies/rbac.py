@@ -1,4 +1,4 @@
-"""Permission-related FastAPI dependencies."""
+"""RBAC-related FastAPI dependencies."""
 from __future__ import annotations
 
 from typing import Annotated, Callable
@@ -7,7 +7,7 @@ from fastapi import Depends
 
 from app.api.dependencies.auth import CurrentUserDep
 from app.models.user import User
-from app.policies.access import can_access, require_permission
+from app.core.rbac import can_access, require_permission
 from app.repositories.permission_repository import PermissionDatabaseService, build_permission_db
 
 PermissionDbDep = Annotated[PermissionDatabaseService, Depends(build_permission_db)]

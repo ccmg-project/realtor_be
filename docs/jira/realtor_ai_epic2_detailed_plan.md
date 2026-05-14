@@ -1,4 +1,4 @@
-# Jira Plan chi tiết — Epic 2: Authentication, RBAC/PBAC & tenant isolation
+# Jira Plan chi tiết — Epic 2: Authentication, RBAC & tenant isolation
 
 **Mục đích:**
 Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riêng Epic 2, theo hướng đủ chi tiết để team có thể bắt đầu implement lớp bảo vệ nền tảng ngay, không cần suy diễn thêm về phạm vi.
@@ -13,7 +13,7 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 **Nguyên tắc cho Epic 2:**
 
 - Chỉ làm lớp bảo vệ nền tảng cho MVP, chưa đi sâu vào business logic của listings/clients/chat.
-- Auth, RBAC/PBAC, tenant isolation phải thống nhất một flow, không làm rời rạc theo từng module.
+- Auth, RBAC, tenant isolation phải thống nhất một flow, không làm rời rạc theo từng module.
 - Ưu tiên FastAPI dependency-based security, router mỏng, policy rõ, guard tách biệt.
 - Có thể code ngay sau khi hoàn thành epic này.
 - Tránh over-engineering: không dựng IAM framework phức tạp nếu chưa có nhu cầu thật.
@@ -23,13 +23,13 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 - [x] TASK 2.1 — Implement đăng nhập và xác thực người dùng
 - [x] TASK 2.1A — Implement quên mật khẩu (forgot password)
 - [x] TASK 2.1B — Implement reset mật khẩu qua email
-- [ ] TASK 2.2 — Implement RBAC/PBAC policy layer
+- [ ] TASK 2.2 — Implement RBAC policy layer
 - [ ] TASK 2.3 — Bảo vệ tenant isolation cho toàn bộ request
 - [ ] TASK 2.4 — Chuẩn hóa seed user/role cho môi trường dev
 
 ---
 
-## Epic 2 — Authentication, RBAC/PBAC & tenant isolation
+## Epic 2 — Authentication, RBAC & tenant isolation
 
 ### Epic goal
 
@@ -41,7 +41,7 @@ Epic 2 được xem là hoàn tất khi:
 
 - Hệ thống có flow xác thực người dùng ổn định cho môi trường dev/MVP.
 - Có flow quên mật khẩu và reset mật khẩu qua email (Google App/SMTP).
-- Có lớp RBAC/PBAC để kiểm tra quyền theo vai trò và theo hành động.
+- Có lớp RBAC để kiểm tra quyền theo vai trò và theo hành động.
 - Mọi request có tenant context rõ ràng và dữ liệu được scope đúng tenant.
 - Có seed data tối thiểu để dev/test các API cần quyền.
 - Có thể gắn auth/policy/tenant guard vào các router listing, client, search, chat mà không phải sửa kiến trúc nền.
@@ -216,7 +216,7 @@ Tạo policy layer để kiểm soát quyền truy cập theo vai trò và theo 
 - Tạo pattern trả lỗi quyền rõ ràng:
   - 401 cho chưa auth
   - 403 cho không đủ quyền
-- Chuẩn bị chỗ để mở rộng sang PBAC phức tạp hơn mà không phá API hiện tại
+- Giữ cấu trúc đủ linh hoạt để mở rộng permission sau này mà không phá API hiện tại
 
 ### Output mong đợi
 
@@ -247,7 +247,7 @@ Tạo policy layer để kiểm soát quyền truy cập theo vai trò và theo 
 
 - Đừng gắn rule quyền trực tiếp vào router từng nơi nếu có thể gom bằng helper/dependency.
 - Nếu module nào cần quyền riêng, hãy để policy file/module riêng, không copy-paste logic.
-- PBAC MVP có thể chỉ là action + resource + role, chưa cần policy engine phức tạp.
+- MVP chỉ cần action + resource + role, chưa cần policy engine phức tạp.
 
 ### Dependencies
 

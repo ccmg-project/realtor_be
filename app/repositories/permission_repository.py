@@ -52,10 +52,6 @@ class PermissionDatabaseService(DatabaseService):
             "search.create",
             "chat.read",
             "chat.create",
-            "policy.read",
-            "policy.create",
-            "policy.update",
-            "policy.delete",
         ]
 
 
