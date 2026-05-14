@@ -1,15 +1,9 @@
 """Authentication and password reset service for MVP."""
 from __future__ import annotations
 
-from app.security.auth import (
-    AuthenticationError,
-    create_token_pair,
-    decode_access_token,
-    decode_refresh_token,
-    hash_password,
-    normalize_email,
-    verify_password,
-)
+from app.security.auth import create_token_pair, decode_access_token, decode_refresh_token
+from app.security.exceptions import AuthenticationError
+from app.security.passwords import hash_password, normalize_email, verify_password
 from app.repositories.password_reset_repository import PasswordResetDatabaseService
 from app.repositories.session_repository import SessionDatabaseService
 from app.repositories.user_repository import UserDatabaseService

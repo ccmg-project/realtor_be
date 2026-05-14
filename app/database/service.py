@@ -1,52 +1,12 @@
-"""Central database module for SQLAlchemy 2.0.
-
-This module is intentionally the single place that knows how to create the
-engine, sessions, and common query helpers so the rest of the application can
-stay database-agnostic.
-"""
+"""Shared persistence helper service."""
 from __future__ import annotations
 
-from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any, Generic, Iterator, TypeVar
+from typing import Any, Generic, TypeVar
 
-from sqlalchemy import create_engine, func, select
-from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
-
-from app.core.config import settings
-
-
-DATABASE_URL = getattr(settings, "database_url", None)
-
-
-engine = create_engine(DATABASE_URL, echo=False)
-SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
-
-
-class Base(DeclarativeBase):
-    """Base class for all ORM models."""
-
-
-def get_db() -> Iterator[Session]:
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-
-@contextmanager
-def get_session() -> Iterator[Session]:
-    session = SessionLocal()
-    try:
-        yield session
-    except Exception:
-        session.rollback()
-        raise
-    finally:
-        session.close()
-
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 T = TypeVar("T")
 
@@ -58,11 +18,7 @@ class PageResult(Generic[T]):
 
 
 class DatabaseService:
-    """Centralized persistence helper.
-
-    Keep query primitives here to reduce ORM coupling in services. This is the
-    rough equivalent of a shared database service layer in a Nest codebase.
-    """
+    """Centralized persistence helper for repository classes."""
 
     def __init__(self, session: Session):
         self.session = session
@@ -128,6 +84,3 @@ class DatabaseService:
 
     def now(self) -> datetime:
         return datetime.now(timezone.utc)
-
-
-__all__ = ["Base", "DatabaseService", "SessionLocal", "engine", "get_session"]

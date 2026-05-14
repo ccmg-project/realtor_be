@@ -67,7 +67,7 @@ Thiết kế phải bám sát MVP hiện tại:
 
 ### 1.5 Database-driven domain
 
-`docs/database/schema.sql` là nguồn chuẩn cho domain model MVP:
+`docs/database/schema.sql` là nguồn chuẩn cho domain model MVP, còn tầng truy cập DB được gom trong `app/database/`:
 
 - multi-tenant
 - RBAC
@@ -90,7 +90,7 @@ Client
   -> FastAPI Router
   -> Dependencies (auth / tenant / role / permission)
   -> Service (use case)
-  -> Repository / Infrastructure
+  -> Repository / Database service / Infrastructure
   -> Orchestrator (nếu có AI/RAG/chat)
   -> Service (post-process, persist)
   -> Router
@@ -128,17 +128,20 @@ project-root/
 │   │       └── __init__.py
 │   ├── core/
 │   │   ├── config.py
-│   │   ├── security.py
 │   │   ├── logging.py
 │   │   ├── exceptions.py
 │   │   ├── lifespan.py
 │   │   └── constants.py
+│   ├── database/
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   ├── engine.py
+│   │   ├── session.py
+│   │   └── service.py
 │   ├── policies/
-│   │   ├── permissions.py
-│   │   ├── roles.py
-│   │   ├── rbac.py
-│   │   ├── tenant_isolation.py
-│   │   └── ownership.py
+│   │   ├── auth.py
+│   │   ├── guards.py
+│   │   └── rbac.py
 │   ├── services/
 │   │   ├── auth_service.py
 │   │   ├── user_service.py
@@ -263,9 +266,9 @@ project-root/
 - `services/auth_service.py`
 - `repositories/user_repository.py`
 - `repositories/session_repository.py`
-- `policies/rbac.py`
-- `policies/tenant_isolation.py`
-- `policies/ownership.py`
+- `database/service.py`
+- `security/rbac.py`
+- `security/guards.py`
 - `api/deps.py`
 
 ### Logic
@@ -563,9 +566,9 @@ POST /api/v1/search
 ### 7.3 Cách tổ chức code
 
 - dependency factory trong `api/deps.py`
-- permission definitions trong `policies/permissions.py`
-- role map trong `policies/roles.py`
-- tenant isolation / ownership checks trong `policies/tenant_isolation.py` và `policies/ownership.py`
+- RBAC helpers trong `security/rbac.py`
+- ownership checks trong `security/guards.py`
+- database base/session/service trong `database/`
 
 ---
 
