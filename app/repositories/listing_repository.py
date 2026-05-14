@@ -5,24 +5,25 @@ from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import DatabaseService, get_db
+from app.database.service import DatabaseService
+from app.database.session import get_db
 from app.models.listing import ImportJob, Listing
 from app.security.tenant import scope_to_tenant
 
 
 class ListingDatabaseService(DatabaseService):
-    """Thao tác DB cho domain: listings, import_jobs."""
+    """Database operations for listings and import jobs."""
 
-    def find_by_id(self, listing_id: int) -> Listing | None:
-        return self.session.get(Listing, listing_id)
+    def find_by_id(self, listing_id: int, tenant_id: int | None = None) -> Listing | None:
+        stmt = select(Listing).where(Listing.id == listing_id)
+        if tenant_id is not None:
+            stmt = scope_to_tenant(stmt, Listing, tenant_id)
+        return self.session.scalars(stmt.limit(1)).first()
 
     def find_active_by_id(self, listing_id: int, tenant_id: int) -> Listing | None:
-        stmt = select(Listing).where(
-            Listing.id == listing_id,
-            Listing.tenant_id == tenant_id,
-            Listing.deleted_at.is_(None),
-        ).limit(1)
-        return self.session.scalars(stmt).first()
+        stmt = select(Listing).where(Listing.id == listing_id, Listing.deleted_at.is_(None))
+        stmt = scope_to_tenant(stmt, Listing, tenant_id)
+        return self.session.scalars(stmt.limit(1)).first()
 
     def list_by_tenant(
         self,
@@ -50,13 +51,8 @@ class ListingDatabaseService(DatabaseService):
         return self.session.get(ImportJob, job_id)
 
     def list_import_jobs(self, tenant_id: int, limit: int = 20, offset: int = 0) -> list[ImportJob]:
-        stmt = (
-            select(ImportJob)
-            .where(ImportJob.tenant_id == tenant_id)
-            .order_by(ImportJob.created_at.desc())
-            .offset(offset)
-            .limit(limit)
-        )
+        stmt = select(ImportJob).order_by(ImportJob.created_at.desc()).offset(offset).limit(limit)
+        stmt = scope_to_tenant(stmt, ImportJob, tenant_id)
         return list(self.session.scalars(stmt).all())
 
 

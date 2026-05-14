@@ -299,28 +299,28 @@ Thiết kế và áp dụng cơ chế đảm bảo dữ liệu chỉ truy cập 
 
 ### Output mong đợi
 
-- Mọi request đều có tenant context rõ ràng
-- Query dữ liệu mặc định bị scope theo tenant
-- Có guard chặn cross-tenant access
-- Tenant isolation có thể cắm vào module khác mà không sửa cấu trúc lớn
+- [x] Mọi request đều có tenant context rõ ràng
+- [x] Query dữ liệu mặc định bị scope theo tenant
+- [x] Có guard chặn cross-tenant access
+- [x] Tenant isolation có thể cắm vào module khác mà không sửa cấu trúc lớn
 
 ### Acceptance criteria
 
-- Request của tenant A không thể đọc/sửa dữ liệu tenant B.
-- Tenant context được resolve nhất quán trong request lifecycle.
-- Repository/service có cách scope dữ liệu theo tenant rõ ràng.
-- Có lỗi rõ ràng khi tenant không hợp lệ hoặc thiếu context.
-- Không phụ thuộc vào việc dev “nhớ lọc tenant” bằng tay ở mọi nơi.
+- [x] Request của tenant A không thể đọc/sửa dữ liệu tenant B.
+- [x] Tenant context được resolve nhất quán trong request lifecycle.
+- [x] Repository/service có cách scope dữ liệu theo tenant rõ ràng.
+- [x] Có lỗi rõ ràng khi tenant không hợp lệ hoặc thiếu context.
+- [x] Không phụ thuộc vào việc dev “nhớ lọc tenant” bằng tay ở mọi nơi.
 
 ### Checklist theo dõi
 
-- [ ] Xác định nguồn tenant context chính thức
-- [ ] Implement dependency resolve tenant context
-- [ ] Implement guard chặn cross-tenant access
-- [ ] Implement helper scope query theo tenant
-- [ ] Gắn tenant context vào auth principal nếu cần
-- [ ] Chuẩn hóa lỗi cho tenant missing/invalid
-- [ ] Chuẩn bị cách áp dụng vào repository/service của listings và clients
+- [x] Xác định nguồn tenant context chính thức
+- [x] Implement dependency resolve tenant context
+- [x] Implement guard chặn cross-tenant access
+- [x] Implement helper scope query theo tenant
+- [x] Gắn tenant context vào auth principal nếu cần
+- [x] Chuẩn hóa lỗi cho tenant missing/invalid
+- [x] Chuẩn bị cách áp dụng vào repository/service của listings và clients
 
 ### Implementation notes
 
@@ -376,13 +376,13 @@ Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để 
 
 ### Checklist theo dõi
 
-- [ ] Xác định danh sách seed user cần có
-- [ ] Xác định danh sách role/permission cần có
-- [ ] Implement seed script hoặc migration seed
-- [ ] Đảm bảo seed idempotent
-- [ ] Gắn user seed vào tenant seed nếu cần
-- [ ] Cập nhật README/.env.example nếu có credential dev
-- [ ] Kiểm tra login và quyền của user seed
+- [x] Xác định danh sách seed user cần có
+- [x] Xác định danh sách role/permission cần có
+- [x] Implement seed script hoặc migration seed
+- [x] Đảm bảo seed idempotent
+- [x] Gắn user seed vào tenant seed nếu cần
+- [x] Cập nhật README/.env.example nếu có credential dev
+- [x] Kiểm tra login và quyền của user seed
 
 ### Implementation notes
 

@@ -5,7 +5,8 @@ from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import DatabaseService, get_db
+from app.database.service import DatabaseService
+from app.database.session import get_db
 from app.models.search import SearchFeedback, SearchQuery
 from app.security.tenant import scope_to_tenant
 

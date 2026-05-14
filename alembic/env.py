@@ -6,8 +6,14 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
-from app.core.database import Base
-from app.repositories.models import Permission, Role, RolePermission, Tenant, User, UserSession  # noqa: F401
+from app.database.base import Base
+from app.models import Permission, Role, RolePermission, Tenant, User, UserSession
+from app.models.client import Client, ClientListing
+from app.models.chat import ChatSession, ChatMessage
+from app.models.listing import ImportJob, Listing
+from app.models.search import SearchFeedback, SearchQuery
+from app.models.audit import AuditLog, ActivityLog
+from app.models.analytics import DailyStats, SyncJob
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)

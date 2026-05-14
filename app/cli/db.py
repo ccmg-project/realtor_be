@@ -23,7 +23,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from app.core.config import settings
 from app.database import Base, engine, get_session
-from app.seeds.initial import clear_database, seed_dev_database
+from app.seeds.initial import seed_dev_database
 
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -66,8 +66,11 @@ def run_seed() -> None:
 
 def run_reset_db() -> None:
     """Delete all data from the database and seed it again."""
+    # Rebuild the schema from the current ORM metadata so reset-db works even
+    # when the database was created from an older revision missing columns.
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
     with get_session() as session:
-        clear_database(session)
         seed_dev_database(session)
 
 

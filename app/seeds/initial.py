@@ -1,7 +1,7 @@
 """Initial database seed for auth bootstrap."""
 from __future__ import annotations
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, inspect, select
 from sqlalchemy.orm import Session
 
 from app.models.analytics import DailyStats, SyncJob
@@ -18,6 +18,7 @@ SEED_ADMIN_EMAIL = "admin@realtor.ai"
 SEED_TENANT_ADMIN_EMAIL = "tenantadmin@realtor.ai"
 SEED_BROKER_EMAIL = "broker@realtor.ai"
 SEED_PASSWORD = "sample-password"
+SEED_LEGACY_TENANT_NAME = "Realtor Demo"
 
 PERMISSIONS = [
     {"code": "tenant.read", "resource": "tenant", "action": "read", "description": "Xem tenant"},
@@ -40,21 +41,20 @@ PERMISSIONS = [
 
 
 def seed_dev_database(session: Session) -> None:
-    tenant = session.scalar(select(Tenant).where(Tenant.slug == SEED_TENANT_SLUG))
-    if tenant is None:
-        tenant = Tenant(name="Realtor Demo", slug=SEED_TENANT_SLUG, status="active")
-        session.add(tenant)
-        session.flush()
-
+    tenant = _get_or_create_tenant(session)
     roles = _seed_roles(session, tenant.id)
     permissions = _seed_permissions(session)
     _seed_role_permissions(session, roles, permissions)
     _seed_users(session, tenant.id, roles)
+    _seed_epic_2_test_data(session, tenant.id)
     session.commit()
 
 
 def clear_database(session: Session) -> None:
     """Delete all application data while keeping schema intact."""
+    inspector = inspect(session.bind)
+    existing_tables = set(inspector.get_table_names())
+
     tables = [
         UserSession,
         SearchFeedback,
@@ -77,8 +77,131 @@ def clear_database(session: Session) -> None:
     ]
 
     for model in tables:
-        session.execute(delete(model))
+        table_name = model.__table__.name
+        if table_name in existing_tables:
+            session.execute(delete(model))
     session.commit()
+
+
+def _get_or_create_tenant(session: Session) -> Tenant:
+    tenant = session.scalar(select(Tenant).where(Tenant.slug == SEED_TENANT_SLUG))
+    if tenant is not None:
+        return tenant
+
+    tenant = session.scalar(select(Tenant).where(Tenant.name == SEED_LEGACY_TENANT_NAME))
+    if tenant is not None:
+        tenant.slug = SEED_TENANT_SLUG
+        if hasattr(tenant, "logo_url"):
+            tenant.logo_url = None
+        session.flush()
+        return tenant
+
+    tenant = Tenant(name=SEED_LEGACY_TENANT_NAME, slug=SEED_TENANT_SLUG, status="active")
+    session.add(tenant)
+    session.flush()
+    return tenant
+
+
+def _seed_epic_2_test_data(session: Session, tenant_id: int) -> None:
+    """Create minimal tenant-scoped records for Epic 2 RBAC / isolation tests."""
+    broker = session.scalar(select(User).where(User.email == SEED_BROKER_EMAIL, User.tenant_id == tenant_id))
+    tenant_admin = session.scalar(select(User).where(User.email == SEED_TENANT_ADMIN_EMAIL, User.tenant_id == tenant_id))
+    if broker is None or tenant_admin is None:
+        return
+
+    listing = session.scalar(select(Listing).where(Listing.tenant_id == tenant_id, Listing.title == "Seed Listing A"))
+    if listing is None:
+        listing = Listing(
+            tenant_id=tenant_id,
+            created_by=broker.id,
+            updated_by=broker.id,
+            owner_user_id=broker.id,
+            title="Seed Listing A",
+            description="Listing mẫu để test RBAC và tenant isolation",
+            price=3500000000,
+            area=85,
+            listing_type="sale",
+            property_type="apartment",
+            status="published",
+            address_text="Quận 1, TP.HCM",
+            geo={},
+            tags=["epic2", "seed"],
+            attributes={"bedrooms": 2, "bathrooms": 2},
+            media=[],
+            source_type="manual",
+            source_ref="seed-listing-a",
+            view_count=0,
+        )
+        session.add(listing)
+        session.flush()
+
+    client = session.scalar(select(Client).where(Client.tenant_id == tenant_id, Client.full_name == "Seed Client A"))
+    if client is None:
+        client = Client(
+            tenant_id=tenant_id,
+            broker_user_id=broker.id,
+            full_name="Seed Client A",
+            phone="0900001000",
+            email="client-a@realtor.ai",
+            customer_type="buyer",
+            goal_type="buy",
+            status="new",
+            summary="Khách mẫu cho test tenant scope",
+            preference_json={"districts": ["District 1"], "budget_max": 5000000000},
+            interaction_json={"source": "seed"},
+        )
+        session.add(client)
+        session.flush()
+
+    chat_session = session.scalar(select(ChatSession).where(ChatSession.tenant_id == tenant_id, ChatSession.title == "Seed Chat A"))
+    if chat_session is None:
+        chat_session = ChatSession(
+            tenant_id=tenant_id,
+            broker_user_id=broker.id,
+            client_id=client.id,
+            title="Seed Chat A",
+            status="active",
+            summary_text="Chat mẫu cho test chat isolation",
+            context_json={"seed": True},
+        )
+        session.add(chat_session)
+        session.flush()
+
+    search_query = session.scalar(select(SearchQuery).where(SearchQuery.tenant_id == tenant_id, SearchQuery.query_text == "apartments district 1"))
+    if search_query is None:
+        search_query = SearchQuery(
+            tenant_id=tenant_id,
+            broker_user_id=broker.id,
+            client_id=client.id,
+            session_id=chat_session.id,
+            query_text="apartments district 1",
+            parsed_filters={"property_type": "apartment", "district": "District 1"},
+            intent="buy",
+        )
+        session.add(search_query)
+        session.flush()
+
+    if session.scalar(select(SearchFeedback).where(SearchFeedback.tenant_id == tenant_id, SearchFeedback.search_query_id == search_query.id)) is None:
+        session.add(
+            SearchFeedback(
+                tenant_id=tenant_id,
+                search_query_id=search_query.id,
+                listing_id=listing.id,
+                feedback_type="relevant",
+            )
+        )
+
+    if session.scalar(select(ChatMessage).where(ChatMessage.session_id == chat_session.id, ChatMessage.content == "Xin chào, tôi cần hỗ trợ tìm căn hộ.")) is None:
+        session.add(
+            ChatMessage(
+                session_id=chat_session.id,
+                sender_type="user",
+                sender_user_id=broker.id,
+                message_type="text",
+                content="Xin chào, tôi cần hỗ trợ tìm căn hộ.",
+                meta_json={"seed": True},
+            )
+        )
 
 
 def _seed_roles(session: Session, tenant_id: int) -> dict[str, Role]:

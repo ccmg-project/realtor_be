@@ -7,8 +7,9 @@ from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import DatabaseService, get_db
-from app.core.security import create_token, hash_value
+from app.database.service import DatabaseService
+from app.database.session import get_db
+from app.security.auth import create_token, hash_value
 from app.models.password_reset import PasswordResetToken
 from app.models.user import User
 

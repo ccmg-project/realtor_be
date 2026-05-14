@@ -7,7 +7,7 @@ from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import DatabaseService, get_db
+from app.database.base import DatabaseService, get_db
 from app.models.analytics import DailyStats, SyncJob
 
 

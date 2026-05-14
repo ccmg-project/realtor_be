@@ -5,24 +5,25 @@ from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.database import DatabaseService, get_db
+from app.database.service import DatabaseService
+from app.database.session import get_db
 from app.models.client import Client, ClientListing
 from app.security.tenant import scope_to_tenant
 
 
 class ClientDatabaseService(DatabaseService):
-    """Thao tác DB cho domain: clients, client_listings."""
+    """Database operations for clients and client listings."""
 
-    def find_by_id(self, client_id: int) -> Client | None:
-        return self.session.get(Client, client_id)
+    def find_by_id(self, client_id: int, tenant_id: int | None = None) -> Client | None:
+        stmt = select(Client).where(Client.id == client_id)
+        if tenant_id is not None:
+            stmt = scope_to_tenant(stmt, Client, tenant_id)
+        return self.session.scalars(stmt.limit(1)).first()
 
     def find_active_by_id(self, client_id: int, tenant_id: int) -> Client | None:
-        stmt = select(Client).where(
-            Client.id == client_id,
-            Client.tenant_id == tenant_id,
-            Client.deleted_at.is_(None),
-        ).limit(1)
-        return self.session.scalars(stmt).first()
+        stmt = select(Client).where(Client.id == client_id, Client.deleted_at.is_(None))
+        stmt = scope_to_tenant(stmt, Client, tenant_id)
+        return self.session.scalars(stmt.limit(1)).first()
 
     def list_by_broker(
         self,
@@ -57,21 +58,18 @@ class ClientDatabaseService(DatabaseService):
         limit: int = 50,
         offset: int = 0,
     ) -> list[ClientListing]:
-        stmt = (
-            select(ClientListing)
-            .where(ClientListing.client_id == client_id, ClientListing.tenant_id == tenant_id)
-            .order_by(ClientListing.created_at.desc())
-            .offset(offset)
-            .limit(limit)
-        )
+        stmt = select(ClientListing).where(ClientListing.client_id == client_id).order_by(ClientListing.created_at.desc()).offset(offset).limit(limit)
+        stmt = scope_to_tenant(stmt, ClientListing, tenant_id)
         return list(self.session.scalars(stmt).all())
 
-    def already_sent(self, client_id: int, listing_id: int) -> bool:
+    def already_sent(self, client_id: int, listing_id: int, tenant_id: int | None = None) -> bool:
         stmt = select(ClientListing).where(
             ClientListing.client_id == client_id,
             ClientListing.listing_id == listing_id,
-        ).limit(1)
-        return self.session.scalars(stmt).first() is not None
+        )
+        if tenant_id is not None:
+            stmt = scope_to_tenant(stmt, ClientListing, tenant_id)
+        return self.session.scalars(stmt.limit(1)).first() is not None
 
 
 def build_client_db(session: Session = Depends(get_db)) -> ClientDatabaseService:
