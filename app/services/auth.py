@@ -1,14 +1,14 @@
 """Authentication and password reset service for MVP."""
 from __future__ import annotations
 
-from app.security.auth import create_token_pair, decode_access_token, decode_refresh_token
-from app.security.exceptions import AuthenticationError
-from app.security.passwords import hash_password, normalize_email, verify_password
 from app.repositories.password_reset_repository import PasswordResetDatabaseService
 from app.repositories.session_repository import SessionDatabaseService
 from app.repositories.user_repository import UserDatabaseService
-from app.schemas.auth import AuthUserOut, LoginResponse, TokenPair
+from app.schemas.auth import AuthUserOut, LoginResponse, RegisterResponse, TokenPair
 from app.schemas.password_reset import ForgotPasswordResponse, ResetPasswordResponse
+from app.security.auth import create_token_pair, decode_access_token, decode_refresh_token
+from app.security.exceptions import AuthenticationError
+from app.security.passwords import hash_password, normalize_email, verify_password
 from app.services.mail import MailService
 
 
@@ -25,6 +25,30 @@ class AuthService:
         self.password_reset_db = password_reset_db
         self.mail_service = mail_service or MailService()
 
+    def register(self, email: str, password: str, full_name: str) -> RegisterResponse:
+        normalized_email = normalize_email(email)
+        if self.user_db.find_by_email(normalized_email) is not None:
+            raise AuthenticationError("Email already exists")
+
+        user = self.user_db.create_user(
+            email=normalized_email,
+            password_hash=hash_password(password),
+            full_name=full_name.strip(),
+            status="active",
+        )
+        self.user_db.commit()
+        self.user_db.refresh(user)
+        return RegisterResponse(
+            user=AuthUserOut(
+                id=user.id,
+                tenant_id=user.tenant_id,
+                email=user.email,
+                full_name=user.full_name,
+                role_code=user.role.code if user.role else None,
+                status=user.status,
+            )
+        )
+
     def login(self, email: str, password: str) -> LoginResponse:
         normalized_email = normalize_email(email)
         user = self.user_db.find_by_email(normalized_email)
@@ -36,7 +60,9 @@ class AuthService:
 
         payload = {"sub": str(user.id), "tenant_id": str(user.tenant_id or "")}
         token_pair = create_token_pair(payload)
-        self._require_session_db().create_session(user, token_pair.refresh_token)
+        session_db = self._require_session_db()
+        session_db.create_session(user, token_pair.refresh_token)
+        session_db.commit()
         return LoginResponse(
             user=AuthUserOut(
                 id=user.id,
@@ -64,6 +90,7 @@ class AuthService:
         payload = {"sub": str(user.id), "tenant_id": str(user.tenant_id or "")}
         token_pair = create_token_pair(payload)
         session_db.create_session(user, token_pair.refresh_token)
+        session_db.commit()
         return LoginResponse(
             user=AuthUserOut(
                 id=user.id,
@@ -91,10 +118,12 @@ class AuthService:
 
         from app.core.config import settings
 
-        _, raw_token = self._require_password_reset_db().create_token(
+        reset_db = self._require_password_reset_db()
+        _, raw_token = reset_db.create_token(
             user,
             expires_minutes=settings.password_reset_token_expire_minutes,
         )
+        reset_db.commit()
         reset_link = f"{self.mail_service_base_url()}/reset-password?token={raw_token}"
         self.mail_service.send_reset_password_email(user.email, reset_link)
         return ForgotPasswordResponse()
@@ -113,7 +142,7 @@ class AuthService:
         token_row.used_at = reset_db.now()
         if self.session_db is not None:
             self.session_db.revoke_all_for_user(user.id)
-        reset_db.flush()
+        reset_db.commit()
         return ResetPasswordResponse()
 
     def current_user_from_access_token(self, access_token: str):

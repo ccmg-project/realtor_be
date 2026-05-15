@@ -14,6 +14,7 @@ from app.models.audit import ActivityLog, AuditLog
 from app.models.chat import ChatMessage, ChatSession
 from app.models.client import Client, ClientListing
 from app.models.listing import ImportJob, Listing
+from app.models.password_reset import PasswordResetToken
 from app.models.search import SearchFeedback, SearchQuery
 from app.models.user import Permission, Role, RolePermission, Tenant, User, UserSession
 
@@ -29,6 +30,8 @@ __all__ = [
     # listing domain
     "Listing",
     "ImportJob",
+    # password reset domain
+    "PasswordResetToken",
     # client domain
     "Client",
     "ClientListing",

@@ -12,6 +12,26 @@ from app.models.user import Role, Tenant, User
 class UserDatabaseService(DatabaseService):
     """Thao tác DB cho domain: users, roles, tenants."""
 
+    def create_user(
+        self,
+        *,
+        email: str,
+        password_hash: str,
+        full_name: str,
+        tenant_id: int | None = None,
+        role_id: int | None = None,
+        status: str = "active",
+    ) -> User:
+        user = User(
+            email=email,
+            password_hash=password_hash,
+            full_name=full_name,
+            tenant_id=tenant_id,
+            role_id=role_id,
+            status=status,
+        )
+        return self.create(user)
+
     def find_by_email(self, email: str) -> User | None:
         stmt = select(User).where(User.email == email).limit(1)
         return self.session.scalars(stmt).first()

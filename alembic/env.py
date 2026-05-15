@@ -7,13 +7,27 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
 from app.database.base import Base
-from app.models import Permission, Role, RolePermission, Tenant, User, UserSession
-from app.models.client import Client, ClientListing
-from app.models.chat import ChatSession, ChatMessage
-from app.models.listing import ImportJob, Listing
-from app.models.search import SearchFeedback, SearchQuery
-from app.models.audit import AuditLog, ActivityLog
-from app.models.analytics import DailyStats, SyncJob
+from app.models import (
+    ActivityLog,
+    AuditLog,
+    ChatMessage,
+    ChatSession,
+    Client,
+    ClientListing,
+    DailyStats,
+    ImportJob,
+    Listing,
+    Permission,
+    PasswordResetToken,
+    Role,
+    RolePermission,
+    SearchFeedback,
+    SearchQuery,
+    SyncJob,
+    Tenant,
+    User,
+    UserSession,
+)
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)

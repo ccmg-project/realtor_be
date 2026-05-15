@@ -23,6 +23,27 @@ if str(ROOT_DIR) not in sys.path:
 
 from app.core.config import settings
 from app.database import Base, engine, get_session
+from app.models import (
+    ActivityLog,
+    AuditLog,
+    ChatMessage,
+    ChatSession,
+    Client,
+    ClientListing,
+    DailyStats,
+    ImportJob,
+    Listing,
+    Permission,
+    PasswordResetToken,
+    Role,
+    RolePermission,
+    SearchFeedback,
+    SearchQuery,
+    SyncJob,
+    Tenant,
+    User,
+    UserSession,
+)
 from app.seeds.initial import seed_dev_database
 
 

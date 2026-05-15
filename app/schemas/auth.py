@@ -7,6 +7,12 @@ class LoginRequest(BaseModel):
     password: str = Field(..., min_length=8, description="Plain-text password")
 
 
+class RegisterRequest(BaseModel):
+    email: EmailStr = Field(..., description="Email used to create the account")
+    password: str = Field(..., min_length=8, description="Plain-text password")
+    full_name: str = Field(..., min_length=2, description="Display name for the account")
+
+
 class TokenPair(BaseModel):
     access_token: str
     refresh_token: str
@@ -29,6 +35,11 @@ class AuthUserOut(BaseModel):
     full_name: str
     role_code: str | None = None
     status: str
+
+
+class RegisterResponse(BaseModel):
+    user: AuthUserOut
+    message: str = "Account created successfully."
 
 
 class LoginResponse(BaseModel):

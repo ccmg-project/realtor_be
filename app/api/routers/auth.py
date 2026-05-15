@@ -1,18 +1,12 @@
 """Auth endpoints for Task 2.1 and password reset flows."""
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request, Response
 
-from app.api.dependencies.auth import (
-    CurrentUserDep,
-    PasswordResetDbDep,
-    RefreshTokenDep,
-    SessionDbDep,
-    UserDbDep,
-)
+from app.api.dependencies.auth import CurrentUserDep, PasswordResetDbDep, SessionDbDep, UserDbDep
 from app.api.dependencies.rbac import permission_guard
 from app.models.user import User
 from app.core.openapi import COMMON_ERROR_RESPONSES
 from app.security.exceptions import AuthenticationError, PermissionDeniedError
-from app.schemas.auth import LoginRequest, LoginResponse
+from app.schemas.auth import LoginRequest, LoginResponse, RegisterRequest, RegisterResponse
 from app.schemas.password_reset import ForgotPasswordRequest, ForgotPasswordResponse, ResetPasswordRequest, ResetPasswordResponse
 from app.schemas.user import UserPublic
 from app.services.auth import AuthService
@@ -21,41 +15,85 @@ auth_router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @auth_router.post(
+    "/register",
+    response_model=RegisterResponse,
+    summary="Create a simple user account",
+    responses=COMMON_ERROR_RESPONSES,
+)
+def register(payload: RegisterRequest, user_db: UserDbDep) -> RegisterResponse:
+    service = AuthService(user_db)
+    return service.register(payload.email, payload.password, payload.full_name)
+
+
+@auth_router.post(
     "/login",
     response_model=LoginResponse,
     summary="Login with email and password",
     responses={401: COMMON_ERROR_RESPONSES[401]},
 )
-def login(payload: LoginRequest, user_db: UserDbDep, session_db: SessionDbDep) -> LoginResponse:
+def login(payload: LoginRequest, response: Response, user_db: UserDbDep, session_db: SessionDbDep) -> LoginResponse:
     service = AuthService(user_db, session_db)
-    return service.login(payload.email, payload.password)
+    result = service.login(payload.email, payload.password)
+    response.set_cookie(
+        key="refresh_token",
+        value=result.tokens.refresh_token,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        max_age=result.tokens.expires_in,
+        path="/",
+    )
+    return result
 
 
 @auth_router.post(
     "/refresh",
     response_model=LoginResponse,
-    summary="Refresh access token using Swagger Authorize",
+    summary="Refresh access token using refresh token cookie",
     responses=COMMON_ERROR_RESPONSES,
-    openapi_extra={"security": [{"RefreshTokenAuth": []}]},
+    openapi_extra={"security": []},
 )
-def refresh(user_db: UserDbDep, session_db: SessionDbDep, refresh_token: RefreshTokenDep) -> LoginResponse:
-    if not refresh_token:
+def refresh(
+    response: Response,
+    request: Request,
+    user_db: UserDbDep,
+    session_db: SessionDbDep,
+) -> LoginResponse:
+    token = request.cookies.get("refresh_token")
+    if not token:
         raise AuthenticationError("Missing refresh token")
     service = AuthService(user_db, session_db)
-    return service.refresh(refresh_token)
+    result = service.refresh(token)
+    response.set_cookie(
+        key="refresh_token",
+        value=result.tokens.refresh_token,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        max_age=result.tokens.expires_in,
+        path="/",
+    )
+    return result
 
 
 @auth_router.post(
     "/logout",
-    summary="Logout using Swagger Authorize",
+    summary="Logout using refresh token cookie",
     responses=COMMON_ERROR_RESPONSES,
-    openapi_extra={"security": [{"RefreshTokenAuth": []}]},
+    openapi_extra={"security": []},
 )
-def logout(user_db: UserDbDep, session_db: SessionDbDep, refresh_token: RefreshTokenDep) -> dict[str, str]:
-    if not refresh_token:
+def logout(
+    response: Response,
+    request: Request,
+    user_db: UserDbDep,
+    session_db: SessionDbDep,
+) -> dict[str, str]:
+    token = request.cookies.get("refresh_token")
+    if not token:
         raise AuthenticationError("Missing refresh token")
     service = AuthService(user_db, session_db)
-    service.logout(refresh_token)
+    service.logout(token)
+    response.delete_cookie(key="refresh_token", path="/")
     return {"message": "logged out"}
 
 
@@ -84,9 +122,8 @@ def reset_password(payload: ResetPasswordRequest, user_db: UserDbDep, password_r
 @auth_router.get(
     "/me",
     response_model=UserPublic,
-    summary="Get current user from Swagger Authorize",
+    summary="Get current user from Bearer token in Swagger Authorize",
     responses=COMMON_ERROR_RESPONSES,
-    openapi_extra={"security": [{"BearerAuth": []}]},
 )
 def me(current_user: CurrentUserDep) -> UserPublic:
     return UserPublic(

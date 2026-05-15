@@ -2,7 +2,7 @@
 
 All OpenAPI customization is consolidated here:
 - Error response schema for Swagger UI
-- Security schemes (BearerAuth, RefreshTokenAuth)
+- Security schemes (HTTPBearer, RefreshTokenAuth)
 - Custom openapi() override for FastAPI
 """
 from __future__ import annotations
@@ -50,17 +50,11 @@ COMMON_ERROR_RESPONSES = {
 # ---------------------------------------------------------------------------
 
 AUTH_SCHEMES = {
-    "BearerAuth": {
+    "HTTPBearer": {
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "description": "Paste the access token from /auth/login here.",
-    },
-    "RefreshTokenAuth": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "X-Refresh-Token",
-        "description": "Paste the refresh token from /auth/login here for refresh/logout endpoints.",
     },
 }
 
