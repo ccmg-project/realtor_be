@@ -11,6 +11,7 @@
 - MVP hiện tại nên chuyển sang **RBAC-only** cho kiểm soát truy cập nghiệp vụ.
 - Không giữ lớp cấu hình **PBAC** ở cấp product MVP để tránh phức tạp hoá thiết kế, vận hành và tài liệu.
 - `schema.sql` hiện còn bảng `policies`, nhưng đây là dấu vết của hướng PBAC trước đó; khi chốt RBAC-only cần xem lại có nên giữ bảng này như dữ liệu mở rộng tương lai hay loại khỏi scope MVP.
+- TASK 2.2 đã được triển khai theo hướng helper/dependency guard, không cần tiếp tục nghiên cứu PBAC như một nhánh chính của plan.
 
 ## Kết luận chính về database
 - Schema MVP đã có đủ lõi cho: `tenants`, `roles`, `users`, `user_sessions`, `permissions`, `role_permissions`, `listings`, `clients`, `chat_sessions`, `chat_messages`, `search_queries`, `audit_logs`, `daily_stats`, `import_jobs`, `sync_jobs`.

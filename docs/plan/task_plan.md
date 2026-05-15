@@ -121,7 +121,7 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 - Danh sách file liên quan tới auth/RBAC/tenant được map rõ
 - Ghi chú rủi ro và điểm cần quyết định trước khi sửa code
 
-#### Trạng thái: **đang thực hiện**
+#### Trạng thái: **hoàn tất**
 
 ### Phase 7 - Tách nhỏ DatabaseService theo domain
 
@@ -151,6 +151,7 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 - Phase 5: hoàn tất (kiến trúc FastAPI + plan cấu trúc thư mục)
 - Phase 6: hoàn tất (refactor models, openapi, xóa file cũ, fix jwt)
 - Phase 7: hoàn tất (tách nhỏ DatabaseService theo domain)
+- Phase 8: hoàn tất (research auth/RBAC/tenant cho TASK 2.2)
 
 ## Bổ sung sau yêu cầu mới
 

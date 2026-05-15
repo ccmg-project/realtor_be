@@ -25,7 +25,7 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 - [x] TASK 2.1B — Implement reset mật khẩu qua email
 - [ ] TASK 2.2 — Implement RBAC policy layer
 - [ ] TASK 2.3 — Bảo vệ tenant isolation cho toàn bộ request
-- [ ] TASK 2.4 — Chuẩn hóa seed user/role cho môi trường dev
+- [x] TASK 2.4 — Chuẩn hóa seed user/role cho môi trường dev
 
 ---
 
@@ -363,16 +363,16 @@ Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để 
 
 ### Output mong đợi
 
-- Có tài khoản dev dùng ngay để test auth/policy
-- Có role/permission sample để verify quyền
-- Có tenant seed nếu cần cho luồng isolation
+- [x] Có tài khoản dev dùng ngay để test auth/policy
+- [x] Có role/permission sample để verify quyền
+- [x] Có tenant seed nếu cần cho luồng isolation
 
 ### Acceptance criteria
 
-- Dev có thể chạy seed và đăng nhập bằng tài khoản mẫu.
-- Seed không làm hỏng dữ liệu khi chạy lại.
-- Role và permission mẫu đủ để test endpoint protected.
-- Nếu có tenant seed thì user mẫu được gắn đúng tenant.
+- [x] Dev có thể chạy seed và đăng nhập bằng tài khoản mẫu.
+- [x] Seed không làm hỏng dữ liệu khi chạy lại.
+- [x] Role và permission mẫu đủ để test endpoint protected.
+- [x] Nếu có tenant seed thì user mẫu được gắn đúng tenant.
 
 ### Checklist theo dõi
 
@@ -383,6 +383,7 @@ Tạo bộ dữ liệu dev tối thiểu cho admin và user nghiệp vụ để 
 - [x] Gắn user seed vào tenant seed nếu cần
 - [x] Cập nhật README/.env.example nếu có credential dev
 - [x] Kiểm tra login và quyền của user seed
+- [x] Seed tạo sẵn dữ liệu test cho listing, client, chat, search để verify tenant scope
 
 ### Implementation notes
 

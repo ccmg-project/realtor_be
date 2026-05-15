@@ -4,6 +4,7 @@ Usage examples:
     python -m app.cli.db create-db
     python -m app.cli.db migrate
     python -m app.cli.db seed
+    python -m app.cli.db seed-info
     python -m app.cli.db reset-db
     python -m app.cli.db bootstrap
 """
@@ -44,7 +45,13 @@ from app.models import (
     User,
     UserSession,
 )
-from app.seeds.initial import seed_dev_database
+from app.seeds.initial import (
+    SEED_ADMIN_EMAIL,
+    SEED_BROKER_EMAIL,
+    SEED_PASSWORD,
+    SEED_TENANT_ADMIN_EMAIL,
+    seed_dev_database,
+)
 
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -85,6 +92,14 @@ def run_seed() -> None:
         seed_dev_database(session)
 
 
+def seed_info() -> None:
+    print("Seed users:")
+    print(f"- {SEED_ADMIN_EMAIL} (super admin)")
+    print(f"- {SEED_TENANT_ADMIN_EMAIL} (tenant admin)")
+    print(f"- {SEED_BROKER_EMAIL} (broker)")
+    print(f"Default password: {SEED_PASSWORD}")
+
+
 def run_reset_db() -> None:
     """Delete all data from the database and seed it again."""
     # Rebuild the schema from the current ORM metadata so reset-db works even
@@ -110,6 +125,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("create-db", help="Create database tables from ORM metadata")
     subparsers.add_parser("migrate", help="Run Alembic migrations")
     subparsers.add_parser("seed", help="Seed initial dev data")
+    subparsers.add_parser("seed-info", help="Show default dev seed credentials")
     subparsers.add_parser("reset-db", help="Delete all app data and seed again")
     subparsers.add_parser("bootstrap", help="Create db, migrate, then seed")
     return parser
@@ -125,6 +141,8 @@ def main() -> None:
         run_migrations()
     elif args.command == "seed":
         run_seed()
+    elif args.command == "seed-info":
+        seed_info()
     elif args.command == "reset-db":
         run_reset_db()
     elif args.command == "bootstrap":

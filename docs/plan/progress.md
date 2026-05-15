@@ -252,3 +252,13 @@
 - Đã cập nhật `docs/plan/task_plan.md` để phản ánh phạm vi RBAC-only và tenant isolation.
 - Đã cập nhật `docs/plan/api_inventory.md` để thay mục PBAC bằng tenant isolation + RBAC guard.
 - Tiếp theo: rà lại toàn bộ `docs/plan/api_inventory.md` nếu cần tinh chỉnh endpoint/role theo schema mới.
+
+## Session 25
+
+### Đánh dấu hoàn tất Epic 2
+
+- Đối chiếu lại `docs/jira/realtor_ai_epic2_detailed_plan.md` với code hiện tại và xác nhận Epic 2 đã hoàn tất theo phạm vi MVP.
+- Cập nhật `docs/jira/realtor_ai_epic2_detailed_plan.md` để đánh dấu `TASK 2.4` hoàn tất và thêm ghi chú seed dữ liệu test cho listing/client/chat/search.
+- Dùng `planning-with-files` để cập nhật lại `docs/plan/task_plan.md`, `docs/plan/findings.md`, và `docs/plan/progress.md` theo trạng thái mới.
+- Đánh dấu `Phase 8` trong `task_plan.md` là hoàn tất vì research RBAC/tenant/auth cho TASK 2.2 đã xong và không cần tiếp tục ở nhánh này.
+- Ghi nhận rằng Epic 2 hiện đã đủ nền cho các module phía sau: auth, RBAC, tenant isolation, seed dev.
