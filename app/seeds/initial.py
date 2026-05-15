@@ -199,7 +199,7 @@ def _seed_epic_2_test_data(session: Session, tenant_id: int) -> None:
                 sender_user_id=broker.id,
                 message_type="text",
                 content="Xin chào, tôi cần hỗ trợ tìm căn hộ.",
-                meta_json={"seed": True},
+                meta_data={"seed": True},
             )
         )
 

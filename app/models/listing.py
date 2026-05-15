@@ -29,6 +29,7 @@ class Listing(Base):
     property_type: Mapped[str] = mapped_column(String(100), nullable=False)
     status: Mapped[str] = mapped_column(String(50), nullable=False, default="draft")
     address_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    location_json: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
     geo: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
     tags: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
     attributes: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)

@@ -100,6 +100,7 @@ CREATE TABLE listings (
   property_type VARCHAR(100) NOT NULL,
   status VARCHAR(50) NOT NULL DEFAULT 'draft',
   address_text TEXT,
+  location_json JSONB NOT NULL DEFAULT '{}'::jsonb,
   geo JSONB NOT NULL DEFAULT '{}'::jsonb,
   tags JSONB NOT NULL DEFAULT '[]'::jsonb,
   attributes JSONB NOT NULL DEFAULT '{}'::jsonb,
