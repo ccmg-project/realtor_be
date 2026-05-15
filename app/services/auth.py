@@ -84,7 +84,7 @@ class AuthService:
         session_db = self._require_session_db()
         user = session_db.get_user_by_refresh_token(refresh_token)
         if user is None or user.status != "active":
-            raise AuthenticationError("Invalid or expired token")
+            raise AuthenticationError("Link đặt lại mật khẩu đã hết hạn hoặc đã được dùng, vui lòng yêu cầu gửi lại email mới.")
 
         session_db.revoke(refresh_token)
         payload = {"sub": str(user.id), "tenant_id": str(user.tenant_id or "")}
@@ -119,20 +119,25 @@ class AuthService:
         from app.core.config import settings
 
         reset_db = self._require_password_reset_db()
+        reset_db.revoke_active_for_user(user.id)
         _, raw_token = reset_db.create_token(
             user,
             expires_minutes=settings.password_reset_token_expire_minutes,
         )
         reset_db.commit()
         reset_link = f"{self.mail_service_base_url()}/reset-password?token={raw_token}"
-        self.mail_service.send_reset_password_email(user.email, reset_link)
+        self.mail_service.send_reset_password_email(
+            user.email,
+            reset_link,
+            expires_minutes=settings.password_reset_token_expire_minutes,
+        )
         return ForgotPasswordResponse()
 
     def reset_password(self, token: str, new_password: str) -> ResetPasswordResponse:
         reset_db = self._require_password_reset_db()
         token_row = reset_db.find_active_by_token(token)
         if token_row is None:
-            raise AuthenticationError("Invalid or expired token")
+            raise AuthenticationError("Link đặt lại mật khẩu đã hết hạn hoặc đã được dùng, vui lòng yêu cầu gửi lại email mới.")
 
         user = self.user_db.find_by_id(token_row.user_id)
         if user is None or user.status != "active":

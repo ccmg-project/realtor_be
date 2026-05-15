@@ -1,6 +1,6 @@
 """Application configuration settings."""
 from functools import lru_cache
-from typing import Annotated, List
+from typing import Annotated
 
 from dotenv import load_dotenv
 from pydantic import Field, field_validator
@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = 8000
     log_level: str = "INFO"
-    allowed_origins: Annotated[List[str], NoDecode] = Field(default_factory=lambda: ["*"])
+    allowed_origins: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["*"])
     database_url: str = Field(default="sqlite+pysqlite:///./realtor_ai.db")
     jwt_secret_key: str = Field(..., description="Must be set via JWT_SECRET_KEY env var — no default allowed.")
     jwt_algorithm: str = Field(default="HS256")
