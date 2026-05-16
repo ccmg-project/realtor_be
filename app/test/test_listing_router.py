@@ -1,16 +1,17 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.main import app
 from app.models.user import User
-from app.schemas.listing import ListingCreate, ListingListFilters, ListingListResponse, ListingResponse, ListingStatusUpdate, ListingUpdate
+from app.schemas.listing import ListingCreate, ListingStatusUpdate, ListingUpdate
 from app.security.exceptions import AuthenticationError, ListingForbiddenError, ListingNotFoundError, ListingValidationError, PermissionDeniedError
-from unittest.mock import MagicMock
 
 
 class FakeListing:
@@ -46,11 +47,45 @@ class FakeListing:
         self.__dict__.update(defaults)
 
 
+class FakeImportJob:
+    def __init__(self, **kwargs):
+        now = datetime.now(timezone.utc)
+        defaults = {
+            "id": 1,
+            "tenant_id": 1,
+            "created_by": 1,
+            "source_type": "crawl",
+            "file_url": None,
+            "status": "success",
+            "total_rows": 1,
+            "success_rows": 1,
+            "failed_rows": 0,
+            "result_json": {},
+            "error_message": None,
+            "created_at": now,
+            "updated_at": now,
+        }
+        defaults.update(kwargs)
+        self.__dict__.update(defaults)
+
+
 class FakeListingService:
     def __init__(self):
         self.calls: list[tuple[str, tuple, dict]] = []
         self.list_result = ([FakeListing(id=11), FakeListing(id=12, title="Listing B")], 2)
         self.created = FakeListing(id=99)
+        self.import_response = {
+            "job": FakeImportJob(),
+            "total_rows": 1,
+            "success_rows": 1,
+            "failed_rows": 0,
+            "skipped_rows": 0,
+            "results": [],
+        }
+        self.db = SimpleNamespace(
+            list_import_jobs=MagicMock(return_value=[]),
+            find_import_job=MagicMock(return_value=FakeImportJob(id=7)),
+        )
 
     def list_listings(self, current_user: User, **filters):
         self.calls.append(("list", (current_user,), filters))
@@ -59,6 +94,14 @@ class FakeListingService:
     def create_listing(self, current_user: User, payload: ListingCreate):
         self.calls.append(("create", (current_user, payload), {}))
         return self.created
+
+    def import_listings(self, current_user: User, payload):
+        self.calls.append(("import-json", (current_user, payload), {}))
+        return self.import_response
+
+    def import_listings_from_excel(self, current_user: User, file_path, payload):
+        self.calls.append(("import-excel", (current_user, Path(file_path), payload), {}))
+        return self.import_response
 
     def get_listing(self, current_user: User, listing_id: int):
         self.calls.append(("get", (current_user, listing_id), {}))
@@ -77,6 +120,20 @@ class FakeListingService:
         return FakeListing(id=listing_id, status="inactive", deleted_at=datetime.now(timezone.utc))
 
 
+class RealImportService(FakeListingService):
+    def __init__(self):
+        super().__init__()
+        from app.services.listing import ListingService
+
+        self.real = ListingService(self.db)
+
+    def import_listings(self, current_user: User, payload):
+        return self.real.import_listings(current_user, payload)
+
+    def import_listings_from_excel(self, current_user: User, file_path, payload):
+        return self.real.import_listings_from_excel(current_user, file_path, payload)
+
+
 class ExceptionRaisingService(FakeListingService):
     def __init__(self, exc: Exception):
         super().__init__()
@@ -86,6 +143,12 @@ class ExceptionRaisingService(FakeListingService):
         raise self.exc
 
     def create_listing(self, current_user: User, payload: ListingCreate):
+        raise self.exc
+
+    def import_listings(self, current_user: User, payload):
+        raise self.exc
+
+    def import_listings_from_excel(self, current_user: User, file_path, payload):
         raise self.exc
 
     def get_listing(self, current_user: User, listing_id: int):
@@ -141,7 +204,6 @@ def client_with_overrides(*, user: SimpleNamespace | None = None, service: FakeL
 
     def override_build_permission_db():
         mock_db = MagicMock()
-        # By default, list_for_role returns empty, so evaluate_rbac will fall back to MVP_ROLE_PERMISSION_MAP
         mock_db.list_for_role.return_value = []
         return mock_db
 
@@ -149,7 +211,7 @@ def client_with_overrides(*, user: SimpleNamespace | None = None, service: FakeL
     test_app.dependency_overrides[get_current_user] = override_get_current_user
     test_app.dependency_overrides[build_permission_db] = override_build_permission_db
     test_app.dependency_overrides[get_listing_service] = lambda: service
-    
+
     return TestClient(test_app)
 
 
@@ -205,6 +267,108 @@ def test_create_listing_success():
     assert data["id"] == 99
     assert data["title"] == "Listing A"
     assert service.calls[0][0] == "create"
+
+
+def test_import_json_success(tmp_path):
+    data_file = tmp_path / "normalized-data.json"
+    data_file.write_text(
+        "[{'source_ref':'abc','title':'JSON Listing','description':'from json','price':1000,'area':50,'listing_type':'sale','property_type':'house','status':'active','address_text':'HCMC','location_json':{},'geo':{},'tags':[],'attributes':{},'media':[]}]".replace("'", '"'),
+        encoding="utf-8",
+    )
+    service = FakeListingService()
+    client = client_with_overrides(service=service)
+
+    response = client.post(
+        "/api/v1/listings/import-json",
+        json={"raw_items": [{"file_path": str(data_file)}], "source_type": "crawl", "replace_existing": False},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["job"]["source_type"] == "crawl"
+    assert service.calls[0][0] == "import-json"
+
+
+def test_import_json_file_not_found_bubbles_validation_error():
+    client = client_with_overrides(service=RealImportService())
+
+    response = client.post(
+        "/api/v1/listings/import-json",
+        json={"raw_items": [{"file_path": "d:/does-not-exist/normalized-data.json"}], "source_type": "crawl", "replace_existing": False},
+    )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["success"] is False
+    assert "JSON file not found" in body["message"]
+
+
+def test_import_json_invalid_format_bubbles_validation_error(tmp_path):
+    data_file = tmp_path / "normalized-data.json"
+    data_file.write_text('{"not": "a list"}', encoding="utf-8")
+    client = client_with_overrides(service=RealImportService())
+
+    response = client.post(
+        "/api/v1/listings/import-json",
+        json={"raw_items": [{"file_path": str(data_file)}], "source_type": "crawl", "replace_existing": False},
+    )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["success"] is False
+    assert "Expected JSON root to be a list of listings" in body["message"]
+
+
+def test_import_excel_success(tmp_path):
+    from openpyxl import Workbook
+
+    file_path = tmp_path / "crawl-data.xlsx"
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Listings"
+    ws.append(["source_ref", "title", "description", "price", "area", "listing_type", "property_type", "status", "address_text", "location_json", "geo", "tags", "attributes", "media", "owner_user_id", "created_by", "updated_by"])
+    ws.append(["ref-1", "Excel Listing", "desc", 1000, 50, "sale", "house", "active", "HCMC", "{}", "{}", "[]", "{}", "[]", 1, 1, 1])
+    wb.save(file_path)
+
+    service = FakeListingService()
+    client = client_with_overrides(service=service)
+
+    with file_path.open("rb") as f:
+        response = client.post(
+            "/api/v1/listings/import-excel?source_type=crawl&replace_existing=false",
+            files={"file": ("crawl-data.xlsx", f, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["job"]["source_type"] == "crawl"
+    assert service.calls[0][0] == "import-excel"
+
+
+def test_import_excel_missing_header_bubbles_validation_error(tmp_path):
+    from openpyxl import Workbook
+
+    file_path = tmp_path / "crawl-data.xlsx"
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Listings"
+    ws.append([])
+    ws.append(["ref-1", "Excel Listing"])
+    wb.save(file_path)
+
+    client = client_with_overrides(service=RealImportService())
+
+    with file_path.open("rb") as f:
+        response = client.post(
+            "/api/v1/listings/import-excel?source_type=crawl&replace_existing=false",
+            files={"file": ("crawl-data.xlsx", f, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["success"] is False
 
 
 def test_get_listing_success():

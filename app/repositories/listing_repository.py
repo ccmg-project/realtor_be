@@ -20,6 +20,12 @@ class ListingDatabaseService(DatabaseService):
         self.flush()
         return listing
 
+    def bulk_create(self, items: list[dict]) -> list[Listing]:
+        listings = [Listing(**item) for item in items]
+        self.session.add_all(listings)
+        self.flush()
+        return listings
+
     def update(self, listing: Listing, data: dict) -> Listing:
         for key, value in data.items():
             setattr(listing, key, value)
@@ -34,6 +40,13 @@ class ListingDatabaseService(DatabaseService):
 
     def find_active_by_id(self, listing_id: int, tenant_id: int) -> Listing | None:
         stmt = select(Listing).where(Listing.id == listing_id, Listing.deleted_at.is_(None))
+        stmt = scope_to_tenant(stmt, Listing, tenant_id)
+        return self.session.scalars(stmt.limit(1)).first()
+
+    def find_by_source_ref(self, tenant_id: int, source_type: str, source_ref: str | int | None) -> Listing | None:
+        if source_ref is None:
+            return None
+        stmt = select(Listing).where(Listing.source_type == source_type, Listing.source_ref == str(source_ref))
         stmt = scope_to_tenant(stmt, Listing, tenant_id)
         return self.session.scalars(stmt.limit(1)).first()
 
@@ -94,7 +107,17 @@ class ListingDatabaseService(DatabaseService):
         self.flush()
         return listing
 
-    # --- Import jobs ---
+    def create_import_job(self, data: dict) -> ImportJob:
+        job = ImportJob(**data)
+        self.session.add(job)
+        self.flush()
+        return job
+
+    def update_import_job(self, job: ImportJob, data: dict) -> ImportJob:
+        for key, value in data.items():
+            setattr(job, key, value)
+        self.flush()
+        return job
 
     def find_import_job(self, job_id: int) -> ImportJob | None:
         return self.session.get(ImportJob, job_id)

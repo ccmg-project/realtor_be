@@ -29,7 +29,7 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 - [x] TASK 3.0 — Chuẩn hoá database dựa theo data crawl
 - [x] TASK 3.1 — Thiết kế repository và service cho listings
 - [ ] TASK 3.2 — Xây dựng API CRUD listings
-- [ ] TASK 3.3 — Bổ sung pipeline import listing ban đầu
+- [x] TASK 3.3 — Bổ sung pipeline import listing ban đầu
 - [ ] TASK 3.4 — Đồng bộ audit trail cho thay đổi listings
 
 ---
@@ -324,14 +324,14 @@ Chuẩn bị cơ chế nhập dữ liệu listings từ file hoặc job nền đ
 
 ### Checklist theo dõi
 
-- [ ] Chốt format import MVP
-- [ ] Tạo schema validate input import
-- [ ] Implement parser/mapping field sang listing model
-- [ ] Implement batch insert/update tối thiểu
-- [ ] Tạo trạng thái job/import record nếu schema hỗ trợ
-- [ ] Log lỗi từng record hoặc từng batch
-- [ ] Đảm bảo import scope theo tenant
-- [ ] Chuẩn bị endpoint import listings nếu cần
+- [x] Chốt format import MVP
+- [x] Tạo schema validate input import
+- [x] Implement parser/mapping field sang listing model
+- [x] Implement batch insert/update tối thiểu
+- [x] Tạo trạng thái job/import record nếu schema hỗ trợ
+- [x] Log lỗi từng record hoặc từng batch
+- [x] Đảm bảo import scope theo tenant
+- [x] Chuẩn bị endpoint import listings nếu cần
 
 ### Implementation notes
 
