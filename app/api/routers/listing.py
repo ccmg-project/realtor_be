@@ -4,12 +4,12 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from app.api.dependencies.rbac import permission_guard
-from app.api.dependencies.tenant import TenantContextDep
+from app.api.dependencies.tenant import get_tenant_context
 from app.models.user import User
 from app.schemas.listing import ListingCreate, ListingListFilters, ListingListResponse, ListingResponse, ListingStatusUpdate, ListingUpdate
 from app.services.listing import ListingService, get_listing_service
 
-listing_router = APIRouter(prefix="/listings", tags=["listings"], dependencies=[Depends(TenantContextDep)])
+listing_router = APIRouter(prefix="/listings", tags=["listings"], dependencies=[Depends(get_tenant_context)])
 
 
 @listing_router.get("", response_model=ListingListResponse, summary="List listings")

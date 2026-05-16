@@ -4,9 +4,9 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from app.api.dependencies.rbac import permission_guard
-from app.api.dependencies.tenant import TenantContextDep
+from app.api.dependencies.tenant import get_tenant_context
 
-client_router = APIRouter(prefix="/clients", tags=["clients"], dependencies=[Depends(TenantContextDep)])
+client_router = APIRouter(prefix="/clients", tags=["clients"], dependencies=[Depends(get_tenant_context)])
 
 
 @client_router.get("", summary="List clients")
