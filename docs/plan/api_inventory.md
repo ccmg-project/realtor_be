@@ -49,6 +49,36 @@ Tài liệu này chỉ giữ những phần sau:
 - Tenant guard và ownership check được dùng khi tài nguyên thuộc một tenant hoặc một user cụ thể
 - Những rule này nên dùng lại, không copy-paste trong từng router
 
+### 2.4 Cấu trúc Response chuẩn (BaseResponse)
+
+Toàn bộ các API (ngoại trừ error responses) đều được bọc trong một cấu trúc JSON nhất quán để Frontend dễ dàng xử lý.
+
+**Cấu trúc chung:**
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "message": "Success",
+  "data": { ... }
+}
+```
+
+- **success**: `true` cho mọi phản hồi thành công.
+- **status_code**: HTTP status code tương ứng (200, 201, ...).
+- **message**: Thông báo tóm tắt (mặc định là "Success").
+- **data**: Chứa dữ liệu thực tế của phản hồi. Nếu không có dữ liệu, trường này sẽ là `null`.
+
+**Cấu trúc Error (JSONResponse):**
+Khi có lỗi (4xx, 5xx), backend sẽ trả về:
+```json
+{
+  "success": false,
+  "status_code": 400,
+  "message": "Mô tả lỗi chi tiết",
+  "details": { ... }
+}
+```
+
 ---
 
 ## 3. Hệ thống auth / session / password
@@ -78,11 +108,22 @@ Tài liệu này chỉ giữ những phần sau:
   - body:
     - `email`
     - `password`
-  - response:
-    - thông tin user
-    - access token
-    - refresh token
-    - thời gian hết hạn
+  - response (BaseResponse):
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "user": { ... },
+        "tokens": {
+          "access_token": "...",
+          "refresh_token": "...",
+          "expires_in": 3600
+        }
+      }
+    }
+    ```
 
 - `POST /auth/refresh`
   - header:
@@ -94,13 +135,34 @@ Tài liệu này chỉ giữ những phần sau:
   - header:
     - `X-Refresh-Token: <refresh_token>`
   - response:
-    - `{ "message": "logged out" }`
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": { "message": "logged out" }
+    }
+    ```
 
 - `GET /auth/me`
   - header:
     - `Authorization: Bearer <access_token>`
   - response:
-    - `UserPublic`
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "id": 1,
+        "email": "user@example.com",
+        "full_name": "...",
+        "tenant_id": 1,
+        "role_code": "BROKER",
+        "status": "active"
+      }
+    }
+    ```
 
 #### Schema liên quan
 
@@ -404,6 +466,28 @@ Chỉ dùng 3 trạng thái sau:
 - `PATCH /listings/{id}`
 - `DELETE /listings/{id}`
 - `PATCH /listings/{id}/status`
+
+#### Ví dụ Response GET /listings:
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "id": 1,
+        "title": "Nhà phố Lê Văn Quới",
+        "price": 6850000000,
+        ...
+      }
+    ],
+    "total": 100,
+    "limit": 10,
+    "offset": 0
+  }
+}
+```
 
 #### Role sử dụng
 
@@ -931,22 +1015,20 @@ Chỉ dùng 3 trạng thái sau:
 ## 14. Checklist ưu tiên coding MVP
 
 ### Bắt buộc trước
-
-- Auth / session / password reset
-- User / profile
-- Listing CRUD
-- Client CRUD
-- Search filter / AI search
-- Chat session / message / summary
-- Activity log tối thiểu
+- [x] Auth / session / password reset (DONE)
+- [x] User / profile (DONE)
+- [x] Listing CRUD (DONE)
+- [x] Client CRUD (PLACEHOLDER - RBAC READY)
+- [x] Search filter / AI search (PLACEHOLDER - RBAC READY)
+- [x] Chat session / message / summary (PLACEHOLDER - RBAC READY)
+- [x] Healthcheck (DONE)
 
 ### Nên làm ngay sau đó
-
-- Role / permission / RBAC guard
-- Import listing
-- Dashboard summary
-- Search history / feedback
-- Sync listing sang index
+- [x] Role / permission / RBAC guard (DONE)
+- [ ] Import listing
+- [ ] Dashboard summary
+- [ ] Search history / feedback
+- [ ] Sync listing sang index
 
 ### Có thể để cuối MVP
 

@@ -6,6 +6,7 @@ from sqlalchemy import select
 
 from app.api.dependencies.auth import CurrentUserDep, UserDbDep
 from app.api.dependencies.rbac import permission_guard
+from app.core.responses import BaseResponse
 from app.models.user import Permission, Role, RolePermission, User
 from app.schemas.role import RolePublic
 
@@ -26,17 +27,17 @@ def _load_permissions_for_role(session, role_id: int) -> list[dict[str, str]]:
     ]
 
 
-@role_router.get("", response_model=list[RolePublic], summary="List roles")
-def list_roles(user_db: UserDbDep, current_user: User = Depends(permission_guard("role", "read"))) -> list[RolePublic]:
+@role_router.get("", response_model=BaseResponse[list[RolePublic]], summary="List roles")
+def list_roles(user_db: UserDbDep, current_user: User = Depends(permission_guard("role", "read"))) -> BaseResponse[list[RolePublic]]:
     stmt = select(Role).where(Role.tenant_id == current_user.tenant_id)
     stmt = stmt.order_by(Role.is_system.desc(), Role.code.asc())
-    return list(user_db.session.scalars(stmt).all())
+    return BaseResponse(data=list(user_db.session.scalars(stmt).all()))
 
 
-@role_router.get("/me", summary="Get current user's role context")
-def get_my_role(user_db: UserDbDep, current_user: CurrentUserDep) -> dict:
+@role_router.get("/me", response_model=BaseResponse[dict], summary="Get current user's role context")
+def get_my_role(user_db: UserDbDep, current_user: CurrentUserDep) -> BaseResponse[dict]:
     permissions = _load_permissions_for_role(user_db.session, current_user.role_id) if current_user.role_id else []
-    return {
+    return BaseResponse(data={
         "id": current_user.id,
         "email": current_user.email,
         "full_name": current_user.full_name,
@@ -45,18 +46,18 @@ def get_my_role(user_db: UserDbDep, current_user: CurrentUserDep) -> dict:
         "role_id": current_user.role_id,
         "role_code": current_user.role.code if current_user.role else None,
         "permissions": permissions,
-    }
+    })
 
 
-@role_router.get("/users/{user_id}", summary="Get a user's role context")
-def get_user_role(user_id: int, user_db: UserDbDep, current_user: CurrentUserDep) -> dict:
+@role_router.get("/users/{user_id}", response_model=BaseResponse[dict], summary="Get a user's role context")
+def get_user_role(user_id: int, user_db: UserDbDep, current_user: CurrentUserDep) -> BaseResponse[dict]:
     target_user = user_db.find_by_id(user_id)
     if not target_user or target_user.tenant_id != current_user.tenant_id:
         raise HTTPException(status_code=404, detail="User not found")
     if current_user.id != user_id and (not current_user.role or current_user.role.code not in ("TENANT_ADMIN", "SUPER_ADMIN")):
         raise HTTPException(status_code=403, detail="Forbidden")
     permissions = _load_permissions_for_role(user_db.session, target_user.role_id) if target_user.role_id else []
-    return {
+    return BaseResponse(data={
         "id": target_user.id,
         "email": target_user.email,
         "full_name": target_user.full_name,
@@ -65,12 +66,12 @@ def get_user_role(user_id: int, user_db: UserDbDep, current_user: CurrentUserDep
         "role_id": target_user.role_id,
         "role_code": target_user.role.code if target_user.role else None,
         "permissions": permissions,
-    }
+    })
 
 
-@role_router.get("/{role_id}", response_model=RolePublic, summary="Get role by id")
-def get_role(role_id: int, user_db: UserDbDep, current_user: User = Depends(permission_guard("role", "read"))) -> RolePublic:
+@role_router.get("/{role_id}", response_model=BaseResponse[RolePublic], summary="Get role by id")
+def get_role(role_id: int, user_db: UserDbDep, current_user: User = Depends(permission_guard("role", "read"))) -> BaseResponse[RolePublic]:
     role = user_db.session.get(Role, role_id)
     if not role or role.tenant_id != current_user.tenant_id:
         raise HTTPException(status_code=404, detail="Role not found")
-    return role
+    return BaseResponse(data=role)

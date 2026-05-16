@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -14,7 +14,7 @@ class ListingBase(BaseModel):
     area: float = Field(default=0.0, ge=0)
     listing_type: str = Field(..., max_length=50)
     property_type: str = Field(..., max_length=100)
-    status: str = Field(default="draft", max_length=50)
+    status: Literal["active", "draft", "inactive"] = Field(default="draft")
     address_text: str | None = None
 
 
@@ -33,7 +33,7 @@ class ListingUpdate(BaseModel):
     area: float | None = Field(default=None, ge=0)
     listing_type: str | None = Field(None, max_length=50)
     property_type: str | None = Field(None, max_length=100)
-    status: str | None = Field(None, max_length=50)
+    status: Literal["active", "draft", "inactive"] | None = None
     address_text: str | None = None
     location_json: dict[str, Any] | None = None
     geo: dict[str, Any] | None = None
@@ -43,7 +43,7 @@ class ListingUpdate(BaseModel):
 
 
 class ListingStatusUpdate(BaseModel):
-    status: str = Field(..., max_length=50)
+    status: Literal["active", "draft", "inactive"]
 
 
 class ListingResponse(ListingBase):

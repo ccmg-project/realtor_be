@@ -1,14 +1,23 @@
 """Consistent API responses and exception handlers."""
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Generic, TypeVar
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.logger import logger
+
+T = TypeVar("T")
+
+class BaseResponse(BaseModel, Generic[T]):
+    success: bool = Field(default=True)
+    status_code: int = Field(default=200)
+    message: str = Field(default="Success")
+    data: T | None = None
 
 
 def api_error_response(status_code: int, message: str, *, details: Any | None = None) -> JSONResponse:

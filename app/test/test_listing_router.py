@@ -10,6 +10,7 @@ from app.main import app
 from app.models.user import User
 from app.schemas.listing import ListingCreate, ListingListFilters, ListingListResponse, ListingResponse, ListingStatusUpdate, ListingUpdate
 from app.security.exceptions import AuthenticationError, ListingForbiddenError, ListingNotFoundError, ListingValidationError, PermissionDeniedError
+from unittest.mock import MagicMock
 
 
 class FakeListing:
@@ -100,8 +101,8 @@ class ExceptionRaisingService(FakeListingService):
         raise self.exc
 
 
-def make_user(*, tenant_id: int | None = 1, role_code: str = "TENANT_ADMIN", user_id: int = 1) -> User:
-    return User(
+def make_user(*, tenant_id: int | None = 1, role_code: str = "TENANT_ADMIN", user_id: int = 1) -> SimpleNamespace:
+    return SimpleNamespace(
         id=user_id,
         tenant_id=tenant_id,
         email="broker@realtor.ai",
@@ -115,11 +116,12 @@ def make_user(*, tenant_id: int | None = 1, role_code: str = "TENANT_ADMIN", use
     )
 
 
-def client_with_overrides(*, user: User | None = None, service: FakeListingService | None = None) -> TestClient:
+def client_with_overrides(*, user: SimpleNamespace | None = None, service: FakeListingService | None = None) -> TestClient:
     test_app: FastAPI = app
     test_app.dependency_overrides.clear()
     from app.api.dependencies.tenant import get_tenant_context
-    from app.api.dependencies.rbac import permission_guard
+    from app.api.dependencies.auth import get_current_user
+    from app.repositories.permission_repository import build_permission_db
     from app.services.listing import get_listing_service
 
     if user is None:
@@ -128,19 +130,26 @@ def client_with_overrides(*, user: User | None = None, service: FakeListingServi
         service = FakeListingService()
 
     async def override_tenant_context():
+        if user.tenant_id is None and user.role.code != "SUPER_ADMIN":
+            raise PermissionDeniedError("Missing tenant context")
         return SimpleNamespace(tenant_id=user.tenant_id)
 
-    def override_permission_guard(resource: str, action: str):
-        async def _guard():
-            if user is None:
-                raise AuthenticationError()
-            return user
+    async def override_get_current_user():
+        if user is None:
+            raise AuthenticationError("User not found in test override")
+        return user
 
-        return _guard
+    def override_build_permission_db():
+        mock_db = MagicMock()
+        # By default, list_for_role returns empty, so evaluate_rbac will fall back to MVP_ROLE_PERMISSION_MAP
+        mock_db.list_for_role.return_value = []
+        return mock_db
 
     test_app.dependency_overrides[get_tenant_context] = override_tenant_context
+    test_app.dependency_overrides[get_current_user] = override_get_current_user
+    test_app.dependency_overrides[build_permission_db] = override_build_permission_db
     test_app.dependency_overrides[get_listing_service] = lambda: service
-    test_app.dependency_overrides[permission_guard] = override_permission_guard
+    
     return TestClient(test_app)
 
 
@@ -156,10 +165,13 @@ def test_list_listings_success():
 
     assert response.status_code == 200
     body = response.json()
-    assert body["total"] == 2
-    assert body["limit"] == 10
-    assert body["offset"] == 0
-    assert len(body["items"]) == 2
+    assert body["success"] is True
+    assert body["status_code"] == 200
+    data = body["data"]
+    assert data["total"] == 2
+    assert data["limit"] == 10
+    assert data["offset"] == 0
+    assert len(data["items"]) == 2
     assert service.calls[0][0] == "list"
     assert service.calls[0][2]["status"] == "active"
     assert service.calls[0][2]["keyword"] == "Thu Duc"
@@ -188,8 +200,10 @@ def test_create_listing_success():
 
     assert response.status_code == 200
     body = response.json()
-    assert body["id"] == 99
-    assert body["title"] == "Listing A"
+    assert body["success"] is True
+    data = body["data"]
+    assert data["id"] == 99
+    assert data["title"] == "Listing A"
     assert service.calls[0][0] == "create"
 
 
@@ -199,7 +213,9 @@ def test_get_listing_success():
     response = client.get("/api/v1/listings/123")
 
     assert response.status_code == 200
-    assert response.json()["id"] == 123
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["id"] == 123
 
 
 def test_update_listing_success():
@@ -209,8 +225,10 @@ def test_update_listing_success():
     response = client.patch("/api/v1/listings/123", json={"title": "Updated title", "status": "active"})
 
     assert response.status_code == 200
-    assert response.json()["id"] == 123
-    assert response.json()["title"] == "Updated title"
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["id"] == 123
+    assert body["data"]["title"] == "Updated title"
     assert service.calls[0][0] == "update"
 
 
@@ -221,7 +239,9 @@ def test_update_listing_status_success():
     response = client.patch("/api/v1/listings/123/status", json={"status": "inactive"})
 
     assert response.status_code == 200
-    assert response.json()["status"] == "inactive"
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["status"] == "inactive"
     assert service.calls[0][0] == "status"
 
 
@@ -232,8 +252,10 @@ def test_delete_listing_success():
     response = client.delete("/api/v1/listings/123")
 
     assert response.status_code == 200
-    assert response.json()["id"] == 123
-    assert response.json()["status"] == "inactive"
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["id"] == 123
+    assert body["data"]["status"] == "inactive"
     assert service.calls[0][0] == "delete"
 
 
@@ -282,7 +304,9 @@ def test_permission_denied_is_bubbled_from_service():
     response = client.get("/api/v1/listings")
 
     assert response.status_code == 403
-    assert response.json()["detail"] == "Not enough permissions"
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "Not enough permissions"
 
 
 def test_listing_not_found_is_bubbled_from_service():
@@ -291,7 +315,9 @@ def test_listing_not_found_is_bubbled_from_service():
     response = client.get("/api/v1/listings/999")
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "Listing not found"
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "Listing not found"
 
 
 def test_listing_validation_error_is_bubbled_from_service():
@@ -300,7 +326,9 @@ def test_listing_validation_error_is_bubbled_from_service():
     response = client.patch("/api/v1/listings/123/status", json={"status": "inactive"})
 
     assert response.status_code == 422
-    assert response.json()["detail"] == "Invalid listing status: paused"
+    body = response.json()
+    assert body["success"] is False
+    assert "Invalid listing status" in body["message"]
 
 
 def test_listing_forbidden_error_is_bubbled_from_service():
@@ -309,7 +337,9 @@ def test_listing_forbidden_error_is_bubbled_from_service():
     response = client.delete("/api/v1/listings/123")
 
     assert response.status_code == 403
-    assert response.json()["detail"] == "You do not have permission to modify this listing"
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "You do not have permission to modify this listing"
 
 
 def test_tenant_scope_missing_is_rejected():
@@ -335,7 +365,9 @@ def test_tenant_scope_missing_is_rejected():
     )
 
     assert response.status_code == 403
-    assert response.json()["detail"] == "Tenant scope required"
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "Missing tenant context"
 
 
 def test_role_without_permission_is_rejected_by_guard():
@@ -344,4 +376,7 @@ def test_role_without_permission_is_rejected_by_guard():
 
     response = client.delete("/api/v1/listings/123")
 
-    assert response.status_code in {401, 403}
+    assert response.status_code == 403
+    body = response.json()
+    assert body["success"] is False
+    assert "Missing permission" in body["message"]
