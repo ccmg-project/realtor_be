@@ -1,29 +1,69 @@
-"""Listing API placeholders with RBAC guards."""
+"""Listing API routes."""
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
 from app.api.dependencies.rbac import permission_guard
 from app.api.dependencies.tenant import TenantContextDep
+from app.models.user import User
+from app.schemas.listing import ListingCreate, ListingListFilters, ListingListResponse, ListingResponse, ListingStatusUpdate, ListingUpdate
+from app.services.listing import ListingService, get_listing_service
 
 listing_router = APIRouter(prefix="/listings", tags=["listings"], dependencies=[Depends(TenantContextDep)])
 
 
-@listing_router.get("", summary="List listings")
-def list_listings(current_user=Depends(permission_guard("listing", "read"))) -> dict[str, str]:
-    return {"message": f"listing read granted for {current_user.email}"}
+@listing_router.get("", response_model=ListingListResponse, summary="List listings")
+def list_listings(
+    current_user: User = Depends(permission_guard("listing", "read")),
+    service: ListingService = Depends(get_listing_service),
+    filters: ListingListFilters = Depends(),
+) -> ListingListResponse:
+    items, total = service.list_listings(current_user=current_user, **filters.model_dump())
+    return ListingListResponse(items=items, total=total, **filters.model_dump())
 
 
-@listing_router.post("", summary="Create listing")
-def create_listing(current_user=Depends(permission_guard("listing", "create"))) -> dict[str, str]:
-    return {"message": f"listing create granted for {current_user.email}"}
+@listing_router.post("", response_model=ListingResponse, summary="Create listing")
+def create_listing(
+    payload: ListingCreate,
+    current_user: User = Depends(permission_guard("listing", "create")),
+    service: ListingService = Depends(get_listing_service),
+) -> ListingResponse:
+    return service.create_listing(current_user, payload)
 
 
-@listing_router.patch("/{listing_id}", summary="Update listing")
-def update_listing(listing_id: int, current_user=Depends(permission_guard("listing", "update"))) -> dict[str, str]:
-    return {"message": f"listing {listing_id} update granted for {current_user.email}"}
+@listing_router.get("/{listing_id}", response_model=ListingResponse, summary="Get listing detail")
+def get_listing(
+    listing_id: int,
+    current_user: User = Depends(permission_guard("listing", "read")),
+    service: ListingService = Depends(get_listing_service),
+) -> ListingResponse:
+    return service.get_listing(current_user, listing_id)
 
 
-@listing_router.delete("/{listing_id}", summary="Delete listing")
-def delete_listing(listing_id: int, current_user=Depends(permission_guard("listing", "delete"))) -> dict[str, str]:
-    return {"message": f"listing {listing_id} delete granted for {current_user.email}"}
+@listing_router.patch("/{listing_id}", response_model=ListingResponse, summary="Update listing")
+def update_listing(
+    listing_id: int,
+    payload: ListingUpdate,
+    current_user: User = Depends(permission_guard("listing", "update")),
+    service: ListingService = Depends(get_listing_service),
+) -> ListingResponse:
+    return service.update_listing(current_user, listing_id, payload)
+
+
+@listing_router.patch("/{listing_id}/status", response_model=ListingResponse, summary="Update listing status")
+def update_listing_status(
+    listing_id: int,
+    payload: ListingStatusUpdate,
+    current_user: User = Depends(permission_guard("listing", "update")),
+    service: ListingService = Depends(get_listing_service),
+) -> ListingResponse:
+    return service.update_listing_status(current_user, listing_id, payload)
+
+
+@listing_router.delete("/{listing_id}", response_model=ListingResponse, summary="Soft delete listing")
+def delete_listing(
+    listing_id: int,
+    current_user: User = Depends(permission_guard("listing", "delete")),
+    service: ListingService = Depends(get_listing_service),
+) -> ListingResponse:
+    return service.delete_listing(current_user, listing_id)

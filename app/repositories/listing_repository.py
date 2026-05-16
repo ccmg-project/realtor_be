@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from fastapi import Depends
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database.service import DatabaseService
@@ -50,35 +50,46 @@ class ListingDatabaseService(DatabaseService):
         listing_type: str | None = None,
         limit: int = 50,
         offset: int = 0,
-    ) -> list[Listing]:
+    ) -> tuple[list[Listing], int]:
         stmt = select(Listing).where(Listing.deleted_at.is_(None))
+        count_stmt = select(func.count()).select_from(Listing).where(Listing.deleted_at.is_(None))
         stmt = scope_to_tenant(stmt, Listing, tenant_id)
-        
+        count_stmt = scope_to_tenant(count_stmt, Listing, tenant_id)
+
         if status:
             stmt = stmt.where(Listing.status == status)
+            count_stmt = count_stmt.where(Listing.status == status)
         if keyword:
             keyword_filter = f"%{keyword}%"
-            stmt = stmt.where(
-                (Listing.title.ilike(keyword_filter)) | (Listing.address_text.ilike(keyword_filter))
-            )
+            keyword_clause = (Listing.title.ilike(keyword_filter)) | (Listing.address_text.ilike(keyword_filter))
+            stmt = stmt.where(keyword_clause)
+            count_stmt = count_stmt.where(keyword_clause)
         if min_price is not None:
             stmt = stmt.where(Listing.price >= min_price)
+            count_stmt = count_stmt.where(Listing.price >= min_price)
         if max_price is not None:
             stmt = stmt.where(Listing.price <= max_price)
+            count_stmt = count_stmt.where(Listing.price <= max_price)
         if min_area is not None:
             stmt = stmt.where(Listing.area >= min_area)
+            count_stmt = count_stmt.where(Listing.area >= min_area)
         if max_area is not None:
             stmt = stmt.where(Listing.area <= max_area)
+            count_stmt = count_stmt.where(Listing.area <= max_area)
         if property_type:
             stmt = stmt.where(Listing.property_type == property_type)
+            count_stmt = count_stmt.where(Listing.property_type == property_type)
         if listing_type:
             stmt = stmt.where(Listing.listing_type == listing_type)
-            
-        stmt = stmt.offset(offset).limit(limit)
-        return list(self.session.scalars(stmt).all())
+            count_stmt = count_stmt.where(Listing.listing_type == listing_type)
+
+        total = self.session.scalar(count_stmt) or 0
+        items = list(self.session.scalars(stmt.order_by(Listing.created_at.desc()).offset(offset).limit(limit)).all())
+        return items, total
 
     def soft_delete(self, listing: Listing) -> Listing:
         from datetime import datetime, timezone
+
         listing.deleted_at = datetime.now(timezone.utc)
         self.flush()
         return listing

@@ -13,3 +13,19 @@ class AuthenticationError(HTTPException):
 class PermissionDeniedError(HTTPException):
     def __init__(self, detail: str = "Not enough permissions"):
         super().__init__(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+
+
+class ListingNotFoundError(HTTPException):
+    def __init__(self, listing_id: int | None = None):
+        detail = "Listing not found" if listing_id is None else f"Listing {listing_id} not found"
+        super().__init__(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+
+
+class ListingForbiddenError(HTTPException):
+    def __init__(self, detail: str = "You do not have permission to modify this listing"):
+        super().__init__(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+
+
+class ListingValidationError(HTTPException):
+    def __init__(self, detail: str = "Invalid listing data"):
+        super().__init__(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=detail)

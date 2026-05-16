@@ -249,18 +249,18 @@ Tạo bộ API quản lý listing theo phạm vi MVP: tạo, xem danh sách, xem
 
 ### Checklist theo dõi
 
-- [ ] Tạo `app/api/routers/listings.py` hoặc router tương đương
-- [ ] Tạo schema request/response cho listing create/update/detail/list
-- [ ] Implement `GET /listings`
-- [ ] Implement `POST /listings`
-- [ ] Implement `GET /listings/{id}`
-- [ ] Implement `PATCH /listings/{id}`
-- [ ] Implement `DELETE /listings/{id}` hoặc soft delete
-- [ ] Implement `PATCH /listings/{id}/status` nếu cần
-- [ ] Gắn permission guard cho từng endpoint
-- [ ] Gắn tenant guard vào tất cả query listing
-- [ ] Thêm pagination/filter/sort tối thiểu
-- [ ] Chuẩn hóa response lỗi cho listing not found / forbidden / invalid input
+- [x] Tạo `app/api/routers/listing.py` hoặc router tương đương
+- [x] Tạo schema request/response cho listing create/update/detail/list
+- [x] Implement `GET /listings`
+- [x] Implement `POST /listings`
+- [x] Implement `GET /listings/{id}`
+- [x] Implement `PATCH /listings/{id}`
+- [x] Implement `DELETE /listings/{id}` hoặc soft delete
+- [x] Implement `PATCH /listings/{id}/status` nếu cần
+- [x] Gắn permission guard cho từng endpoint
+- [x] Gắn tenant guard vào tất cả query listing
+- [x] Thêm pagination/filter/sort tối thiểu
+- [x] Chuẩn hóa response lỗi cho listing not found / forbidden / invalid input
 
 ### Implementation notes
 

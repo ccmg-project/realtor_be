@@ -262,3 +262,45 @@
 - Dùng `planning-with-files` để cập nhật lại `docs/plan/task_plan.md`, `docs/plan/findings.md`, và `docs/plan/progress.md` theo trạng thái mới.
 - Đánh dấu `Phase 8` trong `task_plan.md` là hoàn tất vì research RBAC/tenant/auth cho TASK 2.2 đã xong và không cần tiếp tục ở nhánh này.
 - Ghi nhận rằng Epic 2 hiện đã đủ nền cho các module phía sau: auth, RBAC, tenant isolation, seed dev.
+
+## Session 26
+
+### Bắt đầu TASK 3.2 — CRUD listings
+
+- Chốt hướng xử lý: `DELETE /listings/{id}` sẽ là soft delete.
+- Chốt ownership rule cho thao tác sửa/xóa là `created_by`.
+- Đọc lại model/repository/service/listing router hiện tại và bắt đầu code theo plan đã lên.
+- Cập nhật `app/schemas/listing.py` để có `ListingListResponse` và validation tốt hơn cho giá/diện tích.
+- Nâng `app/repositories/listing_repository.py` để trả về cả items và total cho list endpoint.
+- Viết lại `app/services/listing.py` để giữ business logic ở service, áp dụng tenant scope và ownership check theo `created_by`.
+- Thay router placeholder bằng CRUD thật trong `app/api/routers/listing.py`, vẫn giữ guard auth/RBAC/tenant.
+- Chạy lint sau khi sửa và còn một cảnh báo linter chưa rõ nguyên nhân trong repository cần rà lại nếu tiếp tục.
+
+## Session 26
+
+### Bắt đầu plan cho TASK 3.2
+
+- Đọc `docs/jira/realtor_ai_epic3_detailed_plan.md` và `docs/plan/docs_guide.md` để chốt scope TASK 3.2.
+- Đối chiếu lại `docs/plan/task_plan.md`, `docs/plan/findings.md`, `docs/plan/api_inventory.md` cùng các file listing liên quan.
+- Ghi nhận contract hiện tại của `Listing` ORM và `ListingDatabaseService` đã sẵn sàng cho CRUD API.
+- Xác định cần ưu tiên giữ router mỏng, bám service/repository, và chốt rõ soft delete vs status-driven trước khi code.
+
+## Session 27
+
+### Hoàn tất TASK 3.2 — CRUD listings
+
+- Bổ sung `PATCH /listings/{id}/status` để hoàn chỉnh bộ CRUD theo checklist Epic 3.
+- Tách lỗi nghiệp vụ của listing ra thành exception riêng trong `app/security/exceptions.py` để router/service không phải dùng `HTTPException` trực tiếp cho các case domain chính.
+- Chuẩn hóa validation status cho create/update/list/status update trong `ListingService`.
+- Dọn lại router listings để chỉ còn wiring + dependency, không ôm business logic.
+- Chạy lint lại cho các file liên quan và đã sạch lỗi.
+- Cập nhật checklist TASK 3.2 trong `docs/jira/realtor_ai_epic3_detailed_plan.md` sang done.
+
+## Session 28
+
+### Sửa status listing khớp HLR MVP
+
+- Đối chiếu lại `docs/database/schema.sql` và `docs/Realtor_AI_HLR_MVP.md`.
+- Phát hiện status listing trong code đang lệch so với MVP (code dùng `paused`/`archived`, HLR dùng `inactive`/`rented`).
+- Sửa `ListingService.ALLOWED_STATUSES` về đúng bộ status của MVP: `draft`, `active`, `inactive`, `sold`, `rented`.
+- Ghi nhận update này vào `docs/plan/findings.md` để tránh lệch contract ở các task sau.

@@ -10,8 +10,8 @@ from pydantic import BaseModel, ConfigDict, Field
 class ListingBase(BaseModel):
     title: str = Field(..., max_length=255)
     description: str | None = None
-    price: float = 0.0
-    area: float = 0.0
+    price: float = Field(default=0.0, ge=0)
+    area: float = Field(default=0.0, ge=0)
     listing_type: str = Field(..., max_length=50)
     property_type: str = Field(..., max_length=100)
     status: str = Field(default="draft", max_length=50)
@@ -29,8 +29,8 @@ class ListingCreate(ListingBase):
 class ListingUpdate(BaseModel):
     title: str | None = Field(None, max_length=255)
     description: str | None = None
-    price: float | None = None
-    area: float | None = None
+    price: float | None = Field(default=None, ge=0)
+    area: float | None = Field(default=None, ge=0)
     listing_type: str | None = Field(None, max_length=50)
     property_type: str | None = Field(None, max_length=100)
     status: str | None = Field(None, max_length=50)
@@ -40,6 +40,10 @@ class ListingUpdate(BaseModel):
     tags: list[str] | None = None
     attributes: dict[str, Any] | None = None
     media: list[dict[str, Any]] | None = None
+
+
+class ListingStatusUpdate(BaseModel):
+    status: str = Field(..., max_length=50)
 
 
 class ListingResponse(ListingBase):
@@ -61,3 +65,23 @@ class ListingResponse(ListingBase):
     created_at: datetime
     updated_at: datetime
     deleted_at: datetime | None = None
+
+
+class ListingListResponse(BaseModel):
+    items: list[ListingResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+class ListingListFilters(BaseModel):
+    status: str | None = None
+    keyword: str | None = None
+    min_price: float | None = Field(default=None, ge=0)
+    max_price: float | None = Field(default=None, ge=0)
+    min_area: float | None = Field(default=None, ge=0)
+    max_area: float | None = Field(default=None, ge=0)
+    property_type: str | None = None
+    listing_type: str | None = None
+    limit: int = Field(default=20, ge=1, le=100)
+    offset: int = Field(default=0, ge=0)

@@ -6,6 +6,9 @@
 - `docs/database/schema.sql`
 - `docs/plan/task_plan.md`
 - `docs/plan/api_inventory.md`
+- `app/models/listing.py`
+- `app/repositories/listing_repository.py`
+- `app/services/auth.py`
 
 ## Kết luận chính về phạm vi quyền
 - MVP hiện tại nên chuyển sang **RBAC-only** cho kiểm soát truy cập nghiệp vụ.
@@ -23,7 +26,18 @@
 - Cần chỉnh lại cách gọi trong tài liệu từ `RBAC/PBAC` sang `RBAC + tenant isolation`.
 - Cần làm rõ `policies/` chỉ giữ nếu thật sự cần cho tương lai; còn MVP nên ưu tiên `roles.py`, `permissions.py`, `rbac.py`, `tenant_isolation.py`, `ownership.py`.
 
-## Cần cập nhật tiếp
-- `docs/plan/task_plan.md`: đổi phạm vi từ RBAC/PBAC sang RBAC-only.
-- `docs/plan/api_inventory.md`: xoá/đổi các mục CRUD policy PBAC, thay bằng permission/role management và tenant guard.
-- `docs/plan/progress.md`: ghi nhận cập nhật tài liệu và quyết định kiến trúc mới.
+## Cập nhật cho TASK 3.2
+- `app/models/listing.py` đã có ORM model cho `listings` và `import_jobs`, trong đó `Listing` đã mang đủ trường cốt lõi cho CRUD MVP: tenant, ownership, title, description, price, area, listing_type, property_type, status, location_json, geo, tags, attributes, media, source fields, view_count, timestamps và soft delete.
+- `app/repositories/listing_repository.py` đã có DAO cho create / update / find / list / soft delete / import jobs, nhưng chưa phải router API hoàn chỉnh.
+- `app/services/auth.py` cho thấy pattern service hiện tại ưu tiên business logic ở service layer và repository chỉ làm persistence, nên TASK 3.2 cần giữ router mỏng đúng theo pattern này.
+- Inventory hiện tại đã liệt kê rõ `/listings` và các filter/query params nên phần plan của TASK 3.2 có thể bám trực tiếp vào đó.
+
+## Việc cần chốt trước khi code TASK 3.2
+- Quyết định `DELETE /listings/{id}` là soft delete chuẩn hay chuyển status thay thế.
+- Quy ước ownership chính cho broker là `owner_user_id` hay `created_by` trong policy update/delete.
+- Chốt bộ filter tối thiểu cho list endpoint để không vượt scope MVP.
+
+## Cập nhật status listing theo MVP
+- HLR MVP quy định status listing là: `draft`, `active`, `inactive`, `sold`, `rented`.
+- Code trước đó đang dùng `paused` và `archived`, đây là lệch so với HLR.
+- Đã sửa `ListingService.ALLOWED_STATUSES` để khớp với tài liệu MVP.
