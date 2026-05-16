@@ -1,6 +1,7 @@
 """Authentication and password reset service for MVP."""
 from __future__ import annotations
 
+from app.repositories.permission_repository import PermissionDatabaseService
 from app.repositories.password_reset_repository import PasswordResetDatabaseService
 from app.repositories.session_repository import SessionDatabaseService
 from app.repositories.user_repository import UserDatabaseService
@@ -19,11 +20,30 @@ class AuthService:
         session_db: SessionDatabaseService | None = None,
         password_reset_db: PasswordResetDatabaseService | None = None,
         mail_service: MailService | None = None,
+        permission_db: PermissionDatabaseService | None = None,
     ):
         self.user_db = user_db
         self.session_db = session_db
         self.password_reset_db = password_reset_db
         self.mail_service = mail_service or MailService()
+        self.permission_db = permission_db or PermissionDatabaseService(user_db.session)
+
+    def _build_auth_user_out(self, user) -> AuthUserOut:
+        permissions = []
+        if user.role_id:
+            permissions = [
+                {"code": p.code, "resource": p.resource, "action": p.action}
+                for p in self.permission_db.list_for_role(user.role_id)
+            ]
+        return AuthUserOut(
+            id=user.id,
+            tenant_id=user.tenant_id,
+            email=user.email,
+            full_name=user.full_name,
+            role_code=user.role.code if user.role else None,
+            status=user.status,
+            permissions=permissions,
+        )
 
     def register(self, email: str, password: str, full_name: str) -> RegisterResponse:
         normalized_email = normalize_email(email)
@@ -38,16 +58,7 @@ class AuthService:
         )
         self.user_db.commit()
         self.user_db.refresh(user)
-        return RegisterResponse(
-            user=AuthUserOut(
-                id=user.id,
-                tenant_id=user.tenant_id,
-                email=user.email,
-                full_name=user.full_name,
-                role_code=user.role.code if user.role else None,
-                status=user.status,
-            )
-        )
+        return RegisterResponse(user=self._build_auth_user_out(user))
 
     def login(self, email: str, password: str) -> LoginResponse:
         normalized_email = normalize_email(email)
@@ -64,14 +75,7 @@ class AuthService:
         session_db.create_session(user, token_pair.refresh_token)
         session_db.commit()
         return LoginResponse(
-            user=AuthUserOut(
-                id=user.id,
-                tenant_id=user.tenant_id,
-                email=user.email,
-                full_name=user.full_name,
-                role_code=user.role.code if user.role else None,
-                status=user.status,
-            ),
+            user=self._build_auth_user_out(user),
             tokens=TokenPair(
                 access_token=token_pair.access_token,
                 refresh_token=token_pair.refresh_token,
@@ -92,14 +96,7 @@ class AuthService:
         session_db.create_session(user, token_pair.refresh_token)
         session_db.commit()
         return LoginResponse(
-            user=AuthUserOut(
-                id=user.id,
-                tenant_id=user.tenant_id,
-                email=user.email,
-                full_name=user.full_name,
-                role_code=user.role.code if user.role else None,
-                status=user.status,
-            ),
+            user=self._build_auth_user_out(user),
             tokens=TokenPair(
                 access_token=token_pair.access_token,
                 refresh_token=token_pair.refresh_token,

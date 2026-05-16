@@ -292,6 +292,9 @@ Chỉ dùng 3 trạng thái sau:
 #### Chức năng
 
 - Xem danh sách role
+- Xem chi tiết role
+- Xem role của một user cụ thể
+- Xem role của user đang đăng nhập
 - Tạo role
 - Sửa role
 - Xoá role
@@ -300,8 +303,10 @@ Chỉ dùng 3 trạng thái sau:
 #### API
 
 - `GET /roles`
-- `POST /roles`
 - `GET /roles/{id}`
+- `GET /roles/users/{userId}`
+- `GET /roles/me`
+- `POST /roles`
 - `PATCH /roles/{id}`
 - `DELETE /roles/{id}`
 - `GET /roles/{id}/users`

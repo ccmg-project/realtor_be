@@ -31,8 +31,13 @@ def register(payload: RegisterRequest, user_db: UserDbDep) -> RegisterResponse:
     summary="Login with email and password",
     responses={401: COMMON_ERROR_RESPONSES[401]},
 )
-def login(payload: LoginRequest, response: Response, user_db: UserDbDep, session_db: SessionDbDep) -> LoginResponse:
-    service = AuthService(user_db, session_db)
+def login(
+    payload: LoginRequest,
+    response: Response,
+    user_db: UserDbDep,
+    session_db: SessionDbDep,
+) -> LoginResponse:
+    service = AuthService(user_db, session_db=session_db)
     result = service.login(payload.email, payload.password)
     response.set_cookie(
         key="refresh_token",
@@ -132,6 +137,8 @@ def me(current_user: CurrentUserDep) -> UserPublic:
         full_name=current_user.full_name,
         tenant_id=current_user.tenant_id,
         status=current_user.status,
+        role_id=current_user.role_id,
+        role_code=current_user.role.code if current_user.role else None,
     )
 
 

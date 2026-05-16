@@ -28,6 +28,12 @@ class LogoutRequest(BaseModel):
     refresh_token: str = Field(..., description="Refresh token to revoke")
 
 
+class PermissionOut(BaseModel):
+    code: str
+    resource: str
+    action: str
+
+
 class AuthUserOut(BaseModel):
     id: int
     tenant_id: int | None = None
@@ -35,6 +41,7 @@ class AuthUserOut(BaseModel):
     full_name: str
     role_code: str | None = None
     status: str
+    permissions: list[PermissionOut] = []
 
 
 class RegisterResponse(BaseModel):

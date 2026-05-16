@@ -22,3 +22,5 @@ class UserPublic(BaseModel):
     full_name: str
     tenant_id: int | None = None
     status: str
+    role_id: int | None = None
+    role_code: str | None = None
