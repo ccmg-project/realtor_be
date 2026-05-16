@@ -20,7 +20,7 @@ MVP chỉ tập trung vào những chức năng đủ để:
 ## 3. Người dùng chính
 
 - Broker: người sử dụng chính để tìm nhà, tư vấn và quản lý khách
-- Admin: quản lý dữ liệu, user, role và cấu hình vận hành trong cùng một hệ thống
+- Super Admin / Tenant Admin: quản lý dữ liệu, user, role và cấu hình vận hành trong cùng một hệ thống
 
 ## 4. Phạm vi MVP
 
@@ -90,7 +90,7 @@ Quản lý tài khoản và hồ sơ nghiệp vụ của các broker trong hệ 
 **Ý tưởng triển khai**
 
 - Broker là user chính của hệ thống
-- Admin có thể quản lý broker trong hệ thống
+- Super Admin / Tenant Admin có thể quản lý broker trong hệ thống
 - Dữ liệu hiệu suất dùng cho dashboard và thống kê
 - Quyền truy cập dựa trên RBAC kết hợp tenant isolation và ownership guard
 
@@ -126,9 +126,9 @@ Gửi listing, trao đổi nhanh giữa broker và client.
 - WebSocket hoặc realtime channel
 - Lưu message tối thiểu cho lịch sử trao đổi
 
-### 4.8 Admin Dashboard
+### 4.8 Super Admin / Tenant Admin Dashboard
 
-Admin xem được số lượng search, listing nổi bật và hoạt động broker.
+Super Admin / Tenant Admin xem được số lượng search, listing nổi bật và hoạt động broker.
 
 **Ý tưởng triển khai**
 

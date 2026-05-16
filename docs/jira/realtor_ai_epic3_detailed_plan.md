@@ -27,7 +27,7 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 **Checklist tổng Epic 3:**
 
 - [x] TASK 3.0 — Chuẩn hoá database dựa theo data crawl
-- [ ] TASK 3.1 — Thiết kế repository và service cho listings
+- [x] TASK 3.1 — Thiết kế repository và service cho listings
 - [ ] TASK 3.2 — Xây dựng API CRUD listings
 - [ ] TASK 3.3 — Bổ sung pipeline import listing ban đầu
 - [ ] TASK 3.4 — Đồng bộ audit trail cho thay đổi listings
@@ -170,14 +170,14 @@ Chuẩn hóa lớp repository và service cho listings, đảm bảo CRUD và c�
 
 ### Checklist theo dõi
 
-- [ ] Rà soát `app/models/listing.py` và đối chiếu `schema.sql`
-- [ ] Xác định listing field bắt buộc cho MVP
-- [ ] Implement repository create/get/list/update/delete
-- [ ] Implement filter query theo tenant / status / keyword / price / area nếu cần
-- [ ] Implement service layer cho nghiệp vụ listings
-- [ ] Chuẩn hóa mapping model -> response schema
-- [ ] Gắn ownership check cho thao tác update/delete nếu cần
-- [ ] Chuẩn bị contract dùng chung cho search/chat đọc listing data
+- [x] Rà soát `app/models/listing.py` và đối chiếu `schema.sql`
+- [x] Xác định listing field bắt buộc cho MVP
+- [x] Implement repository create/get/list/update/delete
+- [x] Implement filter query theo tenant / status / keyword / price / area nếu cần
+- [x] Implement service layer cho nghiệp vụ listings
+- [x] Chuẩn hóa mapping model -> response schema
+- [x] Gắn ownership check cho thao tác update/delete nếu cần
+- [x] Chuẩn bị contract dùng chung cho search/chat đọc listing data
 
 ### Implementation notes
 

@@ -14,6 +14,18 @@ from app.security.tenant import scope_to_tenant
 class ListingDatabaseService(DatabaseService):
     """Database operations for listings and import jobs."""
 
+    def create(self, data: dict) -> Listing:
+        listing = Listing(**data)
+        self.session.add(listing)
+        self.flush()
+        return listing
+
+    def update(self, listing: Listing, data: dict) -> Listing:
+        for key, value in data.items():
+            setattr(listing, key, value)
+        self.flush()
+        return listing
+
     def find_by_id(self, listing_id: int, tenant_id: int | None = None) -> Listing | None:
         stmt = select(Listing).where(Listing.id == listing_id)
         if tenant_id is not None:
@@ -29,13 +41,39 @@ class ListingDatabaseService(DatabaseService):
         self,
         tenant_id: int,
         status: str | None = None,
+        keyword: str | None = None,
+        min_price: float | None = None,
+        max_price: float | None = None,
+        min_area: float | None = None,
+        max_area: float | None = None,
+        property_type: str | None = None,
+        listing_type: str | None = None,
         limit: int = 50,
         offset: int = 0,
     ) -> list[Listing]:
         stmt = select(Listing).where(Listing.deleted_at.is_(None))
         stmt = scope_to_tenant(stmt, Listing, tenant_id)
+        
         if status:
             stmt = stmt.where(Listing.status == status)
+        if keyword:
+            keyword_filter = f"%{keyword}%"
+            stmt = stmt.where(
+                (Listing.title.ilike(keyword_filter)) | (Listing.address_text.ilike(keyword_filter))
+            )
+        if min_price is not None:
+            stmt = stmt.where(Listing.price >= min_price)
+        if max_price is not None:
+            stmt = stmt.where(Listing.price <= max_price)
+        if min_area is not None:
+            stmt = stmt.where(Listing.area >= min_area)
+        if max_area is not None:
+            stmt = stmt.where(Listing.area <= max_area)
+        if property_type:
+            stmt = stmt.where(Listing.property_type == property_type)
+        if listing_type:
+            stmt = stmt.where(Listing.listing_type == listing_type)
+            
         stmt = stmt.offset(offset).limit(limit)
         return list(self.session.scalars(stmt).all())
 

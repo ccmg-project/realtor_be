@@ -276,7 +276,6 @@ Chỉ dùng 3 trạng thái sau:
 
 - `super_admin`: xem/quản trị toàn hệ thống nếu product cho phép
 - `tenant_admin`: quản lý user trong tenant của mình
-- `admin`: quản lý user nghiệp vụ theo phạm vi được cấp
 - `broker`: thường chỉ xem/sửa hồ sơ của chính mình
 
 #### Ghi chú
@@ -313,7 +312,6 @@ Chỉ dùng 3 trạng thái sau:
 
 - `super_admin`: quản lý role toàn hệ thống
 - `tenant_admin`: quản lý role trong tenant nếu product cho phép
-- `admin`: thường chỉ xem role hoặc gán user theo quyền được cấp
 
 ---
 
@@ -340,7 +338,6 @@ Chỉ dùng 3 trạng thái sau:
 
 - `super_admin`: tạo và gán permission
 - `tenant_admin`: chỉ dùng nếu product cho phép cấu hình quyền trong tenant
-- `admin`: thường chỉ xem, không sửa permission hệ thống
 
 ---
 
@@ -396,7 +393,7 @@ Chỉ dùng 3 trạng thái sau:
 
 #### API
 
-- `GET /listings`
+- `GET /listings` (hỗ trợ query params: `q`, `status`, `min_price`, `max_price`, `min_area`, `max_area`, `property_type`, `listing_type`, `limit`, `offset`)
 - `POST /listings`
 - `GET /listings/{id}`
 - `PATCH /listings/{id}`
@@ -406,9 +403,8 @@ Chỉ dùng 3 trạng thái sau:
 #### Role sử dụng
 
 - `super_admin`: toàn quyền nếu scope toàn hệ thống
-- `tenant_admin`: quản lý listing trong tenant
-- `broker`: chỉ CRUD trên listing do mình tạo hoặc được phân quyền
-- `admin`: tạo/sửa/xoá listing trong phạm vi được cấp
+- `tenant_admin`: quản lý listing trong tenant (bỏ qua check ownership)
+- `broker`: chỉ CRUD trên listing do mình tạo (hệ thống sẽ check `owner_user_id`)
 
 #### Schema liên quan
 
@@ -512,7 +508,6 @@ Chỉ dùng 3 trạng thái sau:
 - `super_admin`: toàn quyền nếu cần
 - `tenant_admin`: xem/quản lý client trong tenant
 - `broker`: quản lý client của chính mình
-- `admin`: quản lý khách hàng theo phạm vi được cấp
 
 #### Schema liên quan
 
@@ -606,7 +601,6 @@ Chỉ dùng 3 trạng thái sau:
 - `super_admin`: xem tất cả nếu có scope toàn hệ thống
 - `tenant_admin`: xem toàn bộ listing tenant
 - `broker`: xem listing được chia sẻ hoặc do mình tạo
-- `admin`: xem listing theo phạm vi được cấp
 
 ---
 
@@ -702,7 +696,6 @@ Chỉ dùng 3 trạng thái sau:
 - `super_admin`: dùng cho giám sát hoặc test nếu product cho phép
 - `tenant_admin`: xem và can thiệp hội thoại trong tenant
 - `broker`: chỉ xem hội thoại của chính mình hoặc client mình phụ trách
-- `admin`: sử dụng chat AI trong nghiệp vụ hằng ngày
 
 ---
 
