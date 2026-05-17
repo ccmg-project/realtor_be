@@ -144,9 +144,33 @@ def _seed_epic_2_test_data(session: Session, tenant_id: int) -> None:
             "customer_type": "buyer",
             "goal_type": "buy",
             "status": "new",
-            "summary": "Khách mẫu cho test tenant scope",
+            "summary": "Khách mẫu cho test tenant scope và interaction timeline",
             "preference_json": {"districts": ["District 1"], "budget_max": 5000000000},
-            "interaction_json": {"source": "seed"},
+            "interaction_json": {
+                "source": "seed",
+                "events": [
+                    {
+                        "type": "note",
+                        "content": "Đã gọi điện lần đầu, khách thích căn hộ 2PN gần trung tâm.",
+                        "actor_user_id": broker.id,
+                        "tenant_id": tenant_id,
+                        "client_id": None,
+                        "created_at": "2026-05-17T09:00:00Z",
+                        "metadata": {"channel": "phone", "seed": True},
+                    },
+                    {
+                        "type": "follow_up",
+                        "content": "Hẹn gọi lại sau 2 ngày để gửi thêm listing phù hợp.",
+                        "actor_user_id": broker.id,
+                        "tenant_id": tenant_id,
+                        "client_id": None,
+                        "created_at": "2026-05-17T09:15:00Z",
+                        "metadata": {"priority": "medium", "seed": True},
+                    },
+                ],
+                "last_interaction_at": "2026-05-17T09:15:00Z",
+                "last_interaction_type": "follow_up",
+            },
         },
         {
             "full_name": "Seed Client B",
@@ -157,7 +181,23 @@ def _seed_epic_2_test_data(session: Session, tenant_id: int) -> None:
             "status": "qualified",
             "summary": "Khách mẫu thứ hai để test list/pagination",
             "preference_json": {"districts": ["District 7"], "budget_min": 3000000000},
-            "interaction_json": {"source": "seed", "channel": "zalo"},
+            "interaction_json": {
+                "source": "seed",
+                "channel": "zalo",
+                "events": [
+                    {
+                        "type": "message",
+                        "content": "Khách đã phản hồi qua Zalo và gửi thêm nhu cầu chi tiết.",
+                        "actor_user_id": broker.id,
+                        "tenant_id": tenant_id,
+                        "client_id": None,
+                        "created_at": "2026-05-17T10:00:00Z",
+                        "metadata": {"channel": "zalo", "seed": True},
+                    }
+                ],
+                "last_interaction_at": "2026-05-17T10:00:00Z",
+                "last_interaction_type": "message",
+            },
         },
     ]
 
@@ -180,6 +220,21 @@ def _seed_epic_2_test_data(session: Session, tenant_id: int) -> None:
 
     client = seed_clients[0]
 
+    # backfill client_id for embedded interaction events after client row exists
+    for seed_client in seed_clients:
+        interactions = seed_client.interaction_json or {}
+        events = interactions.get("events") or []
+        updated_events = []
+        changed = False
+        for event in events:
+            if event.get("client_id") is None:
+                event = {**event, "client_id": seed_client.id}
+                changed = True
+            updated_events.append(event)
+        if changed:
+            interactions["events"] = updated_events
+            seed_client.interaction_json = interactions
+
     if chat_session is None:
         chat_session = ChatSession(
             tenant_id=tenant_id,
@@ -188,7 +243,7 @@ def _seed_epic_2_test_data(session: Session, tenant_id: int) -> None:
             title="Seed Chat A",
             status="active",
             summary_text="Chat mẫu cho test chat isolation",
-            context_json={"seed": True},
+            context_json={"seed": True, "client_interaction_hint": "Use client timeline to see CRM history"},
         )
         session.add(chat_session)
         session.flush()
@@ -226,6 +281,21 @@ def _seed_epic_2_test_data(session: Session, tenant_id: int) -> None:
                 message_type="text",
                 content="Xin chào, tôi cần hỗ trợ tìm căn hộ.",
                 meta_data={"seed": True},
+            )
+        )
+
+    if session.scalar(select(ActivityLog).where(ActivityLog.tenant_id == tenant_id, ActivityLog.action == "client.note_added")) is None:
+        session.add(
+            ActivityLog(
+                tenant_id=tenant_id,
+                user_id=broker.id,
+                action="client.note_added",
+                resource_type="client",
+                resource_id=client.id,
+                meta_data={
+                    "seed": True,
+                    "note": "Đã gọi điện lần đầu, khách thích căn hộ 2PN gần trung tâm.",
+                },
             )
         )
 

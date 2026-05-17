@@ -1,6 +1,7 @@
 """Client (CRM) business logic service."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import Depends
@@ -9,7 +10,7 @@ from app.models.client import Client, ClientListing
 from app.models.user import User
 from app.repositories.audit_repository import AuditDatabaseService, build_audit_db
 from app.repositories.client_repository import ClientDatabaseService, build_client_db
-from app.schemas.client import ClientCreate, ClientListFilters, ClientUpdate
+from app.schemas.client import ClientCreate, ClientInteractionCreate, ClientListFilters, ClientUpdate
 from app.security.exceptions import ClientForbiddenError, ClientNotFoundError, ClientValidationError
 
 
@@ -114,6 +115,38 @@ class ClientService:
         client = self.get_client(current_user, client_id)
         self._enforce_ownership(current_user, client)
         return self.db.already_sent(client_id=client.id, listing_id=listing_id, tenant_id=current_user.tenant_id)
+
+    def append_interaction(self, current_user: User, client_id: int, data: ClientInteractionCreate) -> Client:
+        client = self.get_client(current_user, client_id)
+        self._enforce_ownership(current_user, client)
+
+        event = {
+            "type": data.type,
+            "content": data.content,
+            "actor_user_id": current_user.id,
+            "tenant_id": current_user.tenant_id,
+            "client_id": client.id,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "metadata": data.metadata,
+        }
+        before = self._snapshot_client(client)
+        updated_client = self.db.append_interaction(client, event)
+        self._write_audit(
+            current_user=current_user,
+            action="client.interaction_appended",
+            resource_id=updated_client.id,
+            before=before,
+            after=updated_client,
+        )
+        self.db.commit()
+        self.db.refresh(updated_client)
+        return updated_client
+
+    def get_timeline(self, current_user: User, client_id: int) -> dict[str, Any]:
+        client = self.get_client(current_user, client_id)
+        self._enforce_ownership(current_user, client)
+        events = self.db.get_interaction_events(client)
+        return {"events": events, "total": len(events)}
 
     def _write_audit(
         self,

@@ -6,6 +6,20 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
+ClientInteractionType = Literal["note", "call", "email", "message", "follow_up"]
+
+
+class ClientInteractionEvent(BaseModel):
+    type: ClientInteractionType
+    content: str = Field(..., min_length=1, max_length=5000)
+    actor_user_id: int
+    tenant_id: int
+    client_id: int
+    created_at: datetime
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+    model_config = ConfigDict(from_attributes=True)
+
 
 class ClientBase(BaseModel):
     full_name: str = Field(..., max_length=255)
@@ -62,6 +76,11 @@ class ClientResponse(ClientBase):
     deleted_at: datetime | None = None
 
 
+class ClientTimelineResponse(BaseModel):
+    events: list[ClientInteractionEvent] = Field(default_factory=list)
+    total: int
+
+
 class ClientListResponse(BaseModel):
     items: list[ClientResponse]
     total: int
@@ -91,3 +110,9 @@ class ClientSentListingResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class ClientInteractionCreate(BaseModel):
+    type: ClientInteractionType
+    content: str = Field(..., min_length=1, max_length=5000)
+    metadata: dict[str, Any] = Field(default_factory=dict)

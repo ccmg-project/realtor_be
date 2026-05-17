@@ -30,8 +30,8 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 **Checklist tổng Epic 4:**
 
 - [x] TASK 4.1 — Thiết kế model và service cho clients
-- [ ] TASK 4.2 — Xây dựng API CRUD clients
-- [ ] TASK 4.3 — Bổ sung activity log và interaction notes cho clients
+- [x] TASK 4.2 — Xây dựng API CRUD clients
+- [x] TASK 4.3 — Bổ sung activity log và interaction notes cho clients
 - [ ] TASK 4.4 — Chuẩn hóa liên kết clients với listings và search
 
 ---
@@ -282,13 +282,13 @@ Cho phép broker cập nhật `interaction_json` và lưu lại lịch sử tư�
 
 ### Checklist theo dõi
 
-- [ ] Xác định event audit/activity cho client
-- [ ] Thiết kế payload interaction / audit chuẩn
-- [ ] Gắn audit hook vào service create/update/status
-- [ ] Gắn logic cập nhật `interaction_json` nếu cần
-- [ ] Chuẩn hóa handling khi logging thất bại
-- [ ] Kiểm tra truy vấn history theo resource
-- [ ] Đảm bảo activity gắn đúng tenant và actor
+- [x] Xác định event audit/activity cho client
+- [x] Thiết kế payload interaction / audit chuẩn
+- [x] Gắn audit hook vào service create/update/status
+- [x] Gắn logic cập nhật `interaction_json` nếu cần
+- [x] Chuẩn hóa handling khi logging thất bại
+- [x] Kiểm tra truy vấn history theo resource
+- [x] Đảm bảo activity gắn đúng tenant và actor
 
 ### Implementation notes
 
@@ -376,6 +376,8 @@ Cho phép broker cập nhật `interaction_json` và lưu lại lịch sử tư�
 ### Phase B — CRM value add
 
 3. TASK 4.3 — Bổ sung activity log và interaction notes cho clients
+   - Đã hoàn thành MVP: append timeline vào `clients.interaction_json.events`, thêm endpoint write/read, seed dữ liệu mẫu, và test router.
+   - Còn lại cho tương lai: nếu UI cần màn note riêng hoặc history CRUD đầy đủ thì mở task mới, không coi đây là blocker của TASK 4.3.
 4. TASK 4.4 — Chuẩn hóa liên kết clients với listings và search
 
 ---

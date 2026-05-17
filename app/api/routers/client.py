@@ -9,10 +9,12 @@ from app.core.responses import BaseResponse
 from app.models.user import User
 from app.schemas.client import (
     ClientCreate,
+    ClientInteractionCreate,
     ClientListFilters,
     ClientListResponse,
     ClientResponse,
     ClientSentListingResponse,
+    ClientTimelineResponse,
     ClientUpdate,
 )
 from app.services.client import ClientService, get_client_service
@@ -70,6 +72,25 @@ def already_sent_to_client(
     service: ClientService = Depends(get_client_service),
 ) -> BaseResponse[dict[str, bool]]:
     return BaseResponse(data={"already_sent": service.already_sent(current_user, client_id, listing_id)})
+
+
+@client_router.get("/{client_id}/timeline", response_model=BaseResponse[ClientTimelineResponse], summary="Get client interaction timeline")
+def get_client_timeline(
+    client_id: int,
+    current_user: User = Depends(permission_guard("client", "read")),
+    service: ClientService = Depends(get_client_service),
+) -> BaseResponse[ClientTimelineResponse]:
+    return BaseResponse(data=ClientTimelineResponse.model_validate(service.get_timeline(current_user, client_id)))
+
+
+@client_router.post("/{client_id}/interactions", response_model=BaseResponse[ClientResponse], summary="Append client interaction")
+def append_client_interaction(
+    client_id: int,
+    payload: ClientInteractionCreate,
+    current_user: User = Depends(permission_guard("client", "update")),
+    service: ClientService = Depends(get_client_service),
+) -> BaseResponse[ClientResponse]:
+    return BaseResponse(data=ClientResponse.model_validate(service.append_interaction(current_user, client_id, payload)))
 
 
 @client_router.patch("/{client_id}", response_model=BaseResponse[ClientResponse], summary="Update client")

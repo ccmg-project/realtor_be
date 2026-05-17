@@ -61,7 +61,7 @@ class AuditDatabaseService(DatabaseService):
             action=action,
             resource_type=resource_type,
             resource_id=resource_id,
-            meta_json=meta or {},
+            meta_data=meta or {},
         )
         return self.create(log)
 

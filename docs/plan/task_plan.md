@@ -220,6 +220,38 @@ Bản làm việc hiện tại đang nằm trong `docs/` để dễ tiếp tục
 
 - Bộ activity diagram chính của MVP: đã có bản v1 đủ chi tiết để đọc flow nghiệp vụ và định hướng code.
 
+## TASK 4 - Clients / CRM Epic 4
+
+### TASK 4.3 — Bổ sung activity log và interaction JSON cho clients
+
+### Trạng thái
+
+- TASK 4.3: đã chốt hướng design mức MVP
+
+### Ghi chú làm việc ban đầu
+
+- `interaction_json` đã có sẵn trong ORM client, nên ưu tiên mở rộng service/schema hơn là thêm bảng mới.
+- `audit_logs` / `activity_logs` đã có infrastructure nền, nhưng chưa có flow client-specific cho notes/timeline.
+- Cần xác định rõ MVP sẽ dùng note lưu trong JSON hay thêm endpoint timeline riêng trước khi code.
+
+### Chốt design MVP
+
+- Lưu interaction theo kiểu append-only trong `clients.interaction_json.events`.
+- Giữ `summary` làm bản tóm tắt đọc nhanh, không thay thế timeline.
+- Structural audit (`audit_logs`) và activity log (`activity_logs`) là hai lớp khác nhau: một cho mutation, một cho activity feed.
+- Nếu UI cần lịch sử riêng, ưu tiên endpoint `GET /clients/{client_id}/activities`; nếu chưa cần, có thể trả timeline trong payload client detail và chỉ thêm write endpoint.
+- Phạm vi MVP nên dừng ở một write endpoint interaction + một read path tối giản, tránh tách hẳn notes CRUD.
+
+### Rủi ro / việc cần sửa trong code
+
+- Sửa inconsistency của `AuditDatabaseService.log_activity(...)` với cột `metadata` / `meta_data` trước khi dùng thật.
+- Thêm helper trong `ClientService` để append interaction atomically cùng cập nhật audit/activity.
+- Xác nhận FE có cần màn timeline riêng hay chỉ cần client detail có history.
+
+### Trạng thái hiện tại
+
+- Plan design đủ để bắt đầu implement sau khi chốt UI/API expectation cuối cùng.
+
 ## TASK 3 - Listings domain Epic 3
 
 ### Trạng thái tổng hợp

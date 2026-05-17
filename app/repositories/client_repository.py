@@ -114,6 +114,22 @@ class ClientDatabaseService(DatabaseService):
             stmt = scope_to_tenant(stmt, ClientListing, tenant_id)
         return self.session.scalars(stmt.limit(1)).first() is not None
 
+    def append_interaction(self, client: Client, event: dict) -> Client:
+        interaction_json = client.interaction_json or {}
+        events = list(interaction_json.get("events") or [])
+        events.append(event)
+        interaction_json["events"] = events
+        interaction_json["last_interaction_at"] = event.get("created_at")
+        interaction_json["last_interaction_type"] = event.get("type")
+        client.interaction_json = interaction_json
+        self.flush()
+        return client
+
+    def get_interaction_events(self, client: Client) -> list[dict]:
+        interaction_json = client.interaction_json or {}
+        events = interaction_json.get("events") or []
+        return list(events)
+
 
 def build_client_db(session: Session = Depends(get_db)) -> ClientDatabaseService:
     return ClientDatabaseService(session)

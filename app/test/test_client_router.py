@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.models.user import User
-from app.schemas.client import ClientCreate, ClientListFilters, ClientUpdate
+from app.schemas.client import ClientCreate, ClientInteractionCreate, ClientListFilters, ClientTimelineResponse, ClientUpdate
 from app.security.exceptions import ClientForbiddenError, ClientNotFoundError, ClientValidationError, PermissionDeniedError
 
 
@@ -95,6 +95,42 @@ class FakeClientService:
         self.calls.append(("already-sent", (current_user, client_id, listing_id), {}))
         return True
 
+    def append_interaction(self, current_user: User, client_id: int, payload: ClientInteractionCreate):
+        self.calls.append(("append-interaction", (current_user, client_id, payload), {}))
+        return FakeClient(
+            id=client_id,
+            interaction_json={
+                "events": [
+                    {
+                        "type": payload.type,
+                        "content": payload.content,
+                        "actor_user_id": current_user.id,
+                        "tenant_id": current_user.tenant_id,
+                        "client_id": client_id,
+                        "created_at": datetime.now(timezone.utc).isoformat(),
+                        "metadata": payload.metadata,
+                    }
+                ]
+            },
+        )
+
+    def get_timeline(self, current_user: User, client_id: int):
+        self.calls.append(("get-timeline", (current_user, client_id), {}))
+        return {
+            "events": [
+                {
+                    "type": "note",
+                    "content": "First note",
+                    "actor_user_id": current_user.id,
+                    "tenant_id": current_user.tenant_id,
+                    "client_id": client_id,
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "metadata": {},
+                }
+            ],
+            "total": 1,
+        }
+
 
 class ExceptionRaisingClientService(FakeClientService):
     def __init__(self, exc: Exception, *, raise_on_already_sent: bool = False):
@@ -124,6 +160,12 @@ class ExceptionRaisingClientService(FakeClientService):
         if self.raise_on_already_sent:
             raise self.exc
         return super().already_sent(current_user, client_id, listing_id)
+
+    def append_interaction(self, current_user: User, client_id: int, payload: ClientInteractionCreate):
+        raise self.exc
+
+    def get_timeline(self, current_user: User, client_id: int):
+        raise self.exc
 
 
 class RealClientService(FakeClientService):
@@ -168,6 +210,12 @@ class RealClientService(FakeClientService):
 
     def list_sent_listings(self, current_user: User, client_id: int, limit: int = 50, offset: int = 0):
         return self.real.list_sent_listings(current_user, client_id, limit, offset)
+
+    def append_interaction(self, current_user: User, client_id: int, payload: ClientInteractionCreate):
+        return self.real.append_interaction(current_user, client_id, payload)
+
+    def get_timeline(self, current_user: User, client_id: int):
+        return self.real.get_timeline(current_user, client_id)
 
 
 def make_user(*, tenant_id: int | None = 1, role_code: str = "TENANT_ADMIN", user_id: int = 1) -> SimpleNamespace:
@@ -755,3 +803,41 @@ def test_update_client_empty_payload_is_ok_and_returns_client():
     assert body["success"] is True
     assert body["data"]["id"] == 123
     assert service.calls[0][0] == "update"
+
+
+def test_get_client_timeline_success():
+    service = FakeClientService()
+    client = client_with_overrides(service=service)
+
+    response = client.get("/api/v1/clients/123/timeline")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["total"] == 1
+    assert len(body["data"]["events"]) == 1
+    assert body["data"]["events"][0]["type"] == "note"
+    assert service.calls[0][0] == "get-timeline"
+
+
+def test_append_client_interaction_success():
+    service = FakeClientService()
+    client = client_with_overrides(service=service)
+
+    response = client.post(
+        "/api/v1/clients/123/interactions",
+        json={
+            "type": "note",
+            "content": "Followed up with client",
+            "metadata": {"channel": "phone"},
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["id"] == 123
+    assert body["data"]["interaction_json"]["events"][0]["type"] == "note"
+    assert body["data"]["interaction_json"]["events"][0]["content"] == "Followed up with client"
+    assert body["data"]["interaction_json"]["events"][0]["metadata"]["channel"] == "phone"
+    assert service.calls[0][0] == "append-interaction"
