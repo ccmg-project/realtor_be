@@ -1,53 +1,56 @@
-# Task plan — Epic 3 / TASK 3.3 Import listing ban đầu
+# Task plan — Epic 3 / TASK 3.4 Audit trail cho thay đổi listings
 
 ## Goal
 
-Bổ sung pipeline import listing ban đầu cho MVP, theo hướng đơn giản, traceable, và không phá tenant isolation. Ưu tiên import từ JSON payload hoặc JSON file skeleton trước; nếu codebase đã có upload/file layer phù hợp thì có thể mở rộng sau.
+Đồng bộ audit trail cho lifecycle của listing để có thể truy vết ai đã tạo/sửa/xoá/đổi trạng thái listing nào, khi nào, và thay đổi gì. Ưu tiên gắn audit ở service layer, giữ router mỏng, và không làm hỏng flow nghiệp vụ nếu audit ghi lỗi.
 
 ## Scope for this session
 
-- Đọc contract hiện tại của listing model / repository / service / router.
-- Xác định input format import MVP khả thi nhất với codebase.
-- Bổ sung schemas + service + repository/helper cần thiết.
-- Tạo endpoint import tối thiểu nếu cần.
-- Ghi nhận findings và cập nhật progress sau mỗi bước.
+- Đọc contract hiện tại của listing service/repository/router và audit layer hiện có.
+- Xác định event audit tối thiểu cho listings.
+- Thiết kế payload audit chuẩn (actor, tenant, resource, action, before/after).
+- Bổ sung hook audit vào service create/update/status/delete.
+- Nếu import listing cũng cần audit, xác định cách ghi nhận tối thiểu.
+- Cập nhật findings và progress sau mỗi bước.
 
 ## Current hypotheses
 
-- Codebase đã có `import_jobs` model nhưng chưa có import pipeline end-to-end.
-- MVP hợp lý nhất là import JSON payload hoặc job skeleton qua API nội bộ, tránh làm file upload phức tạp ngay.
-- Import phải scope theo tenant và tái sử dụng listing service/repository hiện có.
+- Codebase đã có `AuditLog` ORM và `AuditDatabaseService` có thể tái sử dụng.
+- Listing service hiện là nơi phù hợp nhất để emit audit events.
+- MVP nên ghi audit đồng bộ trong cùng transaction nếu đơn giản, nhưng cần fail-safe: audit lỗi không nên kéo sập nghiệp vụ chính trừ khi schema/rule bắt buộc.
 
 ## Phases
 
-### Phase 1 — Research and contract review [in_progress]
-- Read listing model/repository/service/router/schemas and API inventory.
-- Confirm existing job/import support in codebase.
-- Identify missing pieces for TASK 3.3.
+### Phase 1 — Research and contract review [complete]
+- Read listing model/repository/service/router, audit model/repository, and API inventory.
+- Confirm existing audit helpers and current list of listing mutations.
+- Identify the minimum audit events and required payload fields.
 
-### Phase 2 — Design MVP import contract [pending]
-- Choose the import input format.
-- Define request/response schemas and job status contract.
-- Decide whether import is sync API or job-like skeleton.
+### Phase 2 — Design audit integration [complete]
+- Define audit actions and payload mapping for each listing mutation.
+- Decide sync vs fail-safe behavior for audit persistence.
+- Decide whether import creates audit events per row or per job.
 
-### Phase 3 — Implement import pipeline [pending]
-- Add parser/mapping/validation.
-- Add batch persistence logic.
-- Add endpoint(s) and error reporting.
-- Ensure tenant scoping and ownership defaults.
+### Phase 3 — Implement audit hooks [complete]
+- Add audit writes to create/update/status/delete flows.
+- Reuse existing audit repository/service where possible.
+- Ensure tenant/actor/resource metadata is always populated.
 
-### Phase 4 — Verify and document [pending]
+### Phase 4 — Verify and document [in_progress]
 - Run lint/read diagnostics for edited files.
 - Record findings and progress.
-- Summarize what was added and any constraints.
+- Summarize scope, behavior, and any trade-offs.
 
 ## Decisions log
 
-- Use the simplest MVP-first import shape unless codebase already exposes a better contract.
-- Prefer reusing existing listing service/repository and `import_jobs` ORM if possible.
+- Use the simplest audit contract that still supports debugging and traceability.
+- Keep audit logic in service layer, not router.
+- Prefer reusing existing audit repository/service instead of introducing a new abstraction.
+- Best-effort audit semantics: audit failure does not block listing write flow in MVP.
+- Do not instrument import row-level audit in this phase; keep scope to CRUD/status mutations.
 
 ## Risks / unknowns
 
-- Whether there is already a job/worker framework to attach import to.
-- Whether endpoint should accept file upload or JSON payload for MVP.
-- Whether `app/api/routers/listing.py` already has room for import routes or needs extension.
+- Whether `AuditDatabaseService` is already wired consistently with the project session helpers.
+- Whether audit should be best-effort or transactional with the main listing write.
+- Whether there is an existing audit query surface we should align with for listing events.

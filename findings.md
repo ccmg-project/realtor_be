@@ -1,31 +1,76 @@
-# Findings — TASK 3.3 Import listing ban đầu
+# Findings — TASK 3.4 Audit trail cho thay đổi listings
 
 ## Context reviewed
 
-- Epic 3 detailed plan confirms TASK 3.3 is the import pipeline for initial listing ingestion.
-- API inventory already includes `POST /listings/import` and import job endpoints, but they are marked as not yet implemented.
-- Current listing domain already has ORM support for `ImportJob`, plus repository/service around `Listing`.
+- Epic 3 detailed plan defines TASK 3.4 as audit trail synchronization for listing changes.
+- API inventory confirms listing change operations should be observable and that audit logs are a first-class MVP capability.
+- Current codebase already has a dedicated audit domain:
+  - `app/models/audit.py` defines `AuditLog` and `ActivityLog`
+  - `app/repositories/audit_repository.py` defines `AuditDatabaseService`
 
 ## Current codebase observations
 
-- `app/models/listing.py` includes:
-  - `Listing`
-  - `ImportJob`
-- `app/repositories/listing_repository.py` currently exposes CRUD/query methods for listings and basic import-job queries:
-  - `find_import_job`
-  - `list_import_jobs`
-- `app/services/listing.py` currently handles listing CRUD only and does not yet expose import workflow logic.
-- `app/schemas/listing.py` currently exposes listing create/update/list filters only; there is no import request/response schema yet.
-- Need to inspect router wiring to see whether import endpoints already exist or need to be added to `app/api/routers/listing.py`.
+- `app/services/listing.py` is the central mutation layer and already contains these write operations:
+  - `create_listing`
+  - `update_listing`
+  - `update_listing_status`
+  - `delete_listing`
+  - import paths (`import_listings`, `import_listings_from_excel`, `_import_row`) that may also mutate listings, but are out of scope for per-row audit in this phase.
+- `AuditDatabaseService.log_action(...)` already accepts everything required for listing audit:
+  - `action`
+  - `resource_type`
+  - `resource_id`
+  - `tenant_id`
+  - `actor_user_id`
+  - `before`
+  - `after`
 
-## Preliminary direction
+## Finalized implementation direction
 
-- MVP import should likely be JSON payload–based first, because it is the smallest shape that can be implemented without adding file upload complexity.
-- The existing `ImportJob` model suggests a job-like record can be created even for synchronous import requests.
-- Import must default tenant from current user context and must not accept cross-tenant writes.
+- Reuse `AuditDatabaseService` directly from listing service.
+- Keep the router thin; no audit logic in router.
+- Use compact snapshots instead of full ORM dumps to keep audit rows readable.
+- Use a small helper to normalize listing state into JSON-safe audit payloads.
+- Best-effort audit semantics:
+  - if the audit write fails, do not block the main listing write path
+  - capture the failure in progress notes / logs for later follow-up
 
-## Open questions
+## Finalized event taxonomy
 
-- Does `app/api/routers/listing.py` already have placeholders for import endpoints?
-- Are there any existing file upload or background job abstractions in `app/` that should be reused?
-- Should the import endpoint create an `ImportJob` row immediately and process rows synchronously, or only return a validation report for MVP?
+- `listing.created`
+- `listing.updated`
+- `listing.status_changed`
+- `listing.deleted`
+
+## Finalized payload shape
+
+Each audit record should minimally include:
+
+- `tenant_id`
+- `actor_user_id`
+- `resource_type = "listing"`
+- `resource_id`
+- `action`
+- `before` snapshot
+- `after` snapshot
+
+Recommended snapshot fields:
+
+- `id`
+- `tenant_id`
+- `title`
+- `price`
+- `area`
+- `listing_type`
+- `property_type`
+- `status`
+- `address_text`
+- `owner_user_id`
+- `created_by`
+- `updated_by`
+- `deleted_at`
+- `updated_at`
+
+## Open implementation detail to verify while coding
+
+- `app/repositories/audit_repository.py` currently constructs `ActivityLog` with `meta_json=...`, but the ORM model uses `meta_data` mapped to the `metadata` column. If this path is used later, it will need a cleanup. For TASK 3.4 itself, we only need `AuditLog` writes.

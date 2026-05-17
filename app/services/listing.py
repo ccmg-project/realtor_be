@@ -9,6 +9,7 @@ from openpyxl import load_workbook
 
 from app.models.listing import Listing
 from app.models.user import User
+from app.repositories.audit_repository import AuditDatabaseService, build_audit_db
 from app.repositories.listing_repository import ListingDatabaseService, build_listing_db
 from app.schemas.listing import (
     ImportJobResponse,
@@ -29,8 +30,9 @@ class ListingService:
 
     ALLOWED_STATUSES = {"draft", "active", "inactive", "sold", "rented"}
 
-    def __init__(self, db: ListingDatabaseService):
+    def __init__(self, db: ListingDatabaseService, audit_db: AuditDatabaseService | None = None):
         self.db = db
+        self.audit_db = audit_db
 
     def create_listing(self, current_user: User, data: ListingCreate) -> Listing:
         self._ensure_tenant_scope(current_user)
@@ -42,6 +44,13 @@ class ListingService:
         create_data["updated_by"] = current_user.id
         create_data["owner_user_id"] = current_user.id
         listing = self.db.create(create_data)
+        self._write_audit(
+            current_user=current_user,
+            action="listing.created",
+            resource_id=listing.id,
+            before=None,
+            after=listing,
+        )
         self.db.commit()
         self.db.refresh(listing)
         return listing
@@ -341,8 +350,16 @@ class ListingService:
         if not update_data:
             return listing
 
+        before = self._snapshot_listing(listing)
         update_data["updated_by"] = current_user.id
         updated_listing = self.db.update(listing, update_data)
+        self._write_audit(
+            current_user=current_user,
+            action="listing.updated",
+            resource_id=updated_listing.id,
+            before=before,
+            after=updated_listing,
+        )
         self.db.commit()
         self.db.refresh(updated_listing)
         return updated_listing
@@ -352,7 +369,15 @@ class ListingService:
         self._enforce_ownership(current_user, listing)
         self._validate_status(data.status)
 
+        before = self._snapshot_listing(listing)
         updated_listing = self.db.update(listing, {"status": data.status, "updated_by": current_user.id})
+        self._write_audit(
+            current_user=current_user,
+            action="listing.status_changed",
+            resource_id=updated_listing.id,
+            before=before,
+            after=updated_listing,
+        )
         self.db.commit()
         self.db.refresh(updated_listing)
         return updated_listing
@@ -360,10 +385,61 @@ class ListingService:
     def delete_listing(self, current_user: User, listing_id: int) -> Listing:
         listing = self.get_listing(current_user, listing_id)
         self._enforce_ownership(current_user, listing)
+        before = self._snapshot_listing(listing)
         deleted_listing = self.db.soft_delete(listing)
+        self._write_audit(
+            current_user=current_user,
+            action="listing.deleted",
+            resource_id=deleted_listing.id,
+            before=before,
+            after=deleted_listing,
+        )
         self.db.commit()
         self.db.refresh(deleted_listing)
         return deleted_listing
+
+    def _write_audit(self, current_user: User, action: str, resource_id: int | None, before: Listing | dict | None, after: Listing | dict | None) -> None:
+        if self.audit_db is None:
+            return
+
+        try:
+            self.audit_db.log_action(
+                action=action,
+                resource_type="listing",
+                resource_id=resource_id,
+                tenant_id=current_user.tenant_id,
+                actor_user_id=current_user.id,
+                before=self._snapshot_payload(before),
+                after=self._snapshot_payload(after),
+            )
+        except Exception:  # noqa: BLE001
+            # Audit must not break the primary listing flow in MVP.
+            pass
+
+    def _snapshot_payload(self, value: Listing | dict | None) -> dict:
+        if value is None:
+            return {}
+        if isinstance(value, dict):
+            return value
+        return self._snapshot_listing(value)
+
+    def _snapshot_listing(self, listing: Listing) -> dict:
+        return {
+            "id": listing.id,
+            "tenant_id": listing.tenant_id,
+            "title": listing.title,
+            "price": float(listing.price or 0),
+            "area": float(listing.area or 0),
+            "listing_type": listing.listing_type,
+            "property_type": listing.property_type,
+            "status": listing.status,
+            "address_text": listing.address_text,
+            "owner_user_id": listing.owner_user_id,
+            "created_by": listing.created_by,
+            "updated_by": listing.updated_by,
+            "deleted_at": listing.deleted_at.isoformat() if listing.deleted_at else None,
+            "updated_at": listing.updated_at.isoformat() if listing.updated_at else None,
+        }
 
     def _ensure_tenant_scope(self, user: User) -> None:
         if user.tenant_id is None:
@@ -382,5 +458,8 @@ class ListingService:
             raise ListingForbiddenError()
 
 
-def get_listing_service(db: ListingDatabaseService = Depends(build_listing_db)) -> ListingService:
-    return ListingService(db)
+def get_listing_service(
+    db: ListingDatabaseService = Depends(build_listing_db),
+    audit_db: AuditDatabaseService = Depends(build_audit_db),
+) -> ListingService:
+    return ListingService(db, audit_db)
