@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from fastapi import Depends
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database.service import DatabaseService
@@ -13,6 +13,18 @@ from app.security.tenant import scope_to_tenant
 
 class ClientDatabaseService(DatabaseService):
     """Database operations for clients and client listings."""
+
+    def create(self, data: dict) -> Client:
+        client = Client(**data)
+        self.session.add(client)
+        self.flush()
+        return client
+
+    def update(self, client: Client, data: dict) -> Client:
+        for key, value in data.items():
+            setattr(client, key, value)
+        self.flush()
+        return client
 
     def find_by_id(self, client_id: int, tenant_id: int | None = None) -> Client | None:
         stmt = select(Client).where(Client.id == client_id)
@@ -30,18 +42,35 @@ class ClientDatabaseService(DatabaseService):
         broker_user_id: int,
         tenant_id: int,
         status: str | None = None,
+        keyword: str | None = None,
+        phone: str | None = None,
+        email: str | None = None,
         limit: int = 50,
         offset: int = 0,
-    ) -> list[Client]:
-        stmt = select(Client).where(
-            Client.broker_user_id == broker_user_id,
-            Client.deleted_at.is_(None),
-        )
+    ) -> tuple[list[Client], int]:
+        stmt = select(Client).where(Client.broker_user_id == broker_user_id, Client.deleted_at.is_(None))
+        count_stmt = select(func.count()).select_from(Client).where(Client.broker_user_id == broker_user_id, Client.deleted_at.is_(None))
         stmt = scope_to_tenant(stmt, Client, tenant_id)
+        count_stmt = scope_to_tenant(count_stmt, Client, tenant_id)
+
         if status:
             stmt = stmt.where(Client.status == status)
-        stmt = stmt.offset(offset).limit(limit)
-        return list(self.session.scalars(stmt).all())
+            count_stmt = count_stmt.where(Client.status == status)
+        if keyword:
+            keyword_filter = f"%{keyword}%"
+            clause = Client.full_name.ilike(keyword_filter)
+            stmt = stmt.where(clause)
+            count_stmt = count_stmt.where(clause)
+        if phone:
+            stmt = stmt.where(Client.phone.ilike(f"%{phone}%"))
+            count_stmt = count_stmt.where(Client.phone.ilike(f"%{phone}%"))
+        if email:
+            stmt = stmt.where(Client.email.ilike(f"%{email}%"))
+            count_stmt = count_stmt.where(Client.email.ilike(f"%{email}%"))
+
+        total = self.session.scalar(count_stmt) or 0
+        items = list(self.session.scalars(stmt.order_by(Client.created_at.desc()).offset(offset).limit(limit)).all())
+        return items, total
 
     def soft_delete(self, client: Client) -> Client:
         from datetime import datetime, timezone

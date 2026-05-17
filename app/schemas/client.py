@@ -1,0 +1,95 @@
+"""Client schemas."""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class ClientBase(BaseModel):
+    full_name: str = Field(..., max_length=255)
+    phone: str | None = Field(default=None, max_length=30)
+    email: str | None = Field(default=None, max_length=255)
+    customer_type: str = Field(default="buyer", max_length=50)
+    goal_type: str = Field(default="buy", max_length=50)
+    budget_min: float | None = Field(default=None, ge=0)
+    budget_max: float | None = Field(default=None, ge=0)
+    status: Literal["new", "qualified", "contacted", "closed", "archived"] = Field(default="new")
+    summary: str | None = None
+    preference_json: dict[str, Any] = Field(default_factory=dict)
+    interaction_json: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _validate_budget_range(self) -> "ClientBase":
+        if self.budget_min is not None and self.budget_max is not None and self.budget_min > self.budget_max:
+            raise ValueError("budget_min cannot be greater than budget_max")
+        return self
+
+
+class ClientCreate(ClientBase):
+    pass
+
+
+class ClientUpdate(BaseModel):
+    full_name: str | None = Field(default=None, max_length=255)
+    phone: str | None = Field(default=None, max_length=30)
+    email: str | None = Field(default=None, max_length=255)
+    customer_type: str | None = Field(default=None, max_length=50)
+    goal_type: str | None = Field(default=None, max_length=50)
+    budget_min: float | None = Field(default=None, ge=0)
+    budget_max: float | None = Field(default=None, ge=0)
+    status: Literal["new", "qualified", "contacted", "closed", "archived"] | None = None
+    summary: str | None = None
+    preference_json: dict[str, Any] | None = None
+    interaction_json: dict[str, Any] | None = None
+
+    @model_validator(mode="after")
+    def _validate_budget_range(self) -> "ClientUpdate":
+        if self.budget_min is not None and self.budget_max is not None and self.budget_min > self.budget_max:
+            raise ValueError("budget_min cannot be greater than budget_max")
+        return self
+
+
+class ClientStatusUpdate(BaseModel):
+    status: Literal["new", "qualified", "contacted", "closed", "archived"]
+
+
+class ClientResponse(ClientBase):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    tenant_id: int
+    broker_user_id: int
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: datetime | None = None
+
+
+class ClientListResponse(BaseModel):
+    items: list[ClientResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+class ClientListFilters(BaseModel):
+    status: str | None = None
+    keyword: str | None = None
+    phone: str | None = None
+    email: str | None = None
+    limit: int = Field(default=20, ge=1, le=100)
+    offset: int = Field(default=0, ge=0)
+
+
+class ClientSentListingResponse(BaseModel):
+    id: int
+    tenant_id: int
+    client_id: int
+    listing_id: int
+    broker_user_id: int
+    message: str | None = None
+    status: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

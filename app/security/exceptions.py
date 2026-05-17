@@ -29,3 +29,19 @@ class ListingForbiddenError(HTTPException):
 class ListingValidationError(HTTPException):
     def __init__(self, detail: str = "Invalid listing data"):
         super().__init__(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=detail)
+
+
+class ClientNotFoundError(HTTPException):
+    def __init__(self, client_id: int | None = None):
+        detail = "Client not found" if client_id is None else f"Client {client_id} not found"
+        super().__init__(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+
+
+class ClientForbiddenError(HTTPException):
+    def __init__(self, detail: str = "You do not have permission to modify this client"):
+        super().__init__(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+
+
+class ClientValidationError(HTTPException):
+    def __init__(self, detail: str = "Invalid client data"):
+        super().__init__(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=detail)

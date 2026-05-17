@@ -1,4 +1,4 @@
-"""Client API placeholders with RBAC guards."""
+"""Client API routes."""
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends
@@ -6,25 +6,74 @@ from fastapi import APIRouter, Depends
 from app.api.dependencies.rbac import permission_guard
 from app.api.dependencies.tenant import get_tenant_context
 from app.core.responses import BaseResponse
+from app.models.user import User
+from app.schemas.client import (
+    ClientCreate,
+    ClientListFilters,
+    ClientListResponse,
+    ClientResponse,
+    ClientStatusUpdate,
+    ClientUpdate,
+)
+from app.services.client import ClientService, get_client_service
 
 client_router = APIRouter(prefix="/clients", tags=["clients"], dependencies=[Depends(get_tenant_context)])
 
 
-@client_router.get("", response_model=BaseResponse[dict[str, str]], summary="List clients")
-def list_clients(current_user=Depends(permission_guard("client", "read"))) -> BaseResponse[dict[str, str]]:
-    return BaseResponse(data={"message": f"client read granted for {current_user.email}"})
+@client_router.get("", response_model=BaseResponse[ClientListResponse], summary="List clients")
+def list_clients(
+    current_user: User = Depends(permission_guard("client", "read")),
+    service: ClientService = Depends(get_client_service),
+    filters: ClientListFilters = Depends(),
+) -> BaseResponse[ClientListResponse]:
+    items, total = service.list_clients(current_user=current_user, filters=filters)
+    return BaseResponse(
+        data=ClientListResponse(items=[ClientResponse.model_validate(item) for item in items], total=total, limit=filters.limit, offset=filters.offset),
+    )
 
 
-@client_router.post("", response_model=BaseResponse[dict[str, str]], summary="Create client")
-def create_client(current_user=Depends(permission_guard("client", "create"))) -> BaseResponse[dict[str, str]]:
-    return BaseResponse(data={"message": f"client create granted for {current_user.email}"})
+@client_router.post("", response_model=BaseResponse[ClientResponse], summary="Create client")
+def create_client(
+    payload: ClientCreate,
+    current_user: User = Depends(permission_guard("client", "create")),
+    service: ClientService = Depends(get_client_service),
+) -> BaseResponse[ClientResponse]:
+    return BaseResponse(data=ClientResponse.model_validate(service.create_client(current_user, payload)))
 
 
-@client_router.patch("/{client_id}", response_model=BaseResponse[dict[str, str]], summary="Update client")
-def update_client(client_id: int, current_user=Depends(permission_guard("client", "update"))) -> BaseResponse[dict[str, str]]:
-    return BaseResponse(data={"message": f"client {client_id} update granted for {current_user.email}"})
+@client_router.get("/{client_id}", response_model=BaseResponse[ClientResponse], summary="Get client detail")
+def get_client(
+    client_id: int,
+    current_user: User = Depends(permission_guard("client", "read")),
+    service: ClientService = Depends(get_client_service),
+) -> BaseResponse[ClientResponse]:
+    return BaseResponse(data=ClientResponse.model_validate(service.get_client(current_user, client_id)))
 
 
-@client_router.delete("/{client_id}", response_model=BaseResponse[dict[str, str]], summary="Delete client")
-def delete_client(client_id: int, current_user=Depends(permission_guard("client", "delete"))) -> BaseResponse[dict[str, str]]:
-    return BaseResponse(data={"message": f"client {client_id} delete granted for {current_user.email}"})
+@client_router.patch("/{client_id}", response_model=BaseResponse[ClientResponse], summary="Update client")
+def update_client(
+    client_id: int,
+    payload: ClientUpdate,
+    current_user: User = Depends(permission_guard("client", "update")),
+    service: ClientService = Depends(get_client_service),
+) -> BaseResponse[ClientResponse]:
+    return BaseResponse(data=ClientResponse.model_validate(service.update_client(current_user, client_id, payload)))
+
+
+@client_router.patch("/{client_id}/status", response_model=BaseResponse[ClientResponse], summary="Update client status")
+def update_client_status(
+    client_id: int,
+    payload: ClientStatusUpdate,
+    current_user: User = Depends(permission_guard("client", "update")),
+    service: ClientService = Depends(get_client_service),
+) -> BaseResponse[ClientResponse]:
+    return BaseResponse(data=ClientResponse.model_validate(service.update_client_status(current_user, client_id, payload)))
+
+
+@client_router.delete("/{client_id}", response_model=BaseResponse[ClientResponse], summary="Soft delete client")
+def delete_client(
+    client_id: int,
+    current_user: User = Depends(permission_guard("client", "delete")),
+    service: ClientService = Depends(get_client_service),
+) -> BaseResponse[ClientResponse]:
+    return BaseResponse(data=ClientResponse.model_validate(service.delete_client(current_user, client_id)))
