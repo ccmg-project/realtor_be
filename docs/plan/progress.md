@@ -1,12 +1,7 @@
 # Progress log
 
-## 2026-05-16 — Epic 3 / TASK 3.3 import pipeline
-- Added import-json and import-excel APIs for listings.
-- Added service support for JSON file and Excel file imports.
-- Added/updated router tests for listing CRUD and import endpoints.
-- Fixed Windows temp-file handling for Excel import route.
-- Verified targeted tests: `20 passed`.
-
-## 2026-05-16 — Plan sync
-- Updated Epic 3 checklist to mark TASK 3.3 complete.
-- Marked import sub-checklist items complete to match current codebase.
+## 2026-05-17
+- Updated planning docs to reflect that Epic 3 is complete for MVP.
+- Marked listing repository/service, CRUD APIs, import skeleton, and audit trail as done in `docs/plan/task_plan.md`.
+- Added a clear note in `docs/plan/docs_guide.md` that Epic 3 should be treated as finished unless a new Jira task reopens listing scope.
+- Captured follow-up notes for super admin tenant scope and future audit query endpoints.

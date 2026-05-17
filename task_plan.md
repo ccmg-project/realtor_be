@@ -36,7 +36,7 @@
 - Reuse existing audit repository/service where possible.
 - Ensure tenant/actor/resource metadata is always populated.
 
-### Phase 4 — Verify and document [in_progress]
+### Phase 4 — Verify and document [complete]
 - Run lint/read diagnostics for edited files.
 - Record findings and progress.
 - Summarize scope, behavior, and any trade-offs.
@@ -48,6 +48,7 @@
 - Prefer reusing existing audit repository/service instead of introducing a new abstraction.
 - Best-effort audit semantics: audit failure does not block listing write flow in MVP.
 - Do not instrument import row-level audit in this phase; keep scope to CRUD/status mutations.
+- TASK 3.4 is marked **done đủ dùng MVP**.
 
 ## Risks / unknowns
 

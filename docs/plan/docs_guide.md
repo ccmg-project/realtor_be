@@ -49,3 +49,9 @@ If you need to understand how the backend is wired, read:
 When I ask you to do a task in `@docs/jira/`, read only the files above that match the task, then start working.
 
 That is enough context to understand the project and begin implementation.
+
+## Current project status
+
+- Epic 3 listings domain is complete for MVP, including repository/service, CRUD API, import skeleton, and audit trail.
+- Prefer treating Epic 3 as done unless a new Jira task explicitly reopens a listing sub-scope.
+- For new listing work, consult `docs/jira/realtor_ai_epic3_detailed_plan.md` and the latest `docs/plan/task_plan.md` / `docs/plan/findings.md` before changing code.

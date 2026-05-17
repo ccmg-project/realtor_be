@@ -11,4 +11,5 @@
 - Debugged failing real-db tests from terminal output:
   - adjusted assertions for non-standard error response shape on 422/403
   - fixed cross-tenant fixture to use an actual second tenant instead of invalid hardcoded tenant_id
-- Next: rerun the test module and verify all cases pass end-to-end.
+- Updated Epic 3 plan and task plan to mark TASK 3.4 as done enough for MVP.
+- Next: switch focus to the next Epic 3 task or remaining backlog item.

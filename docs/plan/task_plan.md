@@ -220,61 +220,18 @@ Bản làm việc hiện tại đang nằm trong `docs/` để dễ tiếp tục
 
 - Bộ activity diagram chính của MVP: đã có bản v1 đủ chi tiết để đọc flow nghiệp vụ và định hướng code.
 
-## TASK 3.2 - Xây dựng API CRUD listings
+## TASK 3 - Listings domain Epic 3
 
-### Mục tiêu
+### Trạng thái tổng hợp
 
-Triển khai bộ API CRUD cho listings theo đúng contract của Epic 3, bám sát repository/service đã có, giữ router mỏng và đảm bảo tenant isolation + RBAC + ownership guard.
+- TASK 3.0: hoàn tất
+- TASK 3.1: hoàn tất
+- TASK 3.2: hoàn tất
+- TASK 3.3: hoàn tất
+- TASK 3.4: hoàn tất đủ dùng MVP
 
-### Phạm vi công việc
+### Ghi chú
 
-- Rà lại contract hiện có trong `app/models/listing.py`, `app/repositories/listing_repository.py`, `app/services/listing.py` và inventory ở `docs/plan/api_inventory.md`.
-- Chốt router FastAPI cho listings với các endpoint MVP:
-  - `GET /listings`
-  - `POST /listings`
-  - `GET /listings/{id}`
-  - `PATCH /listings/{id}`
-  - `DELETE /listings/{id}`
-  - `PATCH /listings/{id}/status` nếu cần dùng status thay cho delete thật
-- Thiết kế request/response schemas đủ dùng cho list/detail/create/update/delete.
-- Gắn dependency auth, tenant guard, permission guard và ownership check theo vai trò.
-- Chuẩn hóa pagination, filter, sort tối thiểu cho list endpoint.
-- Map lỗi nghiệp vụ rõ ràng: not found, forbidden, invalid input, out of tenant scope.
-- Kiểm tra wiring router vào `app/api/api.py` và style import theo project hiện tại.
-
-### Kết quả mong đợi
-
-- Có plan triển khai rõ ràng để bắt đầu code ngay mà không phải suy diễn lại phạm vi.
-- Router listings bám service/repository, không nhét business logic vào endpoint.
-- List endpoint đủ dùng cho UI và test end-to-end.
-- Quy ước quyền truy cập rõ ràng giữa `super_admin`, `tenant_admin`, `broker`.
-
-### Checklist thực thi
-
-- [ ] Đọc lại contract listings trong model/repository/service
-- [ ] Đọc lại API inventory để chốt endpoint MVP
-- [ ] Thiết kế schemas create/update/detail/list
-- [ ] Tạo router `app/api/routers/listings.py` hoặc cập nhật router tương đương
-- [ ] Implement `GET /listings`
-- [ ] Implement `POST /listings`
-- [ ] Implement `GET /listings/{id}`
-- [ ] Implement `PATCH /listings/{id}`
-- [ ] Implement `DELETE /listings/{id}` hoặc soft delete
-- [ ] Implement `PATCH /listings/{id}/status` nếu product chọn hướng status-driven
-- [ ] Gắn auth / RBAC / tenant / ownership guard
-- [ ] Thêm validation và response lỗi chuẩn
-- [ ] Chạy lint/test liên quan sau khi code xong
-
-### Rủi ro / điểm cần chốt trước khi code
-
-- Cần xác nhận delete là soft delete hay hard delete theo schema MVP cuối.
-- Cần chốt listing owner là `created_by` hay `owner_user_id` trong rule quyền sửa/xoá.
-- Cần xác nhận list filter nào là bắt buộc cho MVP, tránh làm router quá rộng.
-
-### Dependencies
-
-- TASK 3.1 đã hoàn tất
-- Auth / RBAC / tenant isolation từ Epic 2
-- `docs/plan/api_inventory.md`
-- `app/services/listing.py`
-- `app/repositories/listing_repository.py`
+- Epic 3 listings domain đã xong ở mức MVP, gồm repository/service, CRUD API, import skeleton và audit trail.
+- Nếu có listing work mới, hãy mở task mới thay vì tiếp tục coi Epic 3 là đang dở.
+- Những mục còn để mở rộng sau MVP: audit cho row-level import và audit query surface riêng.

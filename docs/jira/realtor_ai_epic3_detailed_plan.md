@@ -30,7 +30,11 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 - [x] TASK 3.1 — Thiết kế repository và service cho listings
 - [ ] TASK 3.2 — Xây dựng API CRUD listings
 - [x] TASK 3.3 — Bổ sung pipeline import listing ban đầu
-- [ ] TASK 3.4 — Đồng bộ audit trail cho thay đổi listings
+- [x] TASK 3.4 — Đồng bộ audit trail cho thay đổi listings
+
+**Ghi chú trạng thái:**
+- TASK 3.4 được chốt là **done đủ dùng MVP**.
+- Phần chưa làm thêm để mở rộng sau MVP: audit cho từng row import và query surface audit chuyên biệt theo listing/user.
 
 ---
 
@@ -390,13 +394,13 @@ Ghi nhận các hành động tạo/sửa/xóa listing vào audit log để ph�
 
 ### Checklist theo dõi
 
-- [ ] Xác định event audit cho listing
-- [ ] Thiết kế audit payload chuẩn
-- [ ] Gắn audit hook vào service create/update/delete/status
+- [x] Xác định event audit cho listing
+- [x] Thiết kế audit payload chuẩn
+- [x] Gắn audit hook vào service create/update/delete/status
 - [ ] Ghi nhận import event nếu cần
-- [ ] Chuẩn hóa handling khi audit thất bại
+- [x] Chuẩn hóa handling khi audit thất bại
 - [ ] Kiểm tra truy vấn audit theo resource
-- [ ] Đảm bảo audit gắn đúng tenant và actor
+- [x] Đảm bảo audit gắn đúng tenant và actor
 
 ### Implementation notes
 
