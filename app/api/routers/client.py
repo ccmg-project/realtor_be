@@ -12,6 +12,7 @@ from app.schemas.client import (
     ClientListFilters,
     ClientListResponse,
     ClientResponse,
+    ClientSentListingResponse,
     ClientStatusUpdate,
     ClientUpdate,
 )
@@ -48,6 +49,28 @@ def get_client(
     service: ClientService = Depends(get_client_service),
 ) -> BaseResponse[ClientResponse]:
     return BaseResponse(data=ClientResponse.model_validate(service.get_client(current_user, client_id)))
+
+
+@client_router.get("/{client_id}/listings", response_model=BaseResponse[list[ClientSentListingResponse]], summary="List listings sent to a client")
+def list_client_sent_listings(
+    client_id: int,
+    limit: int = 50,
+    offset: int = 0,
+    current_user: User = Depends(permission_guard("client", "read")),
+    service: ClientService = Depends(get_client_service),
+) -> BaseResponse[list[ClientSentListingResponse]]:
+    items = service.list_sent_listings(current_user, client_id, limit=limit, offset=offset)
+    return BaseResponse(data=[ClientSentListingResponse.model_validate(item) for item in items])
+
+
+@client_router.get("/{client_id}/listings/{listing_id}", response_model=BaseResponse[dict[str, bool]], summary="Check if listing was already sent to a client")
+def already_sent_to_client(
+    client_id: int,
+    listing_id: int,
+    current_user: User = Depends(permission_guard("client", "read")),
+    service: ClientService = Depends(get_client_service),
+) -> BaseResponse[dict[str, bool]]:
+    return BaseResponse(data={"already_sent": service.already_sent(current_user, client_id, listing_id)})
 
 
 @client_router.patch("/{client_id}", response_model=BaseResponse[ClientResponse], summary="Update client")
