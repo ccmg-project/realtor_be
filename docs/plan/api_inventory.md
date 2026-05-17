@@ -54,6 +54,7 @@ Tài liệu này chỉ giữ những phần sau:
 Toàn bộ các API (ngoại trừ error responses) đều được bọc trong một cấu trúc JSON nhất quán để Frontend dễ dàng xử lý.
 
 **Cấu trúc chung:**
+
 ```json
 {
   "success": true,
@@ -70,6 +71,7 @@ Toàn bộ các API (ngoại trừ error responses) đều được bọc trong 
 
 **Cấu trúc Error (JSONResponse):**
 Khi có lỗi (4xx, 5xx), backend sẽ trả về:
+
 ```json
 {
   "success": false,
@@ -447,6 +449,10 @@ Chỉ dùng 3 trạng thái sau:
 
 ## 6. Listing
 
+> Các endpoint trong nhóm này đã có trong router `app/api/routers/listing.py` và được mount dưới prefix `/listings`.
+>
+> FE nên ưu tiên dùng đúng các route bên dưới, vì hiện tại đây là những API thực sự có trong backend.
+
 ### 6.1 CRUD listing
 
 #### Chức năng
@@ -455,19 +461,24 @@ Chỉ dùng 3 trạng thái sau:
 - Xem danh sách listing
 - Xem chi tiết listing
 - Cập nhật listing
-- Xoá listing
+- Xoá listing mềm
 - Đổi trạng thái listing
 
-#### API
+#### API đã có
 
-- `GET /listings` (hỗ trợ query params: `q`, `status`, `min_price`, `max_price`, `min_area`, `max_area`, `property_type`, `listing_type`, `limit`, `offset`)
+- `GET /listings`
+  - hỗ trợ query params từ `ListingListFilters`
+  - hiện tại tài liệu cần hiểu theo kiểu filter/paginate của backend, ví dụ các nhóm tham số thường có: `q`, `status`, `min_price`, `max_price`, `min_area`, `max_area`, `property_type`, `listing_type`, `limit`, `offset`
 - `POST /listings`
-- `GET /listings/{id}`
-- `PATCH /listings/{id}`
-- `DELETE /listings/{id}`
-- `PATCH /listings/{id}/status`
+- `GET /listings/{listingId}`
+- `PATCH /listings/{listingId}`
+- `DELETE /listings/{listingId}`
+- `PATCH /listings/{listingId}/status`
 
-#### Ví dụ Response GET /listings:
+#### Response list để FE map
+
+Backend đang trả theo wrapper `BaseResponse`, bên trong `data` là object phân trang:
+
 ```json
 {
   "success": true,
@@ -478,8 +489,7 @@ Chỉ dùng 3 trạng thái sau:
       {
         "id": 1,
         "title": "Nhà phố Lê Văn Quới",
-        "price": 6850000000,
-        ...
+        "price": 6850000000
       }
     ],
     "total": 100,
@@ -489,11 +499,18 @@ Chỉ dùng 3 trạng thái sau:
 }
 ```
 
+#### Ghi chú cho FE
+
+- `GET /listings` là endpoint chính cho màn danh sách
+- `GET /listings/{listingId}` lấy chi tiết để mở drawer / detail page
+- `PATCH /listings/{listingId}/status` chỉ đổi trạng thái, không dùng để cập nhật các field khác
+- Tất cả endpoint listing đều nằm trong tenant context và được guard bằng RBAC ở backend
+
 #### Role sử dụng
 
 - `super_admin`: toàn quyền nếu scope toàn hệ thống
-- `tenant_admin`: quản lý listing trong tenant (bỏ qua check ownership)
-- `broker`: chỉ CRUD trên listing do mình tạo (hệ thống sẽ check `owner_user_id`)
+- `tenant_admin`: quản lý listing trong tenant
+- `broker`: chỉ CRUD trên listing do mình tạo, backend sẽ tự kiểm tra ownership theo rule của service
 
 #### Schema liên quan
 
@@ -501,76 +518,55 @@ Chỉ dùng 3 trạng thái sau:
 - `activity_logs`
 - `daily_stats`
 
----
-
-### 6.2 Media / ảnh / tài liệu listing
+### 6.2 Import listing
 
 #### Chức năng
 
-- Upload ảnh
-- Xoá ảnh
-- Sắp xếp media
-
-#### API
-
-- `POST /listings/{id}/media`
-- `GET /listings/{id}/media`
-- `DELETE /listings/{id}/media/{mediaId}`
-- `PATCH /listings/{id}/media/reorder`
-
----
-
-### 6.3 Tag / attribute / metadata listing
-
-#### Chức năng
-
-- Quản lý tag, thuộc tính, tiện ích, đặc tính
-- Lưu metadata cấu trúc cho search và AI
-
-#### API
-
-- `PATCH /listings/{id}/tags`
-- `PATCH /listings/{id}/attributes`
-- `PATCH /listings/{id}/geo`
-- `PATCH /listings/{id}/source`
-
----
-
-### 6.4 Import listing
-
-#### Chức năng
-
-- Import listing từ file
+- Import listing từ JSON hoặc Excel
 - Theo dõi job import
 
-#### API
+#### API đã có
 
-- `POST /listings/import`
+- `POST /listings/import-json`
+  - nhập body theo schema `ListingImportRequest`
+- `POST /listings/import-excel`
+  - upload file `multipart/form-data`
+  - query params:
+    - `source_type` (mặc định: `crawl`)
+    - `replace_existing` (mặc định: `false`
+    - `sheet_name` (tuỳ chọn)
 - `GET /listings/import-jobs`
 - `GET /listings/import-jobs/{jobId}`
+
+#### Ghi chú cho FE
+
+- Hiện backend **không** dùng route `/listings/import` nữa, mà tách rõ thành:
+  - `/listings/import-json`
+  - `/listings/import-excel`
+- Nếu FE cần import từ file Excel, phải gửi đúng `multipart/form-data`
+- Nếu FE cần import từ JSON, gửi body theo schema import tương ứng
 
 #### Schema liên quan
 
 - `import_jobs`
 
----
+### 6.3 Các endpoint chưa thấy trong router hiện tại
 
-### 6.5 Listing analytics tối thiểu
+Các API dưới đây **đang được inventory theo hướng tương lai**, nhưng chưa thấy implement trong router hiện tại:
 
-#### Chức năng
+- media listing: `POST /listings/{id}/media`, `GET /listings/{id}/media`, `DELETE /listings/{id}/media/{mediaId}`, `PATCH /listings/{id}/media/reorder`
+- metadata listing: `PATCH /listings/{id}/tags`, `PATCH /listings/{id}/attributes`, `PATCH /listings/{id}/geo`, `PATCH /listings/{id}/source`
+- analytics listing: `GET /listings/{id}/stats`, `GET /listings/popular`, `GET /listings/trending`
 
-- Theo dõi listing được xem nhiều
-- Theo dõi listing nổi bật
-
-#### API
-
-- `GET /listings/{id}/stats`
-- `GET /listings/popular`
-- `GET /listings/trending`
+> FE chỉ nên tích hợp các route đã có ở trên. Các route chưa implement nên xem như backlog.
 
 ---
 
 ## 7. CRM / Client
+
+> Nhóm này đã có router thực tế trong `app/api/routers/client.py` với prefix `/clients`.
+>
+> FE nên coi đây là nguồn sự thật cho phần client CRM, vì hiện tại backend chỉ expose một phần nhỏ hơn so với inventory mong muốn ban đầu.
 
 ### 7.1 CRUD client
 
@@ -580,17 +576,28 @@ Chỉ dùng 3 trạng thái sau:
 - Xem danh sách client
 - Xem chi tiết client
 - Cập nhật client
-- Xoá client
+- Xoá client mềm
 - Lọc theo trạng thái, nhu cầu, ngân sách
 
-#### API
+#### API đã có
 
 - `GET /clients`
 - `POST /clients`
-- `GET /clients/{id}`
-- `PATCH /clients/{id}`
-- `DELETE /clients/{id}`
-- `GET /clients/{id}/summary`
+- `GET /clients/{clientId}`
+- `PATCH /clients/{clientId}`
+- `DELETE /clients/{clientId}`
+
+#### Response list để FE map
+
+- `GET /clients` trả về `BaseResponse` chứa `ClientListResponse`
+- `ClientListResponse` có `items`, `total`, `limit`, `offset`
+
+#### Ghi chú cho FE
+
+- Đây là endpoint chính cho danh sách client
+- Khi mở chi tiết client, dùng `GET /clients/{clientId}`
+- `DELETE /clients/{clientId}` đang là soft delete ở backend
+- Các màn hình filter nên bám theo `ClientListFilters`
 
 #### Role sử dụng
 
@@ -603,245 +610,130 @@ Chỉ dùng 3 trạng thái sau:
 - `clients`
 - `activity_logs`
 
----
-
-### 7.2 Ghi chú khách hàng / lịch sử tư vấn
+### 7.2 Listing đã gửi cho client
 
 #### Chức năng
 
-- Thêm note cho client
-- Xem timeline tương tác
-- Cập nhật summary tư vấn
+- Xem danh sách listing đã gửi cho client
+- Kiểm tra một listing đã từng được gửi hay chưa
 
-#### API
+#### API đã có
 
-- `GET /clients/{id}/notes`
-- `POST /clients/{id}/notes`
-- `PATCH /clients/{id}/notes/{noteId}`
-- `DELETE /clients/{id}/notes/{noteId}`
-- `GET /clients/{id}/activities`
+- `GET /clients/{clientId}/listings`
+  - query params:
+    - `limit` mặc định `50`
+    - `offset` mặc định `0`
+- `GET /clients/{clientId}/listings/{listingId}`
+  - trả về object boolean `already_sent`
 
----
+#### Ví dụ response cho check đã gửi
 
-### 7.3 Preference / nhu cầu khách hàng
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "message": "Success",
+  "data": {
+    "already_sent": true
+  }
+}
+```
 
-#### Chức năng
+#### Ghi chú cho FE
 
-- Cập nhật ngân sách, khu vực quan tâm, loại BĐS, mục tiêu mua/thuê
-- Lưu preference cho AI dùng làm context
+- Đây là phần rất hữu ích khi build màn “gửi listing cho khách”
+- FE có thể gọi `GET /clients/{clientId}/listings/{listingId}` để disable nút gửi lại nếu đã gửi trước đó
+- Danh sách listing đã gửi nên dùng `GET /clients/{clientId}/listings`
 
-#### API
+### 7.3 Các endpoint chưa thấy trong router hiện tại
 
-- `GET /clients/{id}/preferences`
-- `PATCH /clients/{id}/preferences`
-- `POST /clients/{id}/preferences/tags`
-- `DELETE /clients/{id}/preferences/tags/{tag}`
+Các API dưới đây vẫn đang nằm trong inventory nghiệp vụ, nhưng **chưa thấy implement trong router hiện tại**:
 
----
+- summary client: `GET /clients/{id}/summary`
+- notes/timeline: `GET /clients/{id}/notes`, `POST /clients/{id}/notes`, `PATCH /clients/{id}/notes/{noteId}`, `DELETE /clients/{id}/notes/{noteId}`, `GET /clients/{id}/activities`
+- preference: `GET /clients/{id}/preferences`, `PATCH /clients/{id}/preferences`, `POST /clients/{id}/preferences/tags`, `DELETE /clients/{id}/preferences/tags/{tag}`
+- status riêng: `PATCH /clients/{id}/status`
+- thao tác gửi listing theo CRUD đầy đủ: `POST /clients/{id}/listings`, `PATCH /clients/{id}/listings/{clientListingId}`, `DELETE /clients/{id}/listings/{clientListingId}`
 
-### 7.4 Gán listing cho client
-
-#### Chức năng
-
-- Gửi listing cho khách
-- Xem listing đã gửi
-- Thu hồi / đổi trạng thái send
-
-#### API
-
-- `GET /clients/{id}/listings`
-- `POST /clients/{id}/listings`
-- `PATCH /clients/{id}/listings/{clientListingId}`
-- `DELETE /clients/{id}/listings/{clientListingId}`
-
-#### Schema liên quan
-
-- `client_listings`
-
----
-
-### 7.5 Trạng thái khách hàng
-
-#### Chức năng
-
-- Chuyển trạng thái khách: new / care / viewing / closed / canceled
-
-#### API
-
-- `PATCH /clients/{id}/status`
+> FE chỉ nên tích hợp các route đã có bên trên. Các route chưa implement nên xem như backlog hoặc cần xác nhận lại với backend.
 
 ---
 
 ## 8. Search / AI Search
 
-### 8.1 Tìm kiếm listing bằng filter
+> Router hiện tại trong `app/api/routers/search.py` mới chỉ là placeholder để test RBAC, chưa phải bộ search thật.
+>
+> FE nên coi nhóm này là **chưa hoàn thiện** nếu muốn tích hợp tính năng search thực.
 
-#### Chức năng
+### 8.1 Endpoint hiện có trong router
 
-- Tìm theo giá, diện tích, loại BĐS, khu vực, trạng thái, tag
-- Sort, paginate, filter nâng cao
+#### API đã có
 
-#### API
+- `GET /search`
+- `POST /search`
+
+#### Chức năng thực tế hiện tại
+
+- `GET /search` trả message test quyền `search:read`
+- `POST /search` trả message test quyền `search:create`
+
+#### Ghi chú cho FE
+
+- Hai endpoint này **chưa** phải search listing thật
+- Nếu FE gọi lúc này, chỉ nên dùng cho smoke test hoặc kiểm tra RBAC
+- Chưa có response data để render danh sách listing
+
+### 8.2 Các endpoint search trong inventory cũ
+
+Các route dưới đây đang được liệt kê theo nghiệp vụ tương lai, nhưng **không thấy trong router hiện tại**:
 
 - `GET /search/listings`
-
-#### Role sử dụng
-
-- `super_admin`: xem tất cả nếu có scope toàn hệ thống
-- `tenant_admin`: xem toàn bộ listing tenant
-- `broker`: xem listing được chia sẻ hoặc do mình tạo
-
----
-
-### 8.2 Tìm kiếm bằng ngôn ngữ tự nhiên
-
-#### Chức năng
-
-- Parse câu hỏi tự nhiên thành filter
-- Trả kết quả cùng intent
-
-#### API
-
 - `POST /search/ai`
-
----
-
-### 8.3 Lưu lịch sử search
-
-#### Chức năng
-
-- Ghi log query
-- Liên kết query với client / chat session
-- Lưu feedback của broker
-
-#### API
-
 - `GET /search/history`
 - `GET /search/history/{id}`
 - `POST /search/history/{id}/feedback`
 - `GET /search/history/{id}/feedback`
-
-#### Schema liên quan
-
-- `search_queries`
-- `search_feedback`
-
----
-
-### 8.4 Search suggestions / autocomplete
-
-#### Chức năng
-
-- Gợi ý từ khóa, khu vực, loại BĐS
-
-#### API
-
 - `GET /search/suggestions`
 - `GET /search/autocomplete`
+
+> Nếu FE cần search thật, cần xác nhận lại với backend trước khi integrate.
 
 ---
 
 ## 9. Chat / Conversation / Memory
 
-### 9.1 Chat session
+> Router hiện tại trong `app/api/routers/chat.py` mới chỉ là placeholder RBAC.
+>
+> FE không nên coi đây là chat engine hoàn chỉnh.
 
-#### Chức năng
+### 9.1 Endpoint hiện có trong router
 
-- Tạo session chat mới
-- Xem danh sách session theo broker/client
-- Xem chi tiết session
-- Đóng session
+#### API đã có
 
-#### API
+- `GET /chat`
+- `POST /chat`
 
-- `GET /chat/sessions`
-- `POST /chat/sessions`
-- `GET /chat/sessions/{sessionId}`
-- `PATCH /chat/sessions/{sessionId}`
-- `DELETE /chat/sessions/{sessionId}`
+#### Chức năng thực tế hiện tại
 
-#### Schema liên quan
+- `GET /chat` trả message test quyền `chat:read`
+- `POST /chat` trả message test quyền `chat:create`
 
-- `chat_sessions`
+#### Ghi chú cho FE
 
----
+- Đây chỉ là endpoint kiểm tra quyền, chưa có session/message thật
+- Không có schema conversation để FE render chat UI thật
 
-### 9.2 Chat message
+### 9.2 Các endpoint chat trong inventory cũ
 
-#### Chức năng
+Các route dưới đây đang được mô tả theo nghiệp vụ tương lai, nhưng **không thấy trong router hiện tại**:
 
-- Gửi tin nhắn
-- Nhận phản hồi AI
-- Xem lịch sử message
+- session: `GET /chat/sessions`, `POST /chat/sessions`, `GET /chat/sessions/{sessionId}`, `PATCH /chat/sessions/{sessionId}`, `DELETE /chat/sessions/{sessionId}`
+- message: `GET /chat/sessions/{sessionId}/messages`, `POST /chat/sessions/{sessionId}/messages`, `POST /chat/sessions/{sessionId}/messages/ai`
+- summary: `POST /chat/sessions/{sessionId}/summarize`, `GET /chat/sessions/{sessionId}/summary`, `PATCH /chat/sessions/{sessionId}/summary`
+- memory: `GET /memories`, `GET /memories/{id}`, `POST /memories`, `PATCH /memories/{id}`, `DELETE /memories/{id}`, `POST /memories/search`, `POST /memories/sync`
+- link context: `PATCH /chat/sessions/{sessionId}/client`, `PATCH /chat/sessions/{sessionId}/context`
 
-#### API
-
-- `GET /chat/sessions/{sessionId}/messages`
-- `POST /chat/sessions/{sessionId}/messages`
-- `POST /chat/sessions/{sessionId}/messages/ai`
-
-#### Role sử dụng
-
-- `super_admin`: dùng cho giám sát hoặc test nếu product cho phép
-- `tenant_admin`: xem và can thiệp hội thoại trong tenant
-- `broker`: chỉ xem hội thoại của chính mình hoặc client mình phụ trách
-
----
-
-### 9.3 Summary hội thoại
-
-#### Chức năng
-
-- Tạo summary theo cụm hội thoại
-- Reset bộ đếm sau khi tóm tắt
-- Dùng summary làm context ngắn hạn
-
-#### API
-
-- `POST /chat/sessions/{sessionId}/summarize`
-- `GET /chat/sessions/{sessionId}/summary`
-- `PATCH /chat/sessions/{sessionId}/summary`
-
----
-
-### 9.4 Memory dài hạn
-
-#### Chức năng
-
-- Lưu fact quan trọng: sở thích, khu vực, ngân sách, loại BĐS
-- Truy xuất memory liên quan khi chat
-- Đồng bộ với AI memory layer
-
-#### API
-
-- `GET /memories`
-- `GET /memories/{id}`
-- `POST /memories`
-- `PATCH /memories/{id}`
-- `DELETE /memories/{id}`
-- `POST /memories/search`
-- `POST /memories/sync`
-
-#### Schema liên quan
-
-- `chat_sessions.context_json`
-- `chat_sessions.summary_text`
-
-> Nếu sau này có bảng memory riêng thì tài liệu sẽ bổ sung lại.
-
----
-
-### 9.5 Gắn chat với client / search
-
-#### Chức năng
-
-- Link session với client
-- Link session với search query
-
-#### API
-
-- `PATCH /chat/sessions/{sessionId}/client`
-- `PATCH /chat/sessions/{sessionId}/context`
+> Nếu FE cần xây chat thật, hãy xem nhóm này là backlog và confirm lại với backend.
 
 ---
 
@@ -985,36 +877,49 @@ Chỉ dùng 3 trạng thái sau:
 
 ## 13. Health / System
 
+> Router health hiện có trong `app/api/routers/health.py`.
+>
+> Đây là endpoint nhỏ nhưng FE / devops đều có thể dùng để kiểm tra app còn sống hay không.
+
 ### 13.1 Healthcheck
 
-#### Chức năng
-
-- Kiểm tra backend còn sống hay không
-
-#### API
+#### API đã có
 
 - `GET /health`
-- `GET /health/live`
-- `GET /health/ready`
 
----
+#### Response
+
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "message": "Success",
+  "data": {
+    "status": "ok"
+  }
+}
+```
+
+#### Ghi chú cho FE
+
+- Đây là endpoint đơn giản nhất để check backend up
+- Chưa thấy các route `/health/live` hay `/health/ready` trong router hiện tại
 
 ### 13.2 Metadata hệ thống
 
-#### Chức năng
-
-- Lấy version, environment, build info
-
-#### API
+#### API hiện chưa thấy
 
 - `GET /meta`
 - `GET /version`
+
+> Nếu team cần version/build info cho FE, cần bổ sung router riêng sau.
 
 ---
 
 ## 14. Checklist ưu tiên coding MVP
 
 ### Bắt buộc trước
+
 - [x] Auth / session / password reset (DONE)
 - [x] User / profile (DONE)
 - [x] Listing CRUD (DONE)
@@ -1024,6 +929,7 @@ Chỉ dùng 3 trạng thái sau:
 - [x] Healthcheck (DONE)
 
 ### Nên làm ngay sau đó
+
 - [x] Role / permission / RBAC guard (DONE)
 - [ ] Import listing
 - [ ] Dashboard summary
