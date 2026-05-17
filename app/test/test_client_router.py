@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.models.user import User
-from app.schemas.client import ClientCreate, ClientListFilters, ClientStatusUpdate, ClientUpdate
+from app.schemas.client import ClientCreate, ClientListFilters, ClientUpdate
 from app.security.exceptions import ClientForbiddenError, ClientNotFoundError, ClientValidationError, PermissionDeniedError
 
 
@@ -77,11 +77,11 @@ class FakeClientService:
 
     def update_client(self, current_user: User, client_id: int, payload: ClientUpdate):
         self.calls.append(("update", (current_user, client_id, payload), {}))
-        return FakeClient(id=client_id, full_name=payload.full_name or "Nguyen Van A")
-
-    def update_client_status(self, current_user: User, client_id: int, payload: ClientStatusUpdate):
-        self.calls.append(("status", (current_user, client_id, payload), {}))
-        return FakeClient(id=client_id, status=payload.status)
+        return FakeClient(
+            id=client_id,
+            full_name=payload.full_name or "Nguyen Van A",
+            status=payload.status or "new",
+        )
 
     def delete_client(self, current_user: User, client_id: int):
         self.calls.append(("delete", (current_user, client_id), {}))
@@ -97,9 +97,10 @@ class FakeClientService:
 
 
 class ExceptionRaisingClientService(FakeClientService):
-    def __init__(self, exc: Exception):
+    def __init__(self, exc: Exception, *, raise_on_already_sent: bool = False):
         super().__init__()
         self.exc = exc
+        self.raise_on_already_sent = raise_on_already_sent
 
     def list_clients(self, current_user: User, filters: ClientListFilters):
         raise self.exc
@@ -113,14 +114,16 @@ class ExceptionRaisingClientService(FakeClientService):
     def update_client(self, current_user: User, client_id: int, payload: ClientUpdate):
         raise self.exc
 
-    def update_client_status(self, current_user: User, client_id: int, payload: ClientStatusUpdate):
-        raise self.exc
-
     def delete_client(self, current_user: User, client_id: int):
         raise self.exc
 
     def list_sent_listings(self, current_user: User, client_id: int, limit: int = 50, offset: int = 0):
         raise self.exc
+
+    def already_sent(self, current_user: User, client_id: int, listing_id: int):
+        if self.raise_on_already_sent:
+            raise self.exc
+        return super().already_sent(current_user, client_id, listing_id)
 
 
 class RealClientService(FakeClientService):
@@ -159,9 +162,6 @@ class RealClientService(FakeClientService):
 
     def update_client(self, current_user: User, client_id: int, payload: ClientUpdate):
         return self.real.update_client(current_user, client_id, payload)
-
-    def update_client_status(self, current_user: User, client_id: int, payload: ClientStatusUpdate):
-        return self.real.update_client_status(current_user, client_id, payload)
 
     def delete_client(self, current_user: User, client_id: int):
         return self.real.delete_client(current_user, client_id)
@@ -227,7 +227,7 @@ def test_list_clients_success():
     service = FakeClientService()
     client = client_with_overrides(service=service)
 
-    response = client.get("/api/v1/clients?limit=10&offset=0&status=new&keyword=Nguyen&phone=0900&email=a@example.com")
+    response = client.get("/api/v1/clients?limit=10&offset=0&status=new&keyword=Nguyen&phone=0900&email=a@example.com&sort_by=full_name&sort_order=asc")
 
     assert response.status_code == 200
     body = response.json()
@@ -242,6 +242,8 @@ def test_list_clients_success():
     assert service.calls[0][1][1].keyword == "Nguyen"
     assert service.calls[0][1][1].phone == "0900"
     assert service.calls[0][1][1].email == "a@example.com"
+    assert service.calls[0][1][1].sort_by == "full_name"
+    assert service.calls[0][1][1].sort_order == "asc"
 
 
 def test_create_client_success():
@@ -296,17 +298,17 @@ def test_update_client_success():
     assert service.calls[0][0] == "update"
 
 
-def test_update_client_status_success():
+def test_update_client_success_can_change_status():
     service = FakeClientService()
     client = client_with_overrides(service=service)
 
-    response = client.patch("/api/v1/clients/123/status", json={"status": "qualified"})
+    response = client.patch("/api/v1/clients/123", json={"status": "qualified"})
 
     assert response.status_code == 200
     body = response.json()
     assert body["success"] is True
     assert body["data"]["status"] == "qualified"
-    assert service.calls[0][0] == "status"
+    assert service.calls[0][0] == "update"
 
 
 def test_delete_client_success():
@@ -373,10 +375,10 @@ def test_create_client_rejects_invalid_status_from_schema():
     assert response.status_code == 422
 
 
-def test_update_client_status_rejects_invalid_status_from_schema():
+def test_update_client_rejects_invalid_status_from_schema():
     client = client_with_overrides()
 
-    response = client.patch("/api/v1/clients/123/status", json={"status": "paused"})
+    response = client.patch("/api/v1/clients/123", json={"status": "paused"})
 
     assert response.status_code == 422
 
@@ -392,7 +394,7 @@ def test_list_clients_rejects_negative_offset():
 def test_client_validation_error_is_bubbled_from_service():
     client = client_with_overrides(service=ExceptionRaisingClientService(ClientValidationError("Invalid client status: paused")))
 
-    response = client.patch("/api/v1/clients/123/status", json={"status": "qualified"})
+    response = client.patch("/api/v1/clients/123", json={"status": "qualified"})
 
     assert response.status_code == 422
     body = response.json()
@@ -423,7 +425,7 @@ def test_client_forbidden_is_bubbled_from_service():
 
 
 def test_tenant_scope_missing_is_rejected():
-    client = client_with_overrides(user=make_user(tenant_id=None))
+    client = client_with_overrides(user=make_user(tenant_id=None, role_code="BROKER"))
 
     response = client.post(
         "/api/v1/clients",
@@ -449,7 +451,7 @@ def test_tenant_scope_missing_is_rejected():
 
 
 def test_role_without_permission_is_rejected_by_guard():
-    user = make_user(role_code="BROKER")
+    user = make_user(user_id=4, role_code="BROKER")
     client = client_with_overrides(user=user)
 
     response = client.delete("/api/v1/clients/123")
@@ -460,8 +462,8 @@ def test_role_without_permission_is_rejected_by_guard():
     assert "Missing permission" in body["message"]
 
 
-def test_super_admin_can_pass_tenant_override():
-    client = client_with_overrides(user=make_user(tenant_id=None, role_code="SUPER_ADMIN"))
+def test_tenant_admin_can_pass_tenant_scope():
+    client = client_with_overrides(user=make_user(user_id=2, role_code="TENANT_ADMIN"))
 
     response = client.get("/api/v1/clients/123")
 
@@ -469,3 +471,287 @@ def test_super_admin_can_pass_tenant_override():
     body = response.json()
     assert body["success"] is True
     assert body["data"]["id"] == 123
+
+
+def test_list_clients_permission_denied_is_bubbled():
+    client = client_with_overrides(service=ExceptionRaisingClientService(PermissionDeniedError("Missing permission: client.read")))
+
+    response = client.get("/api/v1/clients")
+
+    assert response.status_code == 403
+    body = response.json()
+    assert body["success"] is False
+    assert "Missing permission" in body["message"]
+
+
+def test_create_client_invalid_budget_range_returns_422():
+    client = client_with_overrides()
+
+    response = client.post(
+        "/api/v1/clients",
+        json={
+            "full_name": "Nguyen Van A",
+            "phone": "0900000000",
+            "email": "a@example.com",
+            "customer_type": "buyer",
+            "goal_type": "buy",
+            "budget_min": 3000,
+            "budget_max": 2000,
+            "status": "new",
+            "summary": "New lead",
+            "preference_json": {},
+            "interaction_json": {},
+        },
+    )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "Validation error"
+
+
+def test_update_client_invalid_budget_range_returns_422():
+    client = client_with_overrides()
+
+    response = client.patch(
+        "/api/v1/clients/123",
+        json={"budget_min": 5000, "budget_max": 2000},
+    )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "Validation error"
+
+
+def test_get_client_not_found_from_service_returns_404():
+    client = client_with_overrides(service=ExceptionRaisingClientService(ClientNotFoundError(999)))
+
+    response = client.get("/api/v1/clients/999")
+
+    assert response.status_code == 404
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "Client 999 not found"
+
+
+def test_delete_client_not_found_from_service_returns_404():
+    client = client_with_overrides(service=ExceptionRaisingClientService(ClientNotFoundError(123)))
+
+    response = client.delete("/api/v1/clients/123")
+
+    assert response.status_code == 404
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "Client 123 not found"
+
+
+def test_list_sent_listings_permission_denied_is_bubbled():
+    client = client_with_overrides(service=ExceptionRaisingClientService(PermissionDeniedError("Missing permission: client.read")))
+
+    response = client.get("/api/v1/clients/123/listings")
+
+    assert response.status_code == 403
+    body = response.json()
+    assert body["success"] is False
+    assert "Missing permission" in body["message"]
+
+
+def test_already_sent_permission_denied_is_bubbled():
+    client = client_with_overrides(
+        service=ExceptionRaisingClientService(PermissionDeniedError("Missing permission: client.read"), raise_on_already_sent=True)
+    )
+
+    response = client.get("/api/v1/clients/123/listings/10")
+
+    assert response.status_code == 403
+    body = response.json()
+    assert body["success"] is False
+    assert "Missing permission" in body["message"]
+
+
+def test_create_client_invalid_email_returns_422():
+    client = client_with_overrides()
+
+    response = client.post(
+        "/api/v1/clients",
+        json={
+            "full_name": "Nguyen Van A",
+            "phone": "0900000000",
+            "email": "invalid-email",
+            "customer_type": "buyer",
+            "goal_type": "buy",
+            "budget_min": 1000,
+            "budget_max": 2000,
+            "status": "new",
+            "summary": "New lead",
+            "preference_json": {},
+            "interaction_json": {},
+        },
+    )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "Validation error"
+
+
+def test_update_client_invalid_email_returns_422():
+    client = client_with_overrides()
+
+    response = client.patch("/api/v1/clients/123", json={"email": "invalid-email"})
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "Validation error"
+
+
+def test_list_clients_default_sort_params_work():
+    client = client_with_overrides()
+
+    response = client.get("/api/v1/clients")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["limit"] == 20
+    assert body["data"]["offset"] == 0
+
+
+def test_list_clients_tenant_admin_sees_all_in_tenant():
+    service = FakeClientService()
+    service.list_result = ([FakeClient(id=11, broker_user_id=2), FakeClient(id=12, broker_user_id=3)], 2)
+    client = client_with_overrides(user=make_user(user_id=2, role_code="TENANT_ADMIN"), service=service)
+
+    response = client.get("/api/v1/clients")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["data"]["total"] == 2
+    assert len(body["data"]["items"]) == 2
+
+
+def test_list_clients_broker_sees_own_only():
+    service = FakeClientService()
+    service.list_result = ([FakeClient(id=11, broker_user_id=4)], 1)
+    client = client_with_overrides(user=make_user(user_id=4, role_code="BROKER"), service=service)
+
+    response = client.get("/api/v1/clients")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["data"]["total"] == 1
+    assert len(body["data"]["items"]) == 1
+
+
+def test_get_client_not_found_from_service_returns_404_with_detail_message():
+    client = client_with_overrides(service=ExceptionRaisingClientService(ClientNotFoundError(999)))
+
+    response = client.get("/api/v1/clients/999")
+
+    assert response.status_code == 404
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "Client 999 not found"
+
+
+def test_get_client_forbidden_is_bubbled_from_service():
+    client = client_with_overrides(service=ExceptionRaisingClientService(ClientForbiddenError()))
+
+    response = client.get("/api/v1/clients/123")
+
+    assert response.status_code == 403
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "You do not have permission to modify this client"
+
+
+def test_update_client_not_found_from_service_returns_404():
+    client = client_with_overrides(service=ExceptionRaisingClientService(ClientNotFoundError(123)))
+
+    response = client.patch("/api/v1/clients/123", json={"full_name": "Updated"})
+
+    assert response.status_code == 404
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "Client 123 not found"
+
+
+def test_update_client_forbidden_from_service_returns_403():
+    client = client_with_overrides(service=ExceptionRaisingClientService(ClientForbiddenError()))
+
+    response = client.patch("/api/v1/clients/123", json={"full_name": "Updated"})
+
+    assert response.status_code == 403
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "You do not have permission to modify this client"
+
+
+def test_delete_client_forbidden_from_service_returns_403():
+    client = client_with_overrides(service=ExceptionRaisingClientService(ClientForbiddenError()))
+
+    response = client.delete("/api/v1/clients/123")
+
+    assert response.status_code == 403
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "You do not have permission to modify this client"
+
+
+def test_list_client_sent_listings_not_found_from_service_returns_404():
+    client = client_with_overrides(service=ExceptionRaisingClientService(ClientNotFoundError(123)))
+
+    response = client.get("/api/v1/clients/123/listings")
+
+    assert response.status_code == 404
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "Client 123 not found"
+
+
+def test_already_sent_not_found_from_service_returns_404():
+    client = client_with_overrides(service=ExceptionRaisingClientService(ClientNotFoundError(123), raise_on_already_sent=True))
+
+    response = client.get("/api/v1/clients/123/listings/10")
+
+    assert response.status_code == 404
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "Client 123 not found"
+
+
+def test_list_sent_listings_forbidden_from_service_returns_403():
+    client = client_with_overrides(service=ExceptionRaisingClientService(ClientForbiddenError()))
+
+    response = client.get("/api/v1/clients/123/listings")
+
+    assert response.status_code == 403
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "You do not have permission to modify this client"
+
+
+def test_already_sent_forbidden_from_service_returns_403():
+    client = client_with_overrides(service=ExceptionRaisingClientService(ClientForbiddenError(), raise_on_already_sent=True))
+
+    response = client.get("/api/v1/clients/123/listings/10")
+
+    assert response.status_code == 403
+    body = response.json()
+    assert body["success"] is False
+    assert body["message"] == "You do not have permission to modify this client"
+
+
+def test_update_client_empty_payload_is_ok_and_returns_client():
+    service = FakeClientService()
+    client = client_with_overrides(service=service)
+
+    response = client.patch("/api/v1/clients/123", json={})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["id"] == 123
+    assert service.calls[0][0] == "update"

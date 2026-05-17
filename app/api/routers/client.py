@@ -13,7 +13,6 @@ from app.schemas.client import (
     ClientListResponse,
     ClientResponse,
     ClientSentListingResponse,
-    ClientStatusUpdate,
     ClientUpdate,
 )
 from app.services.client import ClientService, get_client_service
@@ -81,16 +80,6 @@ def update_client(
     service: ClientService = Depends(get_client_service),
 ) -> BaseResponse[ClientResponse]:
     return BaseResponse(data=ClientResponse.model_validate(service.update_client(current_user, client_id, payload)))
-
-
-@client_router.patch("/{client_id}/status", response_model=BaseResponse[ClientResponse], summary="Update client status")
-def update_client_status(
-    client_id: int,
-    payload: ClientStatusUpdate,
-    current_user: User = Depends(permission_guard("client", "update")),
-    service: ClientService = Depends(get_client_service),
-) -> BaseResponse[ClientResponse]:
-    return BaseResponse(data=ClientResponse.model_validate(service.update_client_status(current_user, client_id, payload)))
 
 
 @client_router.delete("/{client_id}", response_model=BaseResponse[ClientResponse], summary="Soft delete client")

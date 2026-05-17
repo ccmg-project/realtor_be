@@ -135,25 +135,51 @@ def _seed_epic_2_test_data(session: Session, tenant_id: int) -> None:
         session.add(listing)
         session.flush()
 
-    client = session.scalar(select(Client).where(Client.tenant_id == tenant_id, Client.full_name == "Seed Client A"))
-    if client is None:
-        client = Client(
-            tenant_id=tenant_id,
-            broker_user_id=broker.id,
-            full_name="Seed Client A",
-            phone="0900001000",
-            email="client-a@realtor.ai",
-            customer_type="buyer",
-            goal_type="buy",
-            status="new",
-            summary="Khách mẫu cho test tenant scope",
-            preference_json={"districts": ["District 1"], "budget_max": 5000000000},
-            interaction_json={"source": "seed"},
-        )
-        session.add(client)
-        session.flush()
-
     chat_session = session.scalar(select(ChatSession).where(ChatSession.tenant_id == tenant_id, ChatSession.title == "Seed Chat A"))
+    seed_client_specs = [
+        {
+            "full_name": "Seed Client A",
+            "phone": "0900001000",
+            "email": "client-a@realtor.ai",
+            "customer_type": "buyer",
+            "goal_type": "buy",
+            "status": "new",
+            "summary": "Khách mẫu cho test tenant scope",
+            "preference_json": {"districts": ["District 1"], "budget_max": 5000000000},
+            "interaction_json": {"source": "seed"},
+        },
+        {
+            "full_name": "Seed Client B",
+            "phone": "0900001001",
+            "email": "client-b@realtor.ai",
+            "customer_type": "seller",
+            "goal_type": "sell",
+            "status": "qualified",
+            "summary": "Khách mẫu thứ hai để test list/pagination",
+            "preference_json": {"districts": ["District 7"], "budget_min": 3000000000},
+            "interaction_json": {"source": "seed", "channel": "zalo"},
+        },
+    ]
+
+    seed_clients: list[Client] = []
+    existing_clients = {
+        client.full_name: client
+        for client in session.scalars(select(Client).where(Client.tenant_id == tenant_id)).all()
+    }
+    for spec in seed_client_specs:
+        client = existing_clients.get(spec["full_name"])
+        if client is None:
+            client = Client(
+                tenant_id=tenant_id,
+                broker_user_id=broker.id,
+                **spec,
+            )
+            session.add(client)
+            session.flush()
+        seed_clients.append(client)
+
+    client = seed_clients[0]
+
     if chat_session is None:
         chat_session = ChatSession(
             tenant_id=tenant_id,

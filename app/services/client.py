@@ -9,7 +9,7 @@ from app.models.client import Client, ClientListing
 from app.models.user import User
 from app.repositories.audit_repository import AuditDatabaseService, build_audit_db
 from app.repositories.client_repository import ClientDatabaseService, build_client_db
-from app.schemas.client import ClientCreate, ClientListFilters, ClientStatusUpdate, ClientUpdate
+from app.schemas.client import ClientCreate, ClientListFilters, ClientUpdate
 from app.security.exceptions import ClientForbiddenError, ClientNotFoundError, ClientValidationError
 
 
@@ -50,8 +50,11 @@ class ClientService:
     def list_clients(self, current_user: User, filters: ClientListFilters) -> tuple[list[Client], int]:
         self._ensure_tenant_scope(current_user)
         self._validate_status(filters.status, allow_none=True)
-        return self.db.list_by_broker(
-            broker_user_id=current_user.id,
+
+        role_code = current_user.role.code if current_user.role else None
+        broker_user_id = None if role_code in ("TENANT_ADMIN", "SUPER_ADMIN") else current_user.id
+        return self.db.list_clients(
+            broker_user_id=broker_user_id,
             tenant_id=current_user.tenant_id,
             status=filters.status,
             keyword=filters.keyword,
@@ -59,6 +62,8 @@ class ClientService:
             email=filters.email,
             limit=filters.limit,
             offset=filters.offset,
+            sort_by=filters.sort_by,
+            sort_order=filters.sort_order,
         )
 
     def update_client(self, current_user: User, client_id: int, data: ClientUpdate) -> Client:
@@ -76,24 +81,6 @@ class ClientService:
         self._write_audit(
             current_user=current_user,
             action="client.updated",
-            resource_id=updated_client.id,
-            before=before,
-            after=updated_client,
-        )
-        self.db.commit()
-        self.db.refresh(updated_client)
-        return updated_client
-
-    def update_client_status(self, current_user: User, client_id: int, data: ClientStatusUpdate) -> Client:
-        client = self.get_client(current_user, client_id)
-        self._enforce_ownership(current_user, client)
-        self._validate_status(data.status)
-
-        before = self._snapshot_client(client)
-        updated_client = self.db.update(client, {"status": data.status})
-        self._write_audit(
-            current_user=current_user,
-            action="client.status_changed",
             resource_id=updated_client.id,
             before=before,
             after=updated_client,

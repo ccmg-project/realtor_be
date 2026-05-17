@@ -201,23 +201,28 @@ Tạo bộ API quản lý client theo phạm vi MVP: tạo, xem danh sách, xem 
 
 ### Checklist theo dõi
 
-- [ ] Tạo `app/api/routers/client.py` hoặc router tương đương
-- [ ] Tạo schema request/response cho client create/update/detail/list
-- [ ] Implement `GET /clients`
-- [ ] Implement `POST /clients`
-- [ ] Implement `GET /clients/{id}`
-- [ ] Implement `PATCH /clients/{id}`
-- [ ] Implement `DELETE /clients/{id}` hoặc soft delete
-- [ ] Implement `PATCH /clients/{id}/status` nếu cần
-- [ ] Gắn permission guard cho từng endpoint
-- [ ] Gắn tenant guard vào tất cả query client
-- [ ] Thêm pagination/filter/sort tối thiểu
-- [ ] Chuẩn hóa response lỗi cho client not found / forbidden / invalid input
+- [x] Rà soát router/schemas/service/repository hiện tại để xác nhận những phần đã có sẵn
+- [x] Chuẩn hóa lại request/response schema cho client create/update/detail/list nếu còn thiếu field hoặc validation
+- [x] Bổ sung validation nghiệp vụ cho phone/email/budget/status theo đúng MVP contract
+- [x] Implement `GET /clients` với pagination và filter cơ bản ổn định
+- [x] Bổ sung sorting tối thiểu cho list endpoint nếu UI cần
+- [x] Rà soát `POST /clients`, `GET /clients/{id}`, `PATCH /clients/{id}`, `DELETE /clients/{id}` để bảo đảm contract thống nhất
+- [x] Xác nhận `PATCH /clients/{id}/status` là endpoint cần giữ lại cho MVP hay gộp vào `PATCH /clients/{id}`
+- [x] Gắn permission guard rõ ràng cho từng endpoint theo RBAC hiện có
+- [x] Đảm bảo mọi query client đều scope theo tenant và ownership rule đúng với broker/tenant admin/super admin
+- [x] Chuẩn hóa response lỗi cho client not found / forbidden / invalid input / tenant missing
+- [x] Cập nhật test router để bao phủ luồng CRUD chính và các case lỗi quan trọng
+
+### Trạng thái
+
+- TASK 4.2: hoàn tất
 
 ### Implementation notes
 
+- Code hiện tại đã có router, schema, service và repository cơ bản; task 4.2 chủ yếu là chuẩn hóa contract, siết validation, và bổ sung các khoảng trống còn thiếu so với spec.
 - Nên dùng cùng pattern dependency với auth/tenant/policy đã chốt ở Epic 2.
 - Nếu soft delete được dùng, cần thống nhất field đánh dấu trạng thái xóa với schema hiện tại.
+- Nếu list endpoint cần sort, nên chốt danh sách field sort hợp lệ ngay trong schema để tránh query tự do.
 - Không nên đưa search nâng cao vào client CRUD; search sẽ có epic riêng.
 - Endpoint nên giữ payload gọn, tránh bơm quá nhiều field không cần cho MVP.
 

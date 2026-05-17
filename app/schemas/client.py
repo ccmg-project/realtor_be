@@ -4,13 +4,13 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 
 class ClientBase(BaseModel):
     full_name: str = Field(..., max_length=255)
     phone: str | None = Field(default=None, max_length=30)
-    email: str | None = Field(default=None, max_length=255)
+    email: EmailStr | None = None
     customer_type: str = Field(default="buyer", max_length=50)
     goal_type: str = Field(default="buy", max_length=50)
     budget_min: float | None = Field(default=None, ge=0)
@@ -34,7 +34,7 @@ class ClientCreate(ClientBase):
 class ClientUpdate(BaseModel):
     full_name: str | None = Field(default=None, max_length=255)
     phone: str | None = Field(default=None, max_length=30)
-    email: str | None = Field(default=None, max_length=255)
+    email: EmailStr | None = None
     customer_type: str | None = Field(default=None, max_length=50)
     goal_type: str | None = Field(default=None, max_length=50)
     budget_min: float | None = Field(default=None, ge=0)
@@ -49,10 +49,6 @@ class ClientUpdate(BaseModel):
         if self.budget_min is not None and self.budget_max is not None and self.budget_min > self.budget_max:
             raise ValueError("budget_min cannot be greater than budget_max")
         return self
-
-
-class ClientStatusUpdate(BaseModel):
-    status: Literal["new", "qualified", "contacted", "closed", "archived"]
 
 
 class ClientResponse(ClientBase):
@@ -74,12 +70,14 @@ class ClientListResponse(BaseModel):
 
 
 class ClientListFilters(BaseModel):
-    status: str | None = None
+    status: Literal["new", "qualified", "contacted", "closed", "archived"] | None = None
     keyword: str | None = None
     phone: str | None = None
-    email: str | None = None
+    email: EmailStr | None = None
     limit: int = Field(default=20, ge=1, le=100)
     offset: int = Field(default=0, ge=0)
+    sort_by: Literal["created_at", "updated_at", "full_name"] = "created_at"
+    sort_order: Literal["asc", "desc"] = "desc"
 
 
 class ClientSentListingResponse(BaseModel):

@@ -37,9 +37,9 @@ class ClientDatabaseService(DatabaseService):
         stmt = scope_to_tenant(stmt, Client, tenant_id)
         return self.session.scalars(stmt.limit(1)).first()
 
-    def list_by_broker(
+    def list_clients(
         self,
-        broker_user_id: int,
+        broker_user_id: int | None,
         tenant_id: int,
         status: str | None = None,
         keyword: str | None = None,
@@ -47,9 +47,14 @@ class ClientDatabaseService(DatabaseService):
         email: str | None = None,
         limit: int = 50,
         offset: int = 0,
+        sort_by: str = "created_at",
+        sort_order: str = "desc",
     ) -> tuple[list[Client], int]:
-        stmt = select(Client).where(Client.broker_user_id == broker_user_id, Client.deleted_at.is_(None))
-        count_stmt = select(func.count()).select_from(Client).where(Client.broker_user_id == broker_user_id, Client.deleted_at.is_(None))
+        stmt = select(Client).where(Client.deleted_at.is_(None))
+        count_stmt = select(func.count()).select_from(Client).where(Client.deleted_at.is_(None))
+        if broker_user_id is not None:
+            stmt = stmt.where(Client.broker_user_id == broker_user_id)
+            count_stmt = count_stmt.where(Client.broker_user_id == broker_user_id)
         stmt = scope_to_tenant(stmt, Client, tenant_id)
         count_stmt = scope_to_tenant(count_stmt, Client, tenant_id)
 
@@ -69,7 +74,16 @@ class ClientDatabaseService(DatabaseService):
             count_stmt = count_stmt.where(Client.email.ilike(f"%{email}%"))
 
         total = self.session.scalar(count_stmt) or 0
-        items = list(self.session.scalars(stmt.order_by(Client.created_at.desc()).offset(offset).limit(limit)).all())
+        sort_column = {
+            "created_at": Client.created_at,
+            "updated_at": Client.updated_at,
+            "full_name": Client.full_name,
+        }.get(sort_by, Client.created_at)
+        if sort_order.lower() == "asc":
+            sort_expr = sort_column.asc()
+        else:
+            sort_expr = sort_column.desc()
+        items = list(self.session.scalars(stmt.order_by(sort_expr).offset(offset).limit(limit)).all())
         return items, total
 
     def soft_delete(self, client: Client) -> Client:

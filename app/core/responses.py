@@ -20,6 +20,18 @@ class BaseResponse(BaseModel, Generic[T]):
     data: T | None = None
 
 
+def _json_safe(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, tuple):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, (str, int, float, bool)) or value is None:
+        return value
+    return str(value)
+
+
 def api_error_response(status_code: int, message: str, *, details: Any | None = None) -> JSONResponse:
     payload: dict[str, Any] = {
         "success": False,
@@ -27,7 +39,7 @@ def api_error_response(status_code: int, message: str, *, details: Any | None = 
         "message": message,
     }
     if details is not None:
-        payload["details"] = details
+        payload["details"] = _json_safe(details)
     return JSONResponse(status_code=status_code, content=payload)
 
 
