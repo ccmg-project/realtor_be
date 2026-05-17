@@ -616,6 +616,8 @@ Các API dưới đây **đang được inventory theo hướng tương lai**, n
 
 - Xem danh sách listing đã gửi cho client
 - Kiểm tra một listing đã từng được gửi hay chưa
+- Gắn / bỏ listing khỏi client
+- Lấy client context để reuse cho search/chat
 
 #### API đã có
 
@@ -625,6 +627,14 @@ Các API dưới đây **đang được inventory theo hướng tương lai**, n
     - `offset` mặc định `0`
 - `GET /clients/{clientId}/listings/{listingId}`
   - trả về object boolean `already_sent`
+- `POST /clients/{clientId}/listings/{listingId}`
+  - query params:
+    - `message` tuỳ chọn để lưu lời nhắn kèm listing
+  - trả về `client_listing_id` và trạng thái `already_linked`
+- `DELETE /clients/{clientId}/listings/{listingId}`
+  - xoá quan hệ sent/shared listing khỏi client
+- `GET /clients/{clientId}/context`
+  - trả về `summary`, `preference_json`, `interaction_json`, `recent_listings`
 
 #### Ví dụ response cho check đã gửi
 
@@ -639,21 +649,59 @@ Các API dưới đây **đang được inventory theo hướng tương lai**, n
 }
 ```
 
+#### Ví dụ response cho link listing
+
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "message": "Success",
+  "data": {
+    "already_linked": true,
+    "client_listing_id": 77
+  }
+}
+```
+
+#### Ví dụ response cho client context
+
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "message": "Success",
+  "data": {
+    "summary": "Client summary",
+    "preference_json": {
+      "district": "Thu Duc"
+    },
+    "interaction_json": {
+      "events": []
+    },
+    "recent_listings": []
+  }
+}
+```
+
 #### Ghi chú cho FE
 
 - Đây là phần rất hữu ích khi build màn “gửi listing cho khách”
 - FE có thể gọi `GET /clients/{clientId}/listings/{listingId}` để disable nút gửi lại nếu đã gửi trước đó
+- Dùng `POST /clients/{clientId}/listings/{listingId}` để tạo quan hệ gửi/chia sẻ listing cho client
+- Dùng `DELETE /clients/{clientId}/listings/{listingId}` để gỡ quan hệ nếu người dùng xoá nhầm
+- `GET /clients/{clientId}/context` nên dùng khi search/chat cần client profile + preference + interaction + recent listings trong một lần gọi
 - Danh sách listing đã gửi nên dùng `GET /clients/{clientId}/listings`
 
 ### 7.3 Các endpoint chưa thấy trong router hiện tại
 
 Các API dưới đây vẫn đang nằm trong inventory nghiệp vụ, nhưng **chưa thấy implement trong router hiện tại**:
 
-- summary client: `GET /clients/{id}/summary`
-- notes/timeline: `GET /clients/{id}/notes`, `POST /clients/{id}/notes`, `PATCH /clients/{id}/notes/{noteId}`, `DELETE /clients/{id}/notes/{noteId}`, `GET /clients/{id}/activities`
-- preference: `GET /clients/{id}/preferences`, `PATCH /clients/{id}/preferences`, `POST /clients/{id}/preferences/tags`, `DELETE /clients/{id}/preferences/tags/{tag}`
+- summary client riêng: `GET /clients/{id}/summary`
+- notes CRUD riêng: `GET /clients/{id}/notes`, `POST /clients/{id}/notes`, `PATCH /clients/{id}/notes/{noteId}`, `DELETE /clients/{id}/notes/{noteId}`
+- activities feed riêng: `GET /clients/{id}/activities`
+- preference CRUD riêng: `GET /clients/{id}/preferences`, `PATCH /clients/{id}/preferences`, `POST /clients/{id}/preferences/tags`, `DELETE /clients/{id}/preferences/tags/{tag}`
 - status riêng: `PATCH /clients/{id}/status`
-- thao tác gửi listing theo CRUD đầy đủ: `POST /clients/{id}/listings`, `PATCH /clients/{id}/listings/{clientListingId}`, `DELETE /clients/{id}/listings/{clientListingId}`
+- thao tác gửi listing theo CRUD đầy đủ: `PATCH /clients/{id}/listings/{clientListingId}`
 
 > FE chỉ nên tích hợp các route đã có bên trên. Các route chưa implement nên xem như backlog hoặc cần xác nhận lại với backend.
 

@@ -101,18 +101,42 @@ class ClientDatabaseService(DatabaseService):
         limit: int = 50,
         offset: int = 0,
     ) -> list[ClientListing]:
-        stmt = select(ClientListing).where(ClientListing.client_id == client_id).order_by(ClientListing.created_at.desc()).offset(offset).limit(limit)
+        stmt = (
+            select(ClientListing)
+            .where(ClientListing.client_id == client_id)
+            .order_by(ClientListing.created_at.desc())
+            .offset(offset)
+            .limit(limit)
+        )
         stmt = scope_to_tenant(stmt, ClientListing, tenant_id)
         return list(self.session.scalars(stmt).all())
 
-    def already_sent(self, client_id: int, listing_id: int, tenant_id: int | None = None) -> bool:
+    def get_sent_listing(self, client_id: int, listing_id: int, tenant_id: int | None = None) -> ClientListing | None:
         stmt = select(ClientListing).where(
             ClientListing.client_id == client_id,
             ClientListing.listing_id == listing_id,
         )
         if tenant_id is not None:
             stmt = scope_to_tenant(stmt, ClientListing, tenant_id)
-        return self.session.scalars(stmt.limit(1)).first() is not None
+        return self.session.scalars(stmt.limit(1)).first()
+
+    def create_sent_listing(self, data: dict) -> ClientListing:
+        relation = ClientListing(**data)
+        self.session.add(relation)
+        self.flush()
+        return relation
+
+    def delete_sent_listing(self, relation: ClientListing) -> None:
+        self.session.delete(relation)
+        self.flush()
+
+    def already_sent(self, client_id: int, listing_id: int, tenant_id: int | None = None) -> bool:
+        return self.get_sent_listing(client_id=client_id, listing_id=listing_id, tenant_id=tenant_id) is not None
+
+    def list_recent_clients_for_listing(self, listing_id: int, tenant_id: int, limit: int = 50, offset: int = 0) -> list[ClientListing]:
+        stmt = select(ClientListing).where(ClientListing.listing_id == listing_id).order_by(ClientListing.created_at.desc()).offset(offset).limit(limit)
+        stmt = scope_to_tenant(stmt, ClientListing, tenant_id)
+        return list(self.session.scalars(stmt).all())
 
     def append_interaction(self, client: Client, event: dict) -> Client:
         interaction_json = client.interaction_json or {}

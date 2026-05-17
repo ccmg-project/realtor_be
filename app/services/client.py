@@ -10,8 +10,15 @@ from app.models.client import Client, ClientListing
 from app.models.user import User
 from app.repositories.audit_repository import AuditDatabaseService, build_audit_db
 from app.repositories.client_repository import ClientDatabaseService, build_client_db
-from app.schemas.client import ClientCreate, ClientInteractionCreate, ClientListFilters, ClientUpdate
-from app.security.exceptions import ClientForbiddenError, ClientNotFoundError, ClientValidationError
+from app.schemas.client import (
+    ClientContextResponse,
+    ClientCreate,
+    ClientInteractionCreate,
+    ClientListFilters,
+    ClientSentListingResponse,
+    ClientUpdate,
+)
+from app.security.exceptions import ClientForbiddenError, ClientNotFoundError, ClientValidationError, ListingNotFoundError
 
 
 class ClientService:
@@ -115,6 +122,55 @@ class ClientService:
         client = self.get_client(current_user, client_id)
         self._enforce_ownership(current_user, client)
         return self.db.already_sent(client_id=client.id, listing_id=listing_id, tenant_id=current_user.tenant_id)
+
+    def link_listing(self, current_user: User, client_id: int, listing_id: int, message: str | None = None) -> ClientListing:
+        from app.repositories.listing_repository import build_listing_db
+
+        client = self.get_client(current_user, client_id)
+        self._enforce_ownership(current_user, client)
+
+        listing_db = build_listing_db(self.db.session)
+        listing = listing_db.find_active_by_id(listing_id, current_user.tenant_id)
+        if not listing:
+            raise ListingNotFoundError(listing_id)
+
+        existing = self.db.get_sent_listing(client_id=client.id, listing_id=listing_id, tenant_id=current_user.tenant_id)
+        if existing:
+            return existing
+
+        relation = self.db.create_sent_listing(
+            {
+                "tenant_id": current_user.tenant_id,
+                "client_id": client.id,
+                "listing_id": listing.id,
+                "broker_user_id": current_user.id,
+                "message": message,
+                "status": "sent",
+            }
+        )
+        self.db.commit()
+        self.db.refresh(relation)
+        return relation
+
+    def unlink_listing(self, current_user: User, client_id: int, listing_id: int) -> None:
+        client = self.get_client(current_user, client_id)
+        self._enforce_ownership(current_user, client)
+        relation = self.db.get_sent_listing(client_id=client.id, listing_id=listing_id, tenant_id=current_user.tenant_id)
+        if not relation:
+            raise ClientNotFoundError(listing_id)
+        self.db.delete_sent_listing(relation)
+        self.db.commit()
+
+    def get_client_context(self, current_user: User, client_id: int, recent_limit: int = 5) -> ClientContextResponse:
+        client = self.get_client(current_user, client_id)
+        self._enforce_ownership(current_user, client)
+        recent_listings = self.db.list_sent_listings(client_id=client.id, tenant_id=current_user.tenant_id, limit=recent_limit, offset=0)
+        return ClientContextResponse(
+            summary=client.summary,
+            preference_json=client.preference_json or {},
+            interaction_json=client.interaction_json or {},
+            recent_listings=[ClientSentListingResponse.model_validate(item) for item in recent_listings],
+        )
 
     def append_interaction(self, current_user: User, client_id: int, data: ClientInteractionCreate) -> Client:
         client = self.get_client(current_user, client_id)

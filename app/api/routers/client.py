@@ -8,10 +8,12 @@ from app.api.dependencies.tenant import get_tenant_context
 from app.core.responses import BaseResponse
 from app.models.user import User
 from app.schemas.client import (
+    ClientContextResponse,
     ClientCreate,
     ClientInteractionCreate,
     ClientListFilters,
     ClientListResponse,
+    ClientListingLinkResponse,
     ClientResponse,
     ClientSentListingResponse,
     ClientTimelineResponse,
@@ -72,6 +74,38 @@ def already_sent_to_client(
     service: ClientService = Depends(get_client_service),
 ) -> BaseResponse[dict[str, bool]]:
     return BaseResponse(data={"already_sent": service.already_sent(current_user, client_id, listing_id)})
+
+
+@client_router.post("/{client_id}/listings/{listing_id}", response_model=BaseResponse[ClientListingLinkResponse], summary="Link listing to client")
+def link_listing_to_client(
+    client_id: int,
+    listing_id: int,
+    message: str | None = None,
+    current_user: User = Depends(permission_guard("client", "update")),
+    service: ClientService = Depends(get_client_service),
+) -> BaseResponse[ClientListingLinkResponse]:
+    relation = service.link_listing(current_user, client_id, listing_id, message=message)
+    return BaseResponse(data=ClientListingLinkResponse(already_linked=True, client_listing_id=relation.id))
+
+
+@client_router.delete("/{client_id}/listings/{listing_id}", response_model=BaseResponse[dict[str, bool]], summary="Unlink listing from client")
+def unlink_listing_from_client(
+    client_id: int,
+    listing_id: int,
+    current_user: User = Depends(permission_guard("client", "update")),
+    service: ClientService = Depends(get_client_service),
+) -> BaseResponse[dict[str, bool]]:
+    service.unlink_listing(current_user, client_id, listing_id)
+    return BaseResponse(data={"deleted": True})
+
+
+@client_router.get("/{client_id}/context", response_model=BaseResponse[ClientContextResponse], summary="Get client context for search/chat")
+def get_client_context(
+    client_id: int,
+    current_user: User = Depends(permission_guard("client", "read")),
+    service: ClientService = Depends(get_client_service),
+) -> BaseResponse[ClientContextResponse]:
+    return BaseResponse(data=service.get_client_context(current_user, client_id))
 
 
 @client_router.get("/{client_id}/timeline", response_model=BaseResponse[ClientTimelineResponse], summary="Get client interaction timeline")

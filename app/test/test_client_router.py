@@ -95,6 +95,23 @@ class FakeClientService:
         self.calls.append(("already-sent", (current_user, client_id, listing_id), {}))
         return True
 
+    def link_listing(self, current_user: User, client_id: int, listing_id: int, message: str | None = None):
+        self.calls.append(("link-listing", (current_user, client_id, listing_id), {"message": message}))
+        return SimpleNamespace(id=77)
+
+    def unlink_listing(self, current_user: User, client_id: int, listing_id: int):
+        self.calls.append(("unlink-listing", (current_user, client_id, listing_id), {}))
+        return None
+
+    def get_client_context(self, current_user: User, client_id: int, recent_limit: int = 5):
+        self.calls.append(("get-context", (current_user, client_id), {"recent_limit": recent_limit}))
+        return SimpleNamespace(
+            summary="Client summary",
+            preference_json={"district": "Thu Duc"},
+            interaction_json={"events": []},
+            recent_listings=[FakeClientListing(id=21)],
+        )
+
     def append_interaction(self, current_user: User, client_id: int, payload: ClientInteractionCreate):
         self.calls.append(("append-interaction", (current_user, client_id, payload), {}))
         return FakeClient(
@@ -210,6 +227,18 @@ class RealClientService(FakeClientService):
 
     def list_sent_listings(self, current_user: User, client_id: int, limit: int = 50, offset: int = 0):
         return self.real.list_sent_listings(current_user, client_id, limit, offset)
+
+    def already_sent(self, current_user: User, client_id: int, listing_id: int):
+        return self.real.already_sent(current_user, client_id, listing_id)
+
+    def link_listing(self, current_user: User, client_id: int, listing_id: int, message: str | None = None):
+        return self.real.link_listing(current_user, client_id, listing_id, message)
+
+    def unlink_listing(self, current_user: User, client_id: int, listing_id: int):
+        return self.real.unlink_listing(current_user, client_id, listing_id)
+
+    def get_client_context(self, current_user: User, client_id: int, recent_limit: int = 5):
+        return self.real.get_client_context(current_user, client_id, recent_limit)
 
     def append_interaction(self, current_user: User, client_id: int, payload: ClientInteractionCreate):
         return self.real.append_interaction(current_user, client_id, payload)
@@ -399,6 +428,50 @@ def test_already_sent_success():
     assert body["success"] is True
     assert body["data"]["already_sent"] is True
     assert service.calls[0][0] == "already-sent"
+
+
+def test_link_listing_to_client_success():
+    service = FakeClientService()
+    client = client_with_overrides(service=service)
+
+    response = client.post("/api/v1/clients/123/listings/10?message=Sent%20for%20review")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["already_linked"] is True
+    assert body["data"]["client_listing_id"] == 77
+    assert service.calls[0][0] == "link-listing"
+    assert service.calls[0][1][1] == 123
+    assert service.calls[0][1][2] == 10
+    assert service.calls[0][2]["message"] == "Sent for review"
+
+
+def test_unlink_listing_from_client_success():
+    service = FakeClientService()
+    client = client_with_overrides(service=service)
+
+    response = client.delete("/api/v1/clients/123/listings/10")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["deleted"] is True
+    assert service.calls[0][0] == "unlink-listing"
+
+
+def test_get_client_context_success():
+    service = FakeClientService()
+    client = client_with_overrides(service=service)
+
+    response = client.get("/api/v1/clients/123/context")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["summary"] == "Client summary"
+    assert len(body["data"]["recent_listings"]) == 1
+    assert service.calls[0][0] == "get-context"
 
 
 def test_create_client_rejects_invalid_status_from_schema():

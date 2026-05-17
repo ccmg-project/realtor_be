@@ -32,7 +32,7 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 - [x] TASK 4.1 — Thiết kế model và service cho clients
 - [x] TASK 4.2 — Xây dựng API CRUD clients
 - [x] TASK 4.3 — Bổ sung activity log và interaction notes cho clients
-- [ ] TASK 4.4 — Chuẩn hóa liên kết clients với listings và search
+- [x] TASK 4.4 — Chuẩn hóa liên kết clients với listings và search
 
 ---
 
@@ -344,13 +344,13 @@ Cho phép broker cập nhật `interaction_json` và lưu lại lịch sử tư�
 
 ### Checklist theo dõi
 
-- [ ] Chốt mô hình liên kết client-listing MVP theo `client_listings`
-- [ ] Tận dụng `preference_json` / `interaction_json` cho preference và context
-- [ ] Implement helper gắn / bỏ listing đã gửi cho client
-- [ ] Chuẩn hóa API hoặc response include relation nếu cần
-- [ ] Tích hợp helper đọc client summary cho search/chat
-- [ ] Đảm bảo relation bị scope theo tenant
-- [ ] Review quyền truy cập các data liên quan
+- [x] Chốt mô hình liên kết client-listing MVP theo `client_listings`
+- [x] Tận dụng `preference_json` / `interaction_json` cho preference và context
+- [x] Implement helper gắn / bỏ listing đã gửi cho client
+- [x] Chuẩn hóa API hoặc response include relation nếu cần
+- [x] Tích hợp helper đọc client summary cho search/chat
+- [x] Đảm bảo relation bị scope theo tenant
+- [x] Review quyền truy cập các data liên quan
 
 ### Implementation notes
 
@@ -379,6 +379,7 @@ Cho phép broker cập nhật `interaction_json` và lưu lại lịch sử tư�
    - Đã hoàn thành MVP: append timeline vào `clients.interaction_json.events`, thêm endpoint write/read, seed dữ liệu mẫu, và test router.
    - Còn lại cho tương lai: nếu UI cần màn note riêng hoặc history CRUD đầy đủ thì mở task mới, không coi đây là blocker của TASK 4.3.
 4. TASK 4.4 — Chuẩn hóa liên kết clients với listings và search
+   - Đã hoàn thành MVP: link/unlink `client_listings`, client context read model, router endpoints, và test coverage.
 
 ---
 

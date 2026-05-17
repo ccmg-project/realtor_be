@@ -252,6 +252,113 @@ Bản làm việc hiện tại đang nằm trong `docs/` để dễ tiếp tục
 
 - Plan design đủ để bắt đầu implement sau khi chốt UI/API expectation cuối cùng.
 
+## TASK 4 - Clients / CRM Epic 4
+
+### TASK 4.4 — Chuẩn hóa liên kết clients với listings và search
+
+### Mục tiêu
+
+Định nghĩa cách clients gắn với listings quan tâm, nhu cầu mua / thuê, hoặc các quan hệ dữ liệu cần thiết để search và chat có thể dùng lại một cách nhất quán.
+
+### Phạm vi công việc
+
+- Xác định kiểu liên kết MVP giữa client và listing theo schema hiện có:
+  - `client_listings` để lưu listing broker đã gửi/chia sẻ cho client
+  - `preference_json` để lưu preference liên quan loại BĐS, khu vực, ngân sách
+  - `interaction_json` để lưu tín hiệu follow-up hoặc ghi chú ngắn
+- Chuẩn hóa contract đọc dữ liệu liên kết:
+  - client detail có thể trả các listing liên quan qua `client_listings`
+  - listing detail có thể xem các client quan tâm nếu policy cho phép
+- Chuẩn hóa cách truyền context cho search/chat:
+  - client profile summary
+  - nhu cầu và filter ưu tiên từ `preference_json`
+  - lịch sử tương tác gần nhất từ `interaction_json`
+- Xác định rule quyền truy cập:
+  - chỉ người có quyền mới xem quan hệ client-listing
+  - tenant scoping bắt buộc
+- Chuẩn bị helper cho search shortlist sau này mà không làm lệch scope MVP.
+
+### Output mong đợi
+
+- Client có thể gắn với listing quan tâm hoặc preference cơ bản.
+- Search/chat có thể dùng lại client context mà không cần query custom rời rạc.
+- Liên kết dữ liệu rõ ràng, dễ mở rộng.
+
+### Acceptance criteria
+
+- Có thể lưu và đọc quan hệ client-listing ở mức MVP.
+- Quan hệ giữa client và listing luôn bị scope theo tenant.
+- Client detail trả về preference / listing interest nếu được phép.
+- Không phải sửa lớn architecture khi mở rộng sang search/chat.
+
+### Checklist theo dõi
+
+- [x] Chốt mô hình liên kết client-listing MVP theo `client_listings`
+- [x] Tận dụng `preference_json` / `interaction_json` cho preference và context
+- [x] Implement helper gắn / bỏ listing đã gửi cho client
+- [x] Chuẩn hóa API hoặc response include relation nếu cần
+- [x] Tích hợp helper đọc client summary cho search/chat
+- [x] Đảm bảo relation bị scope theo tenant
+- [x] Review quyền truy cập các data liên quan
+
+### Implementation notes
+
+- Không nên làm recommendation engine trong Epic 4; chỉ cần lưu liên kết và preference.
+- Ưu tiên tái sử dụng `client_listings`, `preference_json`, và `interaction_json` thay vì thêm bảng mới.
+- Ưu tiên contract đọc ổn định hơn là tối ưu mô hình ngay từ đầu.
+
+### Dependencies
+
+- TASK 4.1, 4.2, 4.3
+- Listings contract từ Epic 3
+- Auth/tenant context từ Epic 2
+
+### Trạng thái
+
+- TASK 4.4: hoàn tất
+- Đã chuẩn hóa link/unlink listing, client context cho search/chat, và test coverage
+
+### Plan triển khai đề xuất
+
+1. Chốt contract MVP cho client-listing relation
+   - dùng `client_listings` làm nguồn quan hệ duy nhất
+   - xác định read model nào cần trả trong client detail
+   - xác định write model nào cần thêm vào client service
+
+2. Rà soát lớp dữ liệu hiện có
+   - `ClientDatabaseService`: đã có `list_sent_listings`, `already_sent`, nhưng chưa có helper tạo/xóa relation
+   - `ClientService`: đã có ownership/tenant guard, phù hợp để đặt logic link/unlink
+   - `ListingDatabaseService`: chỉ cần read-side support cho listing-centric view nếu scope MVP yêu cầu
+   - `SearchDatabaseService`: cần helper đọc client context, chưa cần write logic mới
+
+3. Thiết kế API tối thiểu
+   - `POST /clients/{client_id}/listings/{listing_id}` để link listing sent/shared cho client
+   - `DELETE /clients/{client_id}/listings/{listing_id}` để bỏ liên kết nếu UI cần
+   - giữ `GET /clients/{client_id}/listings` và `GET /clients/{client_id}/listings/{listing_id}` làm read-path hiện có
+   - nếu cần context cho search/chat, thêm helper service thay vì thêm router mới
+
+4. Chuẩn hóa context cho search/chat
+   - xây helper trả `summary`, `preference_json`, `interaction_json.events`, và sent listings gần nhất
+   - dùng helper này ở search/chat khi cần gợi ý shortlist hoặc build prompt context
+   - tránh tạo search engine mới trong Epic 4
+
+5. Kiểm tra quyền và tenant scoping
+   - broker chỉ thao tác trên client của mình
+   - tenant admin/super admin có thể đọc theo policy hiện có
+   - mọi query relation đều phải lọc theo tenant
+
+6. Bổ sung test và seed nếu cần
+   - test link/unlink listing
+   - test duplicate link / missing relation / tenant scope
+   - seed sample relation nếu muốn demo UI nhanh
+
+### Ghi chú codebase cần bổ sung
+
+- Thêm helper trong `ClientDatabaseService` để tạo/xóa `client_listings` thay vì chỉ đọc.
+- Có thể cần một response schema nhỏ cho relation write result nếu UI cần xác nhận trạng thái.
+- Nếu search/chat sẽ đọc client context thường xuyên, nên thêm 1 method service tập trung để đóng gói context thay vì để router tự ghép dữ liệu.
+- Cần kiểm tra `listing_id` thuộc cùng tenant trước khi tạo relation để tránh cross-tenant link.
+
 ## TASK 3 - Listings domain Epic 3
 
 ### Trạng thái tổng hợp

@@ -116,3 +116,15 @@ class ClientInteractionCreate(BaseModel):
     type: ClientInteractionType
     content: str = Field(..., min_length=1, max_length=5000)
     metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class ClientListingLinkResponse(BaseModel):
+    already_linked: bool
+    client_listing_id: int | None = None
+
+
+class ClientContextResponse(BaseModel):
+    summary: str | None = None
+    preference_json: dict[str, Any] = Field(default_factory=dict)
+    interaction_json: dict[str, Any] = Field(default_factory=dict)
+    recent_listings: list[ClientSentListingResponse] = Field(default_factory=list)

@@ -223,6 +223,69 @@ Kỳ vọng:
 - `200 OK`
 - response có `already_sent: true|false`
 
+### 8. `POST /api/v1/clients/{client_id}/listings/{listing_id}`
+
+Dùng tốt nhất với:
+- `tenantadmin@realtor.ai`
+- `broker@realtor.ai`
+
+Mục tiêu: gắn một listing vào client khi broker gửi/chia sẻ listing đó.
+
+Query param tùy chọn:
+- `message` để lưu lời nhắn kèm listing
+
+Test case:
+- link listing hợp lệ cho client thuộc cùng tenant
+- thử link lại cùng cặp client/listing đã tồn tại
+- thử link listing không thuộc tenant hiện tại
+- thử link client không thuộc quyền sở hữu của broker
+
+Kỳ vọng:
+- tạo mới → `200 OK`
+- đã tồn tại → vẫn trả `200 OK` và báo đã link sẵn
+- sai tenant / sai ownership → `403 Forbidden` hoặc `404 Not Found` theo policy hiện có
+
+### 9. `DELETE /api/v1/clients/{client_id}/listings/{listing_id}`
+
+Dùng tốt nhất với:
+- `tenantadmin@realtor.ai`
+- `broker@realtor.ai`
+
+Mục tiêu: bỏ liên kết listing khỏi client.
+
+Test case:
+- unlink relation đã tồn tại
+- thử unlink relation chưa tồn tại
+- thử unlink client không thuộc quyền sở hữu của broker
+
+Kỳ vọng:
+- hợp lệ → `200 OK`
+- không tìm thấy relation → `404 Not Found`
+- sai ownership / tenant → `403 Forbidden` hoặc `404 Not Found` theo policy hiện có
+
+### 10. `GET /api/v1/clients/{client_id}/context`
+
+Dùng tốt nhất với:
+- `tenantadmin@realtor.ai`
+- `broker@realtor.ai`
+
+Mục tiêu: lấy context chuẩn cho search/chat từ client.
+
+Dữ liệu kỳ vọng trong response:
+- `summary`
+- `preference_json`
+- `interaction_json`
+- `recent_listings`
+
+Test case:
+- client có summary và preference
+- client có interaction history
+- client có listing đã gửi gần đây
+
+Kỳ vọng:
+- `200 OK`
+- response trả đủ context để dùng lại cho search/chat
+
 ## Các case RBAC / tenant nên test
 
 ### Với `tenantadmin@realtor.ai`

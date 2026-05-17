@@ -64,8 +64,17 @@ This folder holds planning notes for the project-wide MVP documentation and impl
 
 ### Implementation gaps found in code
 
-- `app/services/client.py` has no helper for loading / mutating `interaction_json` safely, so the append logic would need to be added there.
-- `app/repositories/client_repository.py` currently only supports CRUD and sent-listing reads; it has no method for interaction updates or history queries.
-- `app/repositories/audit_repository.py` has `log_activity(...)`, but it currently instantiates `ActivityLog` with `meta_json`, which does not match the `metadata` column in `docs/database/schema.sql` and `app/models/audit.py`.
-- `app/models/audit.py` defines `ActivityLog.meta_data = mapped_column("metadata", JSONB, ...)`, so the repository should write to `meta_data`/`metadata` consistently or it will fail at runtime.
-- The current router `/clients` would only need one or two extra endpoints for MVP; avoid creating a full notes subsystem unless a product screen requires separate note management.
+- `app/services/client.py` now exposes client CRUD, sent-listing helpers, relation link/unlink, and interaction timeline access.
+- `app/repositories/client_repository.py` now supports CRUD, sent-listing reads, relation create/remove, and interaction JSON append/read helpers.
+- There is still no dedicated repository/service for `client_listings`, but TASK 4.4 does not need one for MVP because the existing client service owns the workflow.
+- Search domain currently stores `search_queries` and `search_feedback`, but there is no client-context builder outside the client service; `get_client_context(...)` now covers the MVP case.
+- `app/api/routers/client.py` now exposes the relation write helpers and the client context endpoint alongside the existing listing read endpoints.
+- The current design matches the Epic 4 direction of reusing `client_listings`, `preference_json`, and `interaction_json`, so the main work for TASK 4.4 is complete for MVP.
+
+### TASK 4.4 verification notes
+
+- Added service methods to link and unlink `client_listings`.
+- Added `GET /clients/{client_id}/context` for search/chat reuse.
+- Added router tests for link/unlink/context and kept the existing CRUD/listing tests passing.
+- Verified with `python -m pytest -q app/test/test_client_router.py` → `44 passed`.
+- Remaining work for future epic expansion: richer search/chat integration and any listing-centric reverse lookup endpoint, if product later asks for it.
