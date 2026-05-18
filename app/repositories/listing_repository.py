@@ -54,15 +54,26 @@ class ListingDatabaseService(DatabaseService):
         self,
         tenant_id: int,
         status: str | None = None,
-        keyword: str | None = None,
         min_price: float | None = None,
         max_price: float | None = None,
         min_area: float | None = None,
         max_area: float | None = None,
         property_type: str | None = None,
         listing_type: str | None = None,
+        location_json: dict[str, str] | None = None,
+        tag: str | None = None,
+        min_front: float | None = None,
+        max_front: float | None = None,
+        min_room: int | None = None,
+        max_room: int | None = None,
+        min_toilet: int | None = None,
+        max_toilet: int | None = None,
+        min_floor: int | None = None,
+        max_floor: int | None = None,
         limit: int = 50,
         offset: int = 0,
+        sort_by: str = "created_at",
+        sort_order: str = "desc",
     ) -> tuple[list[Listing], int]:
         stmt = select(Listing).where(Listing.deleted_at.is_(None))
         count_stmt = select(func.count()).select_from(Listing).where(Listing.deleted_at.is_(None))
@@ -72,11 +83,6 @@ class ListingDatabaseService(DatabaseService):
         if status:
             stmt = stmt.where(Listing.status == status)
             count_stmt = count_stmt.where(Listing.status == status)
-        if keyword:
-            keyword_filter = f"%{keyword}%"
-            keyword_clause = (Listing.title.ilike(keyword_filter)) | (Listing.address_text.ilike(keyword_filter))
-            stmt = stmt.where(keyword_clause)
-            count_stmt = count_stmt.where(keyword_clause)
         if min_price is not None:
             stmt = stmt.where(Listing.price >= min_price)
             count_stmt = count_stmt.where(Listing.price >= min_price)
@@ -95,9 +101,50 @@ class ListingDatabaseService(DatabaseService):
         if listing_type:
             stmt = stmt.where(Listing.listing_type == listing_type)
             count_stmt = count_stmt.where(Listing.listing_type == listing_type)
+        if location_json:
+            for key, value in location_json.items():
+                stmt = stmt.where(Listing.location_json[key].astext == value)
+                count_stmt = count_stmt.where(Listing.location_json[key].astext == value)
+        if tag:
+            stmt = stmt.where(Listing.tags.contains([tag]))
+            count_stmt = count_stmt.where(Listing.tags.contains([tag]))
+
+        # Attributes filtering
+        from sqlalchemy import Numeric, Integer
+        if min_front is not None:
+            stmt = stmt.where(Listing.attributes["front"].astext.cast(Numeric) >= min_front)
+            count_stmt = count_stmt.where(Listing.attributes["front"].astext.cast(Numeric) >= min_front)
+        if max_front is not None:
+            stmt = stmt.where(Listing.attributes["front"].astext.cast(Numeric) <= max_front)
+            count_stmt = count_stmt.where(Listing.attributes["front"].astext.cast(Numeric) <= max_front)
+        if min_room is not None:
+            stmt = stmt.where(Listing.attributes["room"].astext.cast(Integer) >= min_room)
+            count_stmt = count_stmt.where(Listing.attributes["room"].astext.cast(Integer) >= min_room)
+        if max_room is not None:
+            stmt = stmt.where(Listing.attributes["room"].astext.cast(Integer) <= max_room)
+            count_stmt = count_stmt.where(Listing.attributes["room"].astext.cast(Integer) <= max_room)
+        if min_toilet is not None:
+            stmt = stmt.where(Listing.attributes["toilet"].astext.cast(Integer) >= min_toilet)
+            count_stmt = count_stmt.where(Listing.attributes["toilet"].astext.cast(Integer) >= min_toilet)
+        if max_toilet is not None:
+            stmt = stmt.where(Listing.attributes["toilet"].astext.cast(Integer) <= max_toilet)
+            count_stmt = count_stmt.where(Listing.attributes["toilet"].astext.cast(Integer) <= max_toilet)
+        if min_floor is not None:
+            stmt = stmt.where(Listing.attributes["floor"].astext.cast(Integer) >= min_floor)
+            count_stmt = count_stmt.where(Listing.attributes["floor"].astext.cast(Integer) >= min_floor)
+        if max_floor is not None:
+            stmt = stmt.where(Listing.attributes["floor"].astext.cast(Integer) <= max_floor)
+            count_stmt = count_stmt.where(Listing.attributes["floor"].astext.cast(Integer) <= max_floor)
+
+        # Sorting
+        sort_column = getattr(Listing, sort_by, Listing.created_at)
+        if sort_order == "desc":
+            sort_column = sort_column.desc()
+        else:
+            sort_column = sort_column.asc()
 
         total = self.session.scalar(count_stmt) or 0
-        items = list(self.session.scalars(stmt.order_by(Listing.created_at.desc()).offset(offset).limit(limit)).all())
+        items = list(self.session.scalars(stmt.order_by(sort_column).offset(offset).limit(limit)).all())
         return items, total
 
     def soft_delete(self, listing: Listing) -> Listing:

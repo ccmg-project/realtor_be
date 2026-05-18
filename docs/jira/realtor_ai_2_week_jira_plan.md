@@ -210,11 +210,11 @@ Cho phép ghi chú hoặc lưu interaction summary để broker theo dõi lịch
 
 ## Epic 5 — Search & retrieval flow
 
-**Epic goal:** Có luồng tìm kiếm hoạt động tốt để phục vụ user nghiệp vụ và làm nền cho AI chat.
+**Epic goal:** Có luồng tìm kiếm hoạt động tốt để phục vụ user nghiệp vụ và làm nền cho AI chat. Epic này sẽ đi theo hướng `query_text` -> LLM trích xuất filter -> query DB, tức là LLM không search trực tiếp mà chuyển `query_text` thành các field filter của `Listing` trước khi service query dữ liệu.
 
 ### TASK 5.1 — Xây dựng search service và query model
 **Description:**
-Thiết kế tầng search để chuẩn hóa input query, bộ lọc, và cách trả kết quả cho listings/clients theo đúng MVP.
+Thiết kế tầng search để chuẩn hóa input query, bộ lọc, và cách trả kết quả cho listings/clients theo đúng MVP. Task này là nền cho luồng `query_text` -> LLM -> filter JSON -> query DB, nên schema/filter contract phải sẵn sàng cho bước trích xuất LLM sau này.
 
 **Output:**
 - Search service
@@ -223,7 +223,7 @@ Thiết kế tầng search để chuẩn hóa input query, bộ lọc, và cách
 
 ### TASK 5.2 — Tạo API search chính cho listings
 **Description:**
-Triển khai endpoint tìm kiếm listings với các filter cơ bản, tối ưu cho luồng sử dụng thực tế của broker.
+Triển khai endpoint tìm kiếm listings với các filter cơ bản, tối ưu cho luồng sử dụng thực tế của broker. API này sẽ nhận `query_text` và filter đã chuẩn hóa từ LLM parser (giai đoạn sau) rồi query DB.
 
 **Output:**
 - Search endpoint
@@ -390,3 +390,7 @@ Nếu bạn muốn, mình có thể chuyển tiếp file này sang một format 
 - `Epic / Story / Sub-task`
 - có `Priority`, `Estimate`, `Assignee`, `Acceptance Criteria`
 - hoặc xuất thành CSV để import trực tiếp vào Jira
+
+## Epic 5 note
+
+Epic 5 sẽ dùng hướng `query_text` -> LLM trích xuất filter -> query DB. Khi làm các task liên quan đến LLM về sau, hãy nhớ nối tiếp từ contract search/filter của Epic 5 thay vì tạo một luồng search riêng.
