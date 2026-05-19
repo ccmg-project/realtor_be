@@ -709,27 +709,28 @@ Các API dưới đây vẫn đang nằm trong inventory nghiệp vụ, nhưng *
 
 ## 8. Search / AI Search
 
-> Router hiện tại trong `app/api/routers/search.py` mới chỉ là placeholder để test RBAC, chưa phải bộ search thật.
+> Router hiện tại trong `app/api/routers/search.py` đã có endpoint search listings thật cho MVP.
 >
-> FE nên coi nhóm này là **chưa hoàn thiện** nếu muốn tích hợp tính năng search thực.
+> FE nên coi `POST /search` là API chính để tìm listings theo query/filter chuẩn hóa.
 
 ### 8.1 Endpoint hiện có trong router
 
 #### API đã có
 
-- `GET /search`
 - `POST /search`
+- `POST /search/feedback`
 
 #### Chức năng thực tế hiện tại
 
-- `GET /search` trả message test quyền `search:read`
-- `POST /search` trả message test quyền `search:create`
+- `POST /search` nhận `SearchRequest` gồm `query_text` + filter và trả về danh sách listing đã phân trang
+- `POST /search/feedback` ghi nhận feedback cơ bản cho một search query
 
 #### Ghi chú cho FE
 
-- Hai endpoint này **chưa** phải search listing thật
-- Nếu FE gọi lúc này, chỉ nên dùng cho smoke test hoặc kiểm tra RBAC
-- Chưa có response data để render danh sách listing
+- `POST /search` là endpoint search listing thật trong MVP
+- Response đã có `items`, `total`, `limit`, `offset`, `query_text`, `applied_filters`
+- `POST /search/feedback` hiện là phần phụ trợ, có thể dùng sau khi có search query id
+- Chưa có `GET /search` như endpoint chính; không nên phụ thuộc vào route này cho UI search thật
 
 ### 8.2 Các endpoint search trong inventory cũ
 
@@ -972,7 +973,7 @@ Các route dưới đây đang được mô tả theo nghiệp vụ tương lai,
 - [x] User / profile (DONE)
 - [x] Listing CRUD (DONE)
 - [x] Client CRUD (PLACEHOLDER - RBAC READY)
-- [x] Search filter / AI search (PLACEHOLDER - RBAC READY)
+- [x] Search filter / AI search (DONE - `POST /search` is live)
 - [x] Chat session / message / summary (PLACEHOLDER - RBAC READY)
 - [x] Healthcheck (DONE)
 

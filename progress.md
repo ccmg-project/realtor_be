@@ -1,15 +1,8 @@
 # Progress log
 
-## 2026-05-16
-- Started TASK 3.4 planning session for listing audit trail.
-- Read Epic 3 detailed plan, docs guide, task plan, api inventory, listing service/repository, and audit repository/model.
-- Confirmed audit domain already exists via `AuditLog` ORM and `AuditDatabaseService`.
-- Chose best-effort audit semantics and excluded import row-level audit from this phase.
-- Implemented audit hooks in `app/services/listing.py` for create, update, status change, and delete.
-- Added audit snapshot helpers and wired `build_audit_db` into the service dependency.
-- Added real-db API tests under `app/test/test_listing_audit_real.py` using seeded tenant admin credentials.
-- Debugged failing real-db tests from terminal output:
-  - adjusted assertions for non-standard error response shape on 422/403
-  - fixed cross-tenant fixture to use an actual second tenant instead of invalid hardcoded tenant_id
-- Updated Epic 3 plan and task plan to mark TASK 3.4 as done enough for MVP.
-- Next: switch focus to the next Epic 3 task or remaining backlog item.
+## 2026-05-19
+- Started TASK 5.3 planning for Epic 5 search logging/feedback.
+- Read the required planning context: `docs/jira/realtor_ai_epic5_detailed_plan.md`, `docs/plan/docs_guide.md`, `docs/plan/task_plan.md`, `docs/plan/findings.md`, `app/models/search.py`, `app/repositories/search_repository.py`, `app/api/routers/search.py`, `app/services/search.py`, `app/schemas/search.py`, and `app/repositories/listing_repository.py`.
+- Confirmed that `SearchDatabaseService` already exposes `save_query(...)`, `save_feedback(...)`, and `list_by_broker(...)`.
+- Confirmed that `SearchService.search_listings(...)` already writes query logs best-effort for `SearchRequest` payloads.
+- Updated `task_plan.md` to focus TASK 5.3 on logging contract, service hooks, and verification.

@@ -1,76 +1,41 @@
-# Findings — TASK 3.4 Audit trail cho thay đổi listings
+# Findings
 
-## Context reviewed
+## Current focus
 
-- Epic 3 detailed plan defines TASK 3.4 as audit trail synchronization for listing changes.
-- API inventory confirms listing change operations should be observable and that audit logs are a first-class MVP capability.
-- Current codebase already has a dedicated audit domain:
-  - `app/models/audit.py` defines `AuditLog` and `ActivityLog`
-  - `app/repositories/audit_repository.py` defines `AuditDatabaseService`
+TASK 5.3 is about logging search query and feedback for Epic 5, not changing the main search contract. The MVP goal is `search flow -> best-effort query log -> optional feedback log` with tenant-safe persistence.
 
-## Current codebase observations
+## Search logging codebase review
 
-- `app/services/listing.py` is the central mutation layer and already contains these write operations:
-  - `create_listing`
-  - `update_listing`
-  - `update_listing_status`
-  - `delete_listing`
-  - import paths (`import_listings`, `import_listings_from_excel`, `_import_row`) that may also mutate listings, but are out of scope for per-row audit in this phase.
-- `AuditDatabaseService.log_action(...)` already accepts everything required for listing audit:
-  - `action`
-  - `resource_type`
-  - `resource_id`
-  - `tenant_id`
-  - `actor_user_id`
-  - `before`
-  - `after`
+### What already exists
 
-## Finalized implementation direction
+- `app/models/search.py` already defines `SearchQuery` and `SearchFeedback` ORM models.
+- `app/repositories/search_repository.py` already exposes `save_query(...)`, `list_by_broker(...)`, and `save_feedback(...)`.
+- `app/services/search.py` already has best-effort query logging inside `_write_query_log(...)` when the payload is `SearchRequest`.
+- `app/api/routers/search.py` already exposes a `/search/feedback` route, though it is currently thin and directly calls the repository through the service dependency.
+- `app/schemas/search.py` already carries normalized filters, query text, and optional context fields that can be stored in logs.
 
-- Reuse `AuditDatabaseService` directly from listing service.
-- Keep the router thin; no audit logic in router.
-- Use compact snapshots instead of full ORM dumps to keep audit rows readable.
-- Use a small helper to normalize listing state into JSON-safe audit payloads.
-- Best-effort audit semantics:
-  - if the audit write fails, do not block the main listing write path
-  - capture the failure in progress notes / logs for later follow-up
+### Current behavior observed
 
-## Finalized event taxonomy
+- Search query logging is best-effort and does not block the search response if persistence fails.
+- The current query log stores normalized filters via `parsed_filters`, which aligns with the Epic 5 guidance better than storing raw keyword text alone.
+- Feedback logging currently happens in the router flow rather than through a dedicated service method, so the separation of concerns is not fully clean yet.
+- `list_by_broker(...)` already provides a minimal history query path for broker + tenant scoped search logs.
 
-- `listing.created`
-- `listing.updated`
-- `listing.status_changed`
-- `listing.deleted`
+## Gap analysis for TASK 5.3
 
-## Finalized payload shape
+- The core persistence models and repository methods already exist, so the remaining work is mostly contract alignment and wiring.
+- The biggest likely gap is a cleaner service-level API for feedback logging, so the router does not contain persistence logic directly.
+- Another gap to verify is whether the current feedback payload should be expanded or constrained to the MVP event types described in the plan.
+- It is still unclear whether query history needs a dedicated endpoint now or whether the repository method is enough for later UI/admin usage.
 
-Each audit record should minimally include:
+## Risks / open questions
 
-- `tenant_id`
-- `actor_user_id`
-- `resource_type = "listing"`
-- `resource_id`
-- `action`
-- `before` snapshot
-- `after` snapshot
+- Whether feedback should be routed through `SearchService` or stay as a minimal endpoint wrapper.
+- Whether the current route should validate `feedback_type` against a fixed enum of MVP values.
+- Whether additional query history response shaping is needed for UI consumption.
 
-Recommended snapshot fields:
+## Implementation note for later
 
-- `id`
-- `tenant_id`
-- `title`
-- `price`
-- `area`
-- `listing_type`
-- `property_type`
-- `status`
-- `address_text`
-- `owner_user_id`
-- `created_by`
-- `updated_by`
-- `deleted_at`
-- `updated_at`
-
-## Open implementation detail to verify while coding
-
-- `app/repositories/audit_repository.py` currently constructs `ActivityLog` with `meta_json=...`, but the ORM model uses `meta_data` mapped to the `metadata` column. If this path is used later, it will need a cleanup. For TASK 3.4 itself, we only need `AuditLog` writes.
+- Keep logging best-effort so search remains reliable even if persistence briefly fails.
+- Keep tenant scoping in the search service/repository layer and avoid logging directly from UI-facing code where possible.
+- Prefer storing structured normalized filter payloads in `parsed_filters`.

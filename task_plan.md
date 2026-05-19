@@ -1,57 +1,57 @@
-# Task plan — Epic 3 / TASK 3.4 Audit trail cho thay đổi listings
+# Task plan — Epic 5 / TASK 5.3 Log search query and search feedback
 
 ## Goal
 
-Đồng bộ audit trail cho lifecycle của listing để có thể truy vết ai đã tạo/sửa/xoá/đổi trạng thái listing nào, khi nào, và thay đổi gì. Ưu tiên gắn audit ở service layer, giữ router mỏng, và không làm hỏng flow nghiệp vụ nếu audit ghi lỗi.
+Lên kế hoạch triển khai logging cho search flow của Epic 5: ghi `search_queries`, ghi `search_feedback`, và giữ cho search API chính không bị ảnh hưởng nếu logging phụ thất bại.
 
 ## Scope for this session
 
-- Đọc contract hiện tại của listing service/repository/router và audit layer hiện có.
-- Xác định event audit tối thiểu cho listings.
-- Thiết kế payload audit chuẩn (actor, tenant, resource, action, before/after).
-- Bổ sung hook audit vào service create/update/status/delete.
-- Nếu import listing cũng cần audit, xác định cách ghi nhận tối thiểu.
-- Cập nhật findings và progress sau mỗi bước.
+- Rà soát code search/listing hiện tại để xác định gap so với TASK 5.3.
+- Chốt event tối thiểu cần log và payload chuẩn hóa cho query/feedback.
+- Xác định điểm gắn hook ở service/endpoint nào là hợp lý nhất.
+- Kiểm tra truy vấn history theo broker/tenant nếu cần cho MVP.
+- Ghi lại những thay đổi cần bổ sung ở router/service/repository/schema nếu task được implement sau.
+- Cập nhật findings/progress sau khi nghiên cứu.
 
 ## Current hypotheses
 
-- Codebase đã có `AuditLog` ORM và `AuditDatabaseService` có thể tái sử dụng.
-- Listing service hiện là nơi phù hợp nhất để emit audit events.
-- MVP nên ghi audit đồng bộ trong cùng transaction nếu đơn giản, nhưng cần fail-safe: audit lỗi không nên kéo sập nghiệp vụ chính trừ khi schema/rule bắt buộc.
+- `SearchDatabaseService` đã có `save_query(...)`, `save_feedback(...)`, và `list_by_broker(...)`, nên phần lớn work là wiring và contract alignment.
+- `SearchService.search_listings(...)` đã có chỗ best-effort log query khi nhận `SearchRequest`, nhưng feedback flow hiện còn mỏng và có thể cần service method riêng để tránh logic nằm ở router.
+- Logging nên lưu object normalized filters thay vì keyword thô, để dữ liệu `parsed_filters` hữu ích cho debugging và thống kê sau này.
+- Nếu task này chỉ là MVP, ưu tiên best-effort logging, không để failure của log làm hỏng search flow chính.
 
 ## Phases
 
-### Phase 1 — Research and contract review [complete]
-- Read listing model/repository/service/router, audit model/repository, and API inventory.
-- Confirm existing audit helpers and current list of listing mutations.
-- Identify the minimum audit events and required payload fields.
+### Phase 1 — Research current logging surface [in_progress]
+- Read search router/service/schema/repository and search query/feedback models.
+- Compare current implementation with Epic 5 / TASK 5.3 plan.
+- Identify exact gap: missing feedback endpoint, missing service hook, payload mismatch, or history query gap.
 
-### Phase 2 — Design audit integration [complete]
-- Define audit actions and payload mapping for each listing mutation.
-- Decide sync vs fail-safe behavior for audit persistence.
-- Decide whether import creates audit events per row or per job.
+### Phase 2 — Design logging contract [pending]
+- Decide which events are mandatory for MVP.
+- Define `SearchQuery` payload fields and `SearchFeedback` payload fields.
+- Decide whether feedback should be a router endpoint, a service method, or both.
+- Confirm error-handling policy for logging failures.
 
-### Phase 3 — Implement audit hooks [complete]
-- Add audit writes to create/update/status/delete flows.
-- Reuse existing audit repository/service where possible.
-- Ensure tenant/actor/resource metadata is always populated.
+### Phase 3 — Implementation plan [pending]
+- List the files that will need edits if we implement TASK 5.3.
+- Note any schema/service helper additions needed for logging or history retrieval.
+- Capture risk around tenant scope, null query context, and duplicate logs.
 
-### Phase 4 — Verify and document [complete]
-- Run lint/read diagnostics for edited files.
-- Record findings and progress.
-- Summarize scope, behavior, and any trade-offs.
+### Phase 4 — Verification plan [pending]
+- Decide how to validate query logging, feedback logging, and history retrieval.
+- Record target tests and smoke checks.
+- Update progress log with the final implementation checklist.
 
 ## Decisions log
 
-- Use the simplest audit contract that still supports debugging and traceability.
-- Keep audit logic in service layer, not router.
-- Prefer reusing existing audit repository/service instead of introducing a new abstraction.
-- Best-effort audit semantics: audit failure does not block listing write flow in MVP.
-- Do not instrument import row-level audit in this phase; keep scope to CRUD/status mutations.
-- TASK 3.4 is marked **done đủ dùng MVP**.
+- Use `SearchDatabaseService` as the persistence layer for logs and feedback.
+- Keep tenant scope enforcement in service logic.
+- Prefer minimal API surface and best-effort logging for MVP.
+- Search query logs should store normalized filter JSON, not just raw text.
 
 ## Risks / unknowns
 
-- Whether `AuditDatabaseService` is already wired consistently with the project session helpers.
-- Whether audit should be best-effort or transactional with the main listing write.
-- Whether there is an existing audit query surface we should align with for listing events.
+- The current feedback route may not match the intended product contract for Epic 5.
+- `SearchService.search_listings(...)` currently accepts both `SearchRequest` and `SearchFilters`; we need to confirm how much context should be persisted for each path.
+- The listing/search flow may need a small schema or service change if feedback should reference query IDs from the main search response.

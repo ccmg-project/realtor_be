@@ -239,13 +239,13 @@ Triển khai endpoint tìm kiếm listings với các filter cơ bản, tối ư
 
 ### Checklist theo dõi
 
-- [ ] Thay placeholder router search bằng endpoint thực
-- [ ] Tạo schema request/response cho search listings
-- [ ] Implement search listings với pagination/filter/sort
-- [ ] Gắn permission guard rõ ràng cho từng endpoint
-- [ ] Đảm bảo mọi query search scope theo tenant
-- [ ] Chuẩn hóa response lỗi cho invalid query / forbidden / tenant missing
-- [ ] Cập nhật test router cho các luồng search chính
+- [x] Thay placeholder router search bằng endpoint thực
+- [x] Tạo schema request/response cho search listings
+- [x] Implement search listings với pagination/filter/sort
+- [x] Gắn permission guard rõ ràng cho từng endpoint
+- [x] Đảm bảo mọi query search scope theo tenant
+- [x] Chuẩn hóa response lỗi cho invalid query / forbidden / tenant missing
+- [x] Cập nhật test router cho các luồng search chính
 
 ### Implementation notes
 
@@ -274,7 +274,7 @@ Lưu lại truy vấn tìm kiếm và các tín hiệu phản hồi tối thiể
 
 - Xác định các event tối thiểu cần lưu:
   - search query đã thực thi
-  - listing được user chọn / phản hồi
+  - listing được user chọn / phản hồi,
   - feedback type cơ bản như `click`, `save`, `dismiss`, `not_relevant` nếu product cần
 - Dùng đúng schema hiện có:
   - `search_queries`
