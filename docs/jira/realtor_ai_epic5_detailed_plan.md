@@ -35,9 +35,12 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 **Checklist tổng Epic 5:**
 
 - [x] TASK 5.1 — Xây dựng search service và query model
-- [ ] TASK 5.2 — Tạo API search chính cho listings
+- [x] TASK 5.2 — Tạo API search chính cho listings
 - [x] TASK 5.3 — Log search query và search feedback
-- [ ] TASK 5.4 — Chuẩn hóa data access cho search source
+- [x] TASK 5.4 — Chuẩn hóa data access cho search source
+
+> Epic 5 đã được rà soát trên codebase hiện tại và không còn task nào cần tick thêm cho MVP.
+> TASK 5.4 đã được review và không cần thêm thay đổi code mới: search đã đọc dữ liệu qua repository, router đã thin, và read-model đã đủ dùng.
 
 ---
 

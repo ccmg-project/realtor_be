@@ -25,7 +25,7 @@ This folder holds planning notes for the project-wide MVP documentation and impl
 
 ### Current code state
 
-- `app/models/client.py` already has `interaction_json` on `clients` and the `client_listings` relation for sent listings.
+- `app/models/client.py` already has `interaction_json` on the `clients` table and the `client_listings` relation for sent listings.
 - `app/services/client.py` already writes best-effort `audit_logs` through `AuditDatabaseService` on create/update/delete.
 - `app/repositories/audit_repository.py` already supports `log_action(...)` and `log_activity(...)`, but there is no client-specific activity history API yet.
 - `app/api/routers/client.py` currently exposes CRUD + sent-listing helpers only; there are no note/timeline endpoints.
@@ -78,3 +78,35 @@ This folder holds planning notes for the project-wide MVP documentation and impl
 - Added router tests for link/unlink/context and kept the existing CRUD/listing tests passing.
 - Verified with `python -m pytest -q app/test/test_client_router.py` → `44 passed`.
 - Remaining work for future epic expansion: richer search/chat integration and any listing-centric reverse lookup endpoint, if product later asks for it.
+
+## TASK 5.4 research notes
+
+### Current code state
+
+- `app/repositories/listing_repository.py` is already the primary read source for search results through `list_by_tenant(...)`.
+- `app/services/search.py` already routes all search reads through `ListingDatabaseService`; it does not query ORM directly.
+- `app/schemas/search.py` already defines a compact read-model via `SearchResultItem` with `from_attributes=True`.
+- `app/api/routers/search.py` remains thin and only delegates to the service.
+- `app/repositories/search_repository.py` only handles logs/feedback and is not used as a search source.
+
+### Gaps to close for TASK 5.4
+
+- Confirm whether the existing `SearchResultItem` is enough as the reusable read-model for Epic 6.
+- Decide whether to extract a small mapping helper for `Listing -> SearchResultItem` to avoid repeating `model_validate(...)` patterns later.
+- Verify that all search paths go through `ListingDatabaseService.list_by_tenant(...)` so tenant scope and soft-delete enforcement remain centralized.
+- Decide whether an explicit search source abstraction is needed now or whether the repository boundary is already sufficient for MVP.
+- If Epic 6 needs reuse across search/chat, define the contract for summary/context objects now even if the implementation stays small.
+
+### Recommended implementation direction
+
+- Keep `ListingDatabaseService` as the authoritative search source for MVP.
+- Keep the router thin and preserve service-layer orchestration.
+- Prefer a small helper/DTO rather than a large abstraction unless a concrete second source appears.
+- Keep soft-delete and tenant scoping enforced in repository/service logic, not in the router.
+
+### Early conclusion
+
+- The current codebase already satisfies most of TASK 5.4’s goals.
+- The main work is likely design/contract clarification, not large code changes.
+- If implementation is needed, it will probably be limited to a small mapper/helper and possibly a dedicated read-model module for search reuse.
+- Epic 4 and Epic 5 are now synchronized in the Jira plan as completed for the MVP scope.

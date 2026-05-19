@@ -1,67 +1,70 @@
-# Task plan — Epic 5 / TASK 5.3 Log search query and search feedback
+# Task plan — Epic 4/5 sync and completion check
 
 ## Goal
 
-Lên kế hoạch triển khai logging cho search flow của Epic 5: ghi `search_queries`, ghi `search_feedback`, và giữ cho search API chính không bị ảnh hưởng nếu logging phụ thất bại.
+Rà soát Epic 4 và Epic 5 để xác nhận task nào đã hoàn thành nhưng chưa được tick trong Jira, rồi đồng bộ lại trạng thái cho đúng với codebase hiện tại.
 
 ## Scope for this session
 
-- Rà soát code search/listing hiện tại để xác định gap so với TASK 5.3.
-- Chốt event tối thiểu cần log và payload chuẩn hóa cho query/feedback.
-- Xác định điểm gắn hook ở service/endpoint nào là hợp lý nhất.
-- Kiểm tra truy vấn history theo broker/tenant nếu cần cho MVP.
-- Ghi lại những thay đổi cần bổ sung ở router/service/repository/schema nếu task được implement sau.
-- Cập nhật findings/progress sau khi nghiên cứu.
+- Rà soát toàn bộ Epic 4 và 5 để tìm task đã xong nhưng Jira chưa tick.
+- Đồng bộ lại checkbox Jira cho đúng trạng thái thực tế của codebase.
+- Cập nhật planning files để phản ánh Epic 4/5 đã hoàn thành cho MVP.
 
 ## Research notes so far
 
-- `POST /search` là endpoint search chính cho MVP; `POST /search/feedback` là route phụ trợ hiện có.
-- Query logging đã có best-effort hook trong `SearchService.search_listings(...)`, nhưng chỉ chạy khi payload là `SearchRequest`.
-- Feedback logging hiện còn nằm ở router, nên nếu implement thật sẽ nên chuyển vào `SearchService` để giữ logic thống nhất.
-- `SearchDatabaseService.list_by_broker(...)` đã đủ cho history tối thiểu theo broker + tenant.
-- Payload query nên giữ `query_text`, `parsed_filters`, `intent`, `client_id`, `session_id`, tenant id, broker id.
-- Payload feedback nên giữ `search_query_id`, `listing_id`, `feedback_type`, tenant id; validate type tối thiểu nếu product wants it.
+- Epic 4 checklist đã trùng với trạng thái codebase hiện tại: CRUD clients, interaction/timeline, client-listing linkage, client context.
+- Epic 5 checklist cũng trùng với trạng thái codebase hiện tại: search service, search API, logging/feedback, search source normalization.
+- `ListingDatabaseService.list_by_tenant(...)` đang là nguồn query listings chính cho MVP.
+- `SearchService.search_listings(...)` hiện đã gọi repository để đọc listings, không query ORM trực tiếp.
+- `SearchResultItem` đã là DTO read-model gọn và có `from_attributes=True`, đủ để map từ `Listing` sang response.
+- `search` router hiện chỉ gọi service, nên giữ được lớp thin theo yêu cầu task.
+- `SearchDatabaseService` chỉ nên phục vụ logs/feedback, không nên trở thành source kết quả search.
+- Kết luận hiện tại: không thấy gap code nào bắt buộc phải sửa thêm cho Epic 4/5 ở mức MVP.
 
 ## Current hypotheses
 
-- `SearchDatabaseService` đã có `save_query(...)`, `save_feedback(...)`, và `list_by_broker(...)`, nên phần lớn work là wiring và contract alignment.
-- `SearchService.search_listings(...)` đã có chỗ best-effort log query khi nhận `SearchRequest`, nhưng feedback flow hiện còn mỏng và nên được đẩy vào service method riêng để tránh logic nằm ở router.
-- Logging nên lưu object normalized filters thay vì keyword thô, để dữ liệu `parsed_filters` hữu ích cho debugging và thống kê sau này.
-- MVP event tối thiểu chỉ cần query executed + feedback submitted; chưa cần impression/dwell/ranking telemetry.
-- Nếu task này chỉ là MVP, ưu tiên best-effort logging, không để failure của log làm hỏng search flow chính.
+- TASK 5.4 nhiều khả năng không cần thay đổi lớn ở router, mà chủ yếu là chuẩn hóa contract và tách rõ read-model/mapping.
+- Có thể cần một helper map listing -> search result để tránh rải `SearchResultItem.model_validate(...)` vào nhiều nơi khi Epic 6 tái sử dụng.
+- Search source contract nên tập trung vào fields ổn định như `id`, `title`, `price`, `area`, `listing_type`, `property_type`, `status`, `address_text`, `created_at`, `updated_at`, `deleted_at`.
+- Tenant scoping và soft-delete đã được enforce ở `ListingDatabaseService.list_by_tenant(...)`, nhưng cần xác nhận mọi path search đều đi qua method này.
+- Nếu Epic 6 sẽ dùng lại read-model, nên chuẩn bị một DTO/transformer rõ ràng hơn là phụ thuộc trực tiếp vào ORM entity.
 
 ## Phases
 
-### Phase 1 — Research current logging surface [in_progress]
-- Read search router/service/schema/repository and search query/feedback models.
-- Compare current implementation with Epic 5 / TASK 5.3 plan.
-- Identify exact gap: missing feedback endpoint, missing service hook, payload mismatch, or history query gap.
+### Phase 1 — Research current data access surface [completed]
+- Read search router/service/schema/repository and listing repository/model.
+- Compare current implementation with Epic 4/5 plans.
+- Identify exact gap: missing abstraction, missing helper mapping, or unwanted coupling.
+- Result: no mandatory code change needed for MVP.
 
-### Phase 2 — Design logging contract [pending]
-- Decide which events are mandatory for MVP.
-- Define `SearchQuery` payload fields and `SearchFeedback` payload fields.
-- Decide whether feedback should be a router endpoint, a service method, or both.
-- Confirm error-handling policy for logging failures.
+### Phase 2 — Design search source contract [completed]
+- Decide the minimum read-model fields and ownership of the mapping helper.
+- Confirm whether `SearchResultItem` is sufficient or should be split into a dedicated domain DTO.
+- Define how Epic 6 should reuse the search source contract.
+- Result: current contract is already acceptable for MVP; no split needed now.
 
-### Phase 3 — Implementation plan [pending]
-- List the files that will need edits if we implement TASK 5.3.
-- Note any schema/service helper additions needed for logging or history retrieval.
-- Capture risk around tenant scope, null query context, and duplicate logs.
+### Phase 3 — Implementation plan [completed]
+- List the files that would need edits if Epic 4/5 still required work.
+- Note any repository/service helper additions needed for mapping or source abstraction.
+- Capture risk around tenant scope, soft-delete, and future ranking/filter changes.
+- Result: no implementation required for current Epic 4/5 MVP.
 
-### Phase 4 — Verification plan [pending]
-- Decide how to validate query logging, feedback logging, and history retrieval.
+### Phase 4 — Verification plan [completed]
+- Decide how to validate search source contract and read-model consistency.
 - Record target tests and smoke checks.
 - Update progress log with the final implementation checklist.
+- Result: verification is a review-only confirmation; no code test changes were necessary.
 
 ## Decisions log
 
-- Use `SearchDatabaseService` as the persistence layer for logs and feedback.
-- Keep tenant scope enforcement in service logic.
-- Prefer minimal API surface and best-effort logging for MVP.
-- Search query logs should store normalized filter JSON, not just raw text.
+- Use `ListingDatabaseService` as the primary source for listings search results.
+- Keep search router thin; do not move data-access logic into the router.
+- Prefer a small read-model/DTO for search results so Epic 6 can reuse it.
+- Ensure soft-delete and tenant scope stay enforced in repository/service layer.
+- Epic 4 and Epic 5 do not require additional code changes right now.
 
 ## Risks / unknowns
 
-- The current feedback route may not match the intended product contract for Epic 5.
-- `SearchService.search_listings(...)` currently accepts both `SearchRequest` and `SearchFilters`; we need to confirm how much context should be persisted for each path.
-- The listing/search flow may need a small schema or service change if feedback should reference query IDs from the main search response.
+- Some future search use cases may need enrichment from `ClientDatabaseService`, but Epic 5 should not broaden scope prematurely.
+- If ranking or multi-source retrieval is added later, the current `list_by_tenant(...)` contract may need an additional abstraction layer.
+- For current Epic 4/5 MVP, none of the above blocks completion.

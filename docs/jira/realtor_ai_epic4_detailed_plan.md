@@ -34,6 +34,8 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 - [x] TASK 4.3 — Bổ sung activity log và interaction notes cho clients
 - [x] TASK 4.4 — Chuẩn hóa liên kết clients với listings và search
 
+> Epic 4 đã được rà soát trên codebase hiện tại và không còn task nào cần tick thêm cho MVP.
+
 ---
 
 ## Epic 4 — Core domain: Clients / CRM
@@ -380,6 +382,11 @@ Cho phép broker cập nhật `interaction_json` và lưu lại lịch sử tư�
    - Còn lại cho tương lai: nếu UI cần màn note riêng hoặc history CRUD đầy đủ thì mở task mới, không coi đây là blocker của TASK 4.3.
 4. TASK 4.4 — Chuẩn hóa liên kết clients với listings và search
    - Đã hoàn thành MVP: link/unlink `client_listings`, client context read model, router endpoints, và test coverage.
+
+### Epic 4 completion note
+
+- Codebase hiện tại đã đáp ứng đầy đủ Epic 4 cho phạm vi MVP.
+- Không có task Epic 4 nào còn thiếu checklist sau lần rà soát này.
 
 ---
 
