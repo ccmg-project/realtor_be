@@ -6,7 +6,14 @@ from fastapi import Depends
 from app.models.user import User
 from app.repositories.listing_repository import ListingDatabaseService, build_listing_db
 from app.repositories.search_repository import SearchDatabaseService, build_search_db
-from app.schemas.search import SearchFilters, SearchRequest, SearchResult, SearchResultItem
+from app.schemas.search import (
+    SearchFeedbackRequest,
+    SearchFeedbackResult,
+    SearchFilters,
+    SearchRequest,
+    SearchResult,
+    SearchResultItem,
+)
 from app.security.exceptions import ListingForbiddenError
 
 
@@ -47,8 +54,9 @@ class SearchService:
             sort_order=filters["sort_order"],
         )
 
+        search_query_id = None
         if self.search_db is not None and isinstance(payload, SearchRequest):
-            self._write_query_log(current_user, payload, filters)
+            search_query_id = self._write_query_log(current_user, payload, filters)
 
         return SearchResult(
             items=[SearchResultItem.model_validate(item) for item in items],
@@ -56,12 +64,29 @@ class SearchService:
             limit=filters["limit"],
             offset=filters["offset"],
             query_text=query_text,
+            search_query_id=search_query_id,
             applied_filters=filters,
         )
 
-    def _write_query_log(self, current_user: User, payload: SearchRequest, filters: dict[str, object]) -> None:
+    def log_feedback(self, current_user: User, payload: SearchFeedbackRequest) -> SearchFeedbackResult:
+        self._ensure_tenant_scope(current_user)
+        if self.search_db is None:
+            return SearchFeedbackResult(saved=0)
         try:
-            self.search_db.save_query(  # type: ignore[union-attr]
+            self.search_db.save_feedback(
+                tenant_id=current_user.tenant_id,
+                search_query_id=payload.search_query_id,
+                listing_id=payload.listing_id,
+                feedback_type=payload.feedback_type,
+            )
+            return SearchFeedbackResult(saved=1)
+        except Exception:  # noqa: BLE001
+            # Search feedback logging is best-effort in MVP.
+            return SearchFeedbackResult(saved=0)
+
+    def _write_query_log(self, current_user: User, payload: SearchRequest, filters: dict[str, object]) -> int | None:
+        try:
+            query = self.search_db.save_query(  # type: ignore[union-attr]
                 tenant_id=current_user.tenant_id,
                 broker_user_id=current_user.id,
                 query_text=payload.query_text,
@@ -70,9 +95,10 @@ class SearchService:
                 client_id=payload.client_id,
                 session_id=payload.session_id,
             )
+            return query.id
         except Exception:  # noqa: BLE001
             # Search query logging is best-effort in MVP.
-            pass
+            return None
 
     def _normalize_payload(self, payload: SearchRequest | SearchFilters) -> tuple[str, dict[str, object]]:
         if isinstance(payload, SearchRequest):

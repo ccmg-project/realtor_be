@@ -36,7 +36,7 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 
 - [x] TASK 5.1 — Xây dựng search service và query model
 - [ ] TASK 5.2 — Tạo API search chính cho listings
-- [ ] TASK 5.3 — Log search query và search feedback
+- [x] TASK 5.3 — Log search query và search feedback
 - [ ] TASK 5.4 — Chuẩn hóa data access cho search source
 
 ---
@@ -320,13 +320,28 @@ Lưu lại truy vấn tìm kiếm và các tín hiệu phản hồi tối thiể
 
 ### Checklist theo dõi
 
-- [ ] Xác định event và feedback type tối thiểu cho MVP
-- [ ] Chuẩn hóa payload `SearchQuery` / `SearchFeedback`
-- [ ] Gắn hook lưu query vào search service
-- [ ] Gắn hook lưu feedback vào service hoặc endpoint phù hợp
-- [ ] Chuẩn hóa handling khi logging thất bại
-- [ ] Kiểm tra truy vấn history theo broker/tenant
-- [ ] Đảm bảo log gắn đúng tenant và actor
+- [x] Xác định event và feedback type tối thiểu cho MVP
+- [x] Chuẩn hóa payload `SearchQuery` / `SearchFeedback`
+- [x] Gắn hook lưu query vào search service
+- [x] Gắn hook lưu feedback vào service hoặc endpoint phù hợp
+- [x] Chuẩn hóa handling khi logging thất bại
+- [x] Kiểm tra truy vấn history theo broker/tenant
+- [x] Đảm bảo log gắn đúng tenant và actor
+
+### Checklist thực thi theo phiên
+
+- [x] Đọc lại `app/services/search.py`, `app/api/routers/search.py`, `app/repositories/search_repository.py`, `app/schemas/search.py` trước khi sửa
+- [x] Thêm method service cho feedback logging để router không chứa persistence logic
+- [x] Giữ query logging best-effort trong service, không làm hỏng search flow chính
+- [x] Chuẩn hóa feedback payload tối thiểu và giới hạn feedback type ở MVP
+- [x] Thêm schema history tối thiểu để phục vụ query history theo broker/tenant
+- [x] Thêm repository helper cho history pagination theo broker/tenant
+- [x] Chuyển feedback route sang service-level logging
+- [x] Kiểm tra/ghi nhận handling `tenant_id` và `broker_user_id` khi log query
+- [x] Kiểm tra/ghi nhận `search_query_id` và `listing_id` khi log feedback
+- [x] Cập nhật lược đồ response của `/search/feedback` nếu cần thiết cho MVP
+- [ ] Chạy lint/test liên quan sau khi sửa
+- [ ] Cập nhật `progress.md` và `findings.md` với kết quả implement
 
 ### Implementation notes
 

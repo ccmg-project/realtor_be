@@ -43,6 +43,7 @@ class FakeSearchService:
             "limit": 20,
             "offset": 0,
             "query_text": "thu duc",
+            "search_query_id": 123,
             "applied_filters": {
                 "status": "active",
                 "listing_type": "sale",
@@ -78,6 +79,10 @@ class FakeSearchService:
     def search_listings(self, current_user: User, payload):
         self.calls.append(("search", (current_user, payload), {}))
         return self.result
+
+    def log_feedback(self, current_user: User, payload):
+        self.calls.append(("feedback", (current_user, payload), {}))
+        return SimpleNamespace(saved=1)
 
 
 class ExceptionRaisingSearchService(FakeSearchService):
@@ -183,20 +188,45 @@ def test_search_listings_post_success():
     body = response.json()
     assert body["success"] is True
     assert body["data"]["total"] == 2
+    assert body["data"]["search_query_id"] == 123
     assert service.calls[0][0] == "search"
+
+
+def test_search_listings_post_returns_query_id_when_service_logs_it():
+    service = FakeSearchService()
+    service.result = {**service.result, "search_query_id": 987}
+    client = client_with_overrides(service=service)
+
+    response = client.post(
+        "/api/v1/search",
+        json={
+            "query_text": "thu duc",
+            "location_json": {"district": "762"},
+            "limit": 20,
+            "offset": 0,
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    assert body["data"]["search_query_id"] == 987
 
 
 def test_search_feedback_success():
     service = FakeSearchService()
     client = client_with_overrides(service=service)
 
-    response = client.post("/api/v1/search/feedback?search_query_id=10&listing_id=11&feedback_type=click")
+    response = client.post(
+        "/api/v1/search/feedback",
+        json={"search_query_id": 10, "listing_id": 11, "feedback_type": "click"},
+    )
 
     assert response.status_code == 200
     body = response.json()
     assert body["success"] is True
     assert body["data"]["saved"] == 1
-    service.search_db.save_feedback.assert_called_once()
+    assert service.calls[0][0] == "feedback"
 
 
 def test_tenant_scope_missing_is_rejected():

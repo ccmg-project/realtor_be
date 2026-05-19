@@ -12,6 +12,11 @@ Ngoài ra còn có endpoint feedback:
 
 - `POST /api/v1/search/feedback`
 
+Lưu ý quan trọng:
+
+- `POST /api/v1/search` hiện trả thêm `search_query_id` trong response
+- ID này dùng trực tiếp cho `POST /api/v1/search/feedback`
+
 ## 2) Cách search hoạt động
 
 Luồng search trong Epic 5 sẽ đi theo hướng sau:
@@ -263,6 +268,13 @@ Endpoint feedback hiện có:
 
 - `POST /api/v1/search/feedback`
 
+Endpoint này dùng để ghi nhận phản hồi của broker sau khi search, ví dụ:
+
+- `click`: click vào một listing trong kết quả search
+- `save`: lưu/quan tâm listing
+- `dismiss`: bỏ qua listing
+- `not_relevant`: kết quả không liên quan
+
 Body mẫu:
 
 ```json
@@ -273,7 +285,43 @@ Body mẫu:
 }
 ```
 
-Có thể đổi `feedback_type` sang giá trị khác theo hệ thống đang dùng, ví dụ `save` hoặc `not_relevant` nếu backend đã chấp nhận.
+Lưu ý:
+
+- `search_query_id` lấy trực tiếp từ response của `POST /api/v1/search`
+- `listing_id` có thể để trống nếu feedback không gắn với listing cụ thể
+- `feedback_type` hiện là enum typed, chỉ nhận một trong các giá trị hợp lệ ở trên
+- Endpoint này ghi log theo kiểu best-effort, nên nếu lưu log lỗi thì search chính không bị ảnh hưởng
+
+### Swagger test nhanh cho feedback
+
+1. Mở Swagger UI của backend, thường là `http://localhost:8000/docs`
+2. Tìm nhóm `search`
+3. Chọn `POST /api/v1/search/feedback`
+4. Bấm `Try it out`
+5. Nhập body mẫu, ví dụ:
+
+```json
+{
+  "search_query_id": 1001,
+  "listing_id": 2002,
+  "feedback_type": "click"
+}
+```
+
+6. Bấm `Execute`
+7. Kiểm tra response:
+   - `200 OK`
+   - `success = true`
+   - `data.saved = 1` nếu log được lưu
+
+### Test flow đúng trong Swagger
+
+Để test feedback đúng nghĩa, nên làm theo thứ tự:
+
+1. Gọi `POST /api/v1/search`
+2. Copy `search_query_id` từ dữ liệu lưu trong DB hoặc từ hệ thống test nếu API sau này trả về ID
+3. Gọi `POST /api/v1/search/feedback` với `search_query_id` đó
+4. Thử đổi `feedback_type` sang `save`, `dismiss`, hoặc `not_relevant` để xác nhận backend chấp nhận enum
 
 ## 8) Những gì nên verify khi test
 

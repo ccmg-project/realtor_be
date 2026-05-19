@@ -83,4 +83,34 @@ class SearchResult(BaseModel):
     limit: int
     offset: int
     query_text: str
+    search_query_id: int | None = None
     applied_filters: dict[str, Any] = Field(default_factory=dict)
+
+
+class SearchFeedbackRequest(BaseModel):
+    search_query_id: int = Field(ge=1)
+    listing_id: int | None = Field(default=None, ge=1)
+    feedback_type: Literal["click", "save", "dismiss", "not_relevant"]
+
+
+class SearchFeedbackResult(BaseModel):
+    saved: int
+
+
+class SearchQueryHistoryItem(BaseModel):
+    id: int
+    tenant_id: int
+    broker_user_id: int
+    query_text: str
+    parsed_filters: dict[str, Any]
+    intent: str | None = None
+    client_id: int | None = None
+    session_id: int | None = None
+    created_at: datetime
+
+
+class SearchQueryHistoryResult(BaseModel):
+    items: list[SearchQueryHistoryItem]
+    total: int
+    limit: int
+    offset: int

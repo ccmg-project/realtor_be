@@ -13,11 +13,21 @@ Lên kế hoạch triển khai logging cho search flow của Epic 5: ghi `search
 - Ghi lại những thay đổi cần bổ sung ở router/service/repository/schema nếu task được implement sau.
 - Cập nhật findings/progress sau khi nghiên cứu.
 
+## Research notes so far
+
+- `POST /search` là endpoint search chính cho MVP; `POST /search/feedback` là route phụ trợ hiện có.
+- Query logging đã có best-effort hook trong `SearchService.search_listings(...)`, nhưng chỉ chạy khi payload là `SearchRequest`.
+- Feedback logging hiện còn nằm ở router, nên nếu implement thật sẽ nên chuyển vào `SearchService` để giữ logic thống nhất.
+- `SearchDatabaseService.list_by_broker(...)` đã đủ cho history tối thiểu theo broker + tenant.
+- Payload query nên giữ `query_text`, `parsed_filters`, `intent`, `client_id`, `session_id`, tenant id, broker id.
+- Payload feedback nên giữ `search_query_id`, `listing_id`, `feedback_type`, tenant id; validate type tối thiểu nếu product wants it.
+
 ## Current hypotheses
 
 - `SearchDatabaseService` đã có `save_query(...)`, `save_feedback(...)`, và `list_by_broker(...)`, nên phần lớn work là wiring và contract alignment.
-- `SearchService.search_listings(...)` đã có chỗ best-effort log query khi nhận `SearchRequest`, nhưng feedback flow hiện còn mỏng và có thể cần service method riêng để tránh logic nằm ở router.
+- `SearchService.search_listings(...)` đã có chỗ best-effort log query khi nhận `SearchRequest`, nhưng feedback flow hiện còn mỏng và nên được đẩy vào service method riêng để tránh logic nằm ở router.
 - Logging nên lưu object normalized filters thay vì keyword thô, để dữ liệu `parsed_filters` hữu ích cho debugging và thống kê sau này.
+- MVP event tối thiểu chỉ cần query executed + feedback submitted; chưa cần impression/dwell/ranking telemetry.
 - Nếu task này chỉ là MVP, ưu tiên best-effort logging, không để failure của log làm hỏng search flow chính.
 
 ## Phases
