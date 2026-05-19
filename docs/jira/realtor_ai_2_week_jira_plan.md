@@ -252,11 +252,14 @@ Làm rõ cách search đọc dữ liệu từ repositories hoặc read-model đ�
 
 ## Epic 6 — Chat orchestration, memory & prompt registry
 
-**Epic goal:** Xây dựng chat có ngữ cảnh đúng kiến trúc FastAPI + LLM + orchestrator.
+**Epic goal:** Triển khai chat có ngữ cảnh cho MVP theo đúng kiến trúc FastAPI + LLM + orchestrator, đồng thời bám sát schema/code hiện tại trong repo.
+
+**Tài liệu triển khai chi tiết:**
+- `docs/jira/realtor_ai_epic6_detailed_plan.md`
 
 ### TASK 6.1 — Tạo chat service và chat session lifecycle
 **Description:**
-Xây dựng luồng tạo phiên chat, lưu message, và quản lý trạng thái hội thoại để hỗ trợ các use case trong MVP.
+Xây dựng luồng tạo phiên chat, lưu message, và quản lý trạng thái hội thoại theo đúng `chat_sessions` và `chat_messages` hiện có để hỗ trợ các use case MVP.
 
 **Output:**
 - Chat session model/service
@@ -265,7 +268,7 @@ Xây dựng luồng tạo phiên chat, lưu message, và quản lý trạng thá
 
 ### TASK 6.2 — Implement orchestrator graph cho chat
 **Description:**
-Tách logic điều phối chat thành orchestrator/graph riêng để xử lý context, memory, và response generation đúng kiến trúc đề xuất.
+Tách logic điều phối chat thành orchestrator/graph riêng để xử lý context, memory, và response generation mà không đẩy logic vào router.
 
 **Output:**
 - Chat graph skeleton
@@ -274,7 +277,7 @@ Tách logic điều phối chat thành orchestrator/graph riêng để xử lý 
 
 ### TASK 6.3 — Thiết kế memory summary và long-term memory flow
 **Description:**
-Cài đặt cơ chế summary hội thoại ngắn hạn và memory dài hạn tách biệt để giữ chat gọn, đúng ý tưởng đã chốt trong plan.
+Cài đặt cơ chế summary hội thoại ngắn hạn và memory dài hạn tách biệt, tận dụng `summary_text` và `context_json` trên `ChatSession` để giữ chat gọn và dễ debug.
 
 **Output:**
 - Summary flow
@@ -283,7 +286,7 @@ Cài đặt cơ chế summary hội thoại ngắn hạn và memory dài hạn t
 
 ### TASK 6.4 — Thiết lập prompt registry và versioning
 **Description:**
-Tổ chức prompt theo version, không hardcode trong service, và chuẩn bị cơ chế thay prompt có thể trace được.
+Tổ chức prompt theo version, tránh hardcode trong service, và chuẩn bị cơ chế trace được prompt version đã dùng cho từng response.
 
 **Output:**
 - Prompt registry
@@ -292,7 +295,7 @@ Tổ chức prompt theo version, không hardcode trong service, và chuẩn bị
 
 ### TASK 6.5 — Ghi audit/telemetry cho chat requests
 **Description:**
-Lưu metadata quan trọng của chat để theo dõi chất lượng, debug prompt, và đối chiếu hành vi hệ thống.
+Lưu metadata quan trọng của chat để theo dõi chất lượng, debug prompt, và đối chiếu hành vi hệ thống, ưu tiên best-effort để không làm hỏng flow chat chính.
 
 **Output:**
 - Chat request logs

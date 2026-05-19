@@ -45,3 +45,19 @@ class ClientForbiddenError(HTTPException):
 class ClientValidationError(HTTPException):
     def __init__(self, detail: str = "Invalid client data"):
         super().__init__(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=detail)
+
+
+class ChatNotFoundError(HTTPException):
+    def __init__(self, session_id: int | None = None):
+        detail = "Chat session not found" if session_id is None else f"Chat session {session_id} not found"
+        super().__init__(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+
+
+class ChatForbiddenError(HTTPException):
+    def __init__(self, detail: str = "You do not have permission to access this chat session"):
+        super().__init__(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+
+
+class ChatValidationError(HTTPException):
+    def __init__(self, detail: str = "Invalid chat data"):
+        super().__init__(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=detail)
