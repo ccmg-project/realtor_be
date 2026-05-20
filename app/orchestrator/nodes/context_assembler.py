@@ -38,7 +38,7 @@ def assemble_search_context(
             **state.extracted_filters
         )
         search_result = search_service.search_listings(user, search_payload)
-        state.search_context = search_result.model_dump()
+        state.search_context = search_result.model_dump(mode="json")
         state.append_trace("context_assembler.search", total=search_result.total)
 
     return state
@@ -54,7 +54,7 @@ def assemble_client_context(
 
     if state.client_id is not None:
         client_context = client_service.get_client_context(user, state.client_id)
-        state.client_context = client_context.model_dump()
+        state.client_context = client_context.model_dump(mode="json")
         state.append_trace("context_assembler.client", client_id=state.client_id)
 
     return state
@@ -70,7 +70,7 @@ def assemble_full_context(
 
     if state.client_id is not None:
         client_context = client_service.get_client_context(user, state.client_id)
-        state.client_context = client_context.model_dump()
+        state.client_context = client_context.model_dump(mode="json")
         state.append_trace("context_assembler.client", client_id=state.client_id)
 
     if state.message_text.strip():
@@ -81,7 +81,7 @@ def assemble_full_context(
             **state.extracted_filters
         )
         search_result = search_service.search_listings(user, search_payload)
-        state.search_context = search_result.model_dump()
+        state.search_context = search_result.model_dump(mode="json")
         state.append_trace("context_assembler.search", total=search_result.total)
 
     return state

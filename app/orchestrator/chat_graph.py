@@ -295,18 +295,22 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
     def build_trace_node(state: ChatOrchestrationState) -> ChatOrchestrationState:
         t_start = time.perf_counter()
         logger.info("[build_trace_node] Starting trace builder...")
-        state.trace_meta.update(
-            {
-                "orchestrator": "chat.langgraph.v2",
-                "session_id": state.session_id,
-                "tenant_id": state.tenant_id,
-                "client_id": state.client_id,
-                "intent": state.intent,
-                "intent_confidence": state.intent_confidence,
-                "history_count": len(state.history),
-                "created_at": datetime.now(timezone.utc).isoformat(),
-            }
-        )
+        trace_data = {
+            "orchestrator": "chat.langgraph.v2",
+            "session_id": state.session_id,
+            "tenant_id": state.tenant_id,
+            "client_id": state.client_id,
+            "intent": state.intent,
+            "intent_confidence": state.intent_confidence,
+            "history_count": len(state.history),
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        
+        # Attach the actual listings to the response metadata if search context exists
+        if state.search_context and "items" in state.search_context:
+            trace_data["context_listings"] = state.search_context["items"]
+            
+        state.trace_meta.update(trace_data)
         state.append_trace("trace_builder.done")
         logger.info("[build_trace_node] Completed in %.3fs", time.perf_counter() - t_start)
         return state

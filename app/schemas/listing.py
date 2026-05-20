@@ -76,7 +76,7 @@ class ListingListResponse(BaseModel):
 
 class ListingListFilters(BaseModel):
     status: str | None = None
-    keyword: str | None = None
+    keyword: str | None = None # note phần này đang chưa biết làm gì
     min_price: float | None = Field(default=None, ge=0)
     max_price: float | None = Field(default=None, ge=0)
     min_area: float | None = Field(default=None, ge=0)

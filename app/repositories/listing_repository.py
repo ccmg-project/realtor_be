@@ -54,6 +54,7 @@ class ListingDatabaseService(DatabaseService):
         self,
         tenant_id: int,
         status: str | None = None,
+        keyword: str | None = None,
         min_price: float | None = None,
         max_price: float | None = None,
         min_area: float | None = None,
@@ -83,6 +84,10 @@ class ListingDatabaseService(DatabaseService):
         if status:
             stmt = stmt.where(Listing.status == status)
             count_stmt = count_stmt.where(Listing.status == status)
+        if keyword:
+            search = f"%{keyword}%"
+            stmt = stmt.where(Listing.title.ilike(search))
+            count_stmt = count_stmt.where(Listing.title.ilike(search))
         if min_price is not None:
             stmt = stmt.where(Listing.price >= min_price)
             count_stmt = count_stmt.where(Listing.price >= min_price)

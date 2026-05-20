@@ -59,7 +59,7 @@ def classify_intent(
     
     # ── Regex Greeting Check ──
     greeting_patterns = re.compile(
-        r"^(xin\s+chào|chào|hello|hi|hey|alo|chào\s+bạn|chào\s+ai|tên\s+là|tôi\s+tên\s+là|giới\s+thiệu)\b",
+        r"^(xin\s+chào|chào|hello|hi|hey|alo|chào\s+bạn|chào\s+ai|tên\s+là|tôi\s+tên\s+là)\b",
         re.IGNORECASE
     )
     if len(query_stripped) < 60 and greeting_patterns.search(query_stripped):
