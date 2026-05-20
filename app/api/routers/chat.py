@@ -72,14 +72,6 @@ def list_chat_messages(
     )
 
 
-@chat_router.post("/messages", response_model=BaseResponse[ChatMessageResponse], summary="Append chat message")
-def create_chat_message(
-    payload: ChatMessageCreate,
-    current_user: User = Depends(permission_guard("chat", "create")),
-    service: ChatService = Depends(get_chat_service),
-) -> BaseResponse[ChatMessageResponse]:
-    return BaseResponse(data=ChatMessageResponse.model_validate(service.append_message(current_user, payload)))
-
 
 @chat_router.post("/messages/ai", response_model=BaseResponse[ChatMessageResponse], summary="Run chat orchestration")
 def create_chat_message_ai(

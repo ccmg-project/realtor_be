@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from app.models.chat import ChatSession
-from app.orchestrator.state.chat_state import ChatOrchestrationState
+from app.orchestrator.chat_state import ChatOrchestrationState
 
 if TYPE_CHECKING:
     from app.services.chat import ChatService
@@ -26,15 +26,13 @@ def load_session_state(service: ChatService, state: ChatOrchestrationState) -> C
         "summary_text": session.summary_text,
         "context_json": session.context_json or {},
     }
-    
+
     recent_messages = service.db.get_recent_messages(session.id, limit=11)
-    history_list = []
-    for msg in recent_messages:
-        # Exclude the current active message from history to prevent duplication
-        if msg.sender_type == "user" and msg.content == state.message_text:
-            continue
-        history_list.append({"sender_type": msg.sender_type, "content": msg.content})
-    state.history = history_list
+    state.history = [
+        {"sender_type": msg.sender_type, "content": msg.content}
+        for msg in recent_messages
+        if msg.id != state.user_message_id
+    ]
 
     state.append_trace("session_loader", session_id=session.id, client_id=session.client_id)
     return session

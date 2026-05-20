@@ -13,8 +13,11 @@ class ChatOrchestrationState:
     broker_user_id: int
     client_id: int | None
     message_text: str
+    user_message_id: int | None = None
+    intent: str = ""
+    intent_confidence: float = 0.0
+    extracted_filters: dict[str, Any] = field(default_factory=dict)
     history: list[dict[str, Any]] = field(default_factory=list)
-    retrieved_context: dict[str, Any] = field(default_factory=dict)
     response_text: str = ""
     trace_meta: dict[str, Any] = field(default_factory=dict)
     session_context: dict[str, Any] = field(default_factory=dict)
@@ -26,12 +29,3 @@ class ChatOrchestrationState:
     def append_trace(self, step: str, **meta: Any) -> None:
         steps = self.trace_meta.setdefault("steps", [])
         steps.append({"step": step, **meta})
-
-    def set_context(self, source: str, value: dict[str, Any]) -> None:
-        if source == "session":
-            self.session_context = value
-        elif source == "client":
-            self.client_context = value
-        elif source == "search":
-            self.search_context = value
-        self.retrieved_context[source] = value

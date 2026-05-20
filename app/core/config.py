@@ -52,6 +52,7 @@ class Settings(BaseSettings):
     llm_temperature: float = 0.2
     llm_max_retries: int = 3
     llm_retry_backoff_seconds: float = 1.5
+    embedding_model: str = "BAAI/bge-m3"
 
     mail_user: str | None = None
     mail_password: str | None = None

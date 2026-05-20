@@ -73,8 +73,8 @@ class FakeChatService:
         self.calls.append(("list_messages", (current_user, session_id), {"limit": limit}))
         return self.messages
 
-    def append_message(self, current_user: User, payload: ChatMessageCreate):
-        self.calls.append(("append_message", (current_user, payload), {}))
+    def orchestrate_message(self, current_user: User, payload: ChatMessageCreate):
+        self.calls.append(("orchestrate_message", (current_user, payload), {}))
         return FakeChatMessage(id=77, session_id=payload.session_id, content=payload.content, meta_data=payload.meta_data)
 
 
@@ -95,7 +95,7 @@ class ExceptionRaisingChatService(FakeChatService):
     def list_messages(self, current_user: User, session_id: int, limit: int = 20):
         raise self.exc
 
-    def append_message(self, current_user: User, payload: ChatMessageCreate):
+    def orchestrate_message(self, current_user: User, payload: ChatMessageCreate):
         raise self.exc
 
 
@@ -129,8 +129,8 @@ class RealChatService(FakeChatService):
     def list_messages(self, current_user: User, session_id: int, limit: int = 20):
         return self.real.list_messages(current_user, session_id, limit)
 
-    def append_message(self, current_user: User, payload: ChatMessageCreate):
-        return self.real.append_message(current_user, payload)
+    def orchestrate_message(self, current_user: User, payload: ChatMessageCreate):
+        return self.real.orchestrate_message(current_user, payload)
 
 
 def make_user(*, tenant_id: int | None = 1, role_code: str = "TENANT_ADMIN", user_id: int = 1) -> SimpleNamespace:
@@ -235,12 +235,12 @@ def test_list_chat_messages_success():
     assert service.calls[0][0] == "list_messages"
 
 
-def test_append_chat_message_success():
+def test_orchestrate_chat_message_success():
     service = FakeChatService()
     client = chat_client_with_overrides(service=service)
 
     response = client.post(
-        "/api/v1/chat/messages",
+        "/api/v1/chat/messages/ai",
         json={"session_id": 123, "content": "Hello client", "message_type": "text", "meta_data": {"source": "swagger"}},
     )
 
@@ -251,7 +251,7 @@ def test_append_chat_message_success():
     assert body["data"]["session_id"] == 123
     assert body["data"]["content"] == "Hello client"
     assert body["data"]["meta_data"]["source"] == "swagger"
-    assert service.calls[0][0] == "append_message"
+    assert service.calls[0][0] == "orchestrate_message"
 
 
 def test_create_chat_session_rejects_invalid_client_id():
@@ -265,11 +265,11 @@ def test_create_chat_session_rejects_invalid_client_id():
     assert response.status_code == 422
 
 
-def test_append_chat_message_rejects_empty_content():
+def test_orchestrate_chat_message_rejects_empty_content():
     client = chat_client_with_overrides()
 
     response = client.post(
-        "/api/v1/chat/messages",
+        "/api/v1/chat/messages/ai",
         json={"session_id": 123, "content": "", "message_type": "text", "meta_data": {}},
     )
 

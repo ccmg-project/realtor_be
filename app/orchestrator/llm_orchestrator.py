@@ -4,12 +4,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from app.core.config import get_settings
-from app.orchestrator.context import ContextManager
+from app.orchestrator.context_manager import ContextManager
 from app.orchestrator.providers import BaseLLMProvider, ModelRouter
-from app.orchestrator.prompts import PromptManager
-from app.orchestrator.reliability import RetryConfig, RetryHandler
-from app.orchestrator.graphs.chat_graph import build_chat_graph
-from app.orchestrator.state.chat_state import ChatOrchestrationState
+from app.orchestrator.prompt_manager import PromptManager
+from app.orchestrator.retry_handler import RetryConfig, RetryHandler
+from app.orchestrator.chat_graph import build_chat_graph
+from app.orchestrator.chat_state import ChatOrchestrationState
 from app.services.client import ClientService
 from app.services.search import SearchService
 
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 
 class ChatOrchestrator:
-    """Main chat agent entry point, similar to the demo LegalAgent."""
+    """Main chat agent entry point."""
 
     def __init__(self, chat_service: ChatService, client_service: ClientService, search_service: SearchService) -> None:
         settings = get_settings()
@@ -41,7 +41,7 @@ class ChatOrchestrator:
             checkpointer=None,
         )
 
-    def process_message(self, session_id: int, message_text: str, current_user: User) -> ChatOrchestrationState:
+    def process_message(self, session_id: int, message_text: str, current_user: User, user_message_id: int | None = None) -> ChatOrchestrationState:
         session = self.chat_service.get_session(current_user, session_id)
         state = ChatOrchestrationState(
             session_id=session.id,
@@ -49,21 +49,11 @@ class ChatOrchestrator:
             broker_user_id=session.broker_user_id,
             client_id=session.client_id,
             message_text=message_text,
+            user_message_id=user_message_id,
         )
         response_state = self.retry_handler.run(lambda: self.graph.invoke(state))
         if isinstance(response_state, dict):
-            return ChatOrchestrationState(
-                session_id=response_state.get("session_id", state.session_id),
-                tenant_id=response_state.get("tenant_id", state.tenant_id),
-                broker_user_id=response_state.get("broker_user_id", state.broker_user_id),
-                client_id=response_state.get("client_id", state.client_id),
-                message_text=response_state.get("message_text", state.message_text),
-                history=response_state.get("history", state.history),
-                retrieved_context=response_state.get("retrieved_context", state.retrieved_context),
-                response_text=response_state.get("response_text", state.response_text),
-                trace_meta=response_state.get("trace_meta", state.trace_meta),
-                session_context=response_state.get("session_context", state.session_context),
-                client_context=response_state.get("client_context", state.client_context),
-                search_context=response_state.get("search_context", state.search_context),
-            )
+            defaults = {f.name: getattr(state, f.name) for f in state.__dataclass_fields__.values()}
+            defaults.update(response_state)
+            return ChatOrchestrationState(**defaults)
         return response_state

@@ -67,14 +67,6 @@ class ChatService:
         self.get_session(current_user, session_id)
         return self.db.get_recent_messages(session_id, limit=limit)
 
-    def append_message(self, current_user: User, payload: ChatMessageCreate) -> ChatMessage:
-        session = self.get_session(current_user, payload.session_id)
-        self._enforce_ownership(current_user, session)
-        message = self._create_user_message(current_user, session.id, payload)
-        self.db.commit()
-        self.db.refresh(message)
-        return message
-
     def orchestrate_message(self, current_user: User, payload: ChatMessageCreate) -> ChatMessage:
         session = self.get_session(current_user, payload.session_id)
         self._enforce_ownership(current_user, session)
@@ -85,6 +77,7 @@ class ChatService:
             session_id=session.id,
             message_text=user_message.content,
             current_user=current_user,
+            user_message_id=user_message.id,
         )
         assistant_message = self.db.create(
             {
