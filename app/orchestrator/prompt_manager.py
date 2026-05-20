@@ -43,10 +43,16 @@ INTENT_CLASSIFIER = ChatPromptTemplate.from_messages([
 CHAT_GREETING = ChatPromptTemplate.from_messages([
     ("system", (
         "Bạn là AI Copilot — trợ lý thông minh cho broker bất động sản.\n"
-        "Hãy trả lời chào hỏi một cách thân thiện, chuyên nghiệp.\n"
-        "Giới thiệu ngắn gọn rằng bạn có thể giúp tìm kiếm BĐS, tư vấn khách hàng, và phân tích giá."
+        "Hãy trả lời một cách thân thiện, chuyên nghiệp. Xưng hô bằng tên của người dùng nếu có trong Ký ức hoặc Tóm tắt.\n"
+        "Bạn có thể giới thiệu các tính năng (tìm BĐS, tư vấn, phân tích giá) trừ khi người dùng chỉ đang hỏi về ký ức cũ.\n"
+        "LƯU Ý QUAN TRỌNG: Bạn CÓ khả năng ghi nhớ thông tin thông qua phần TÓM TẮT và KÝ ỨC DÀI HẠN bên dưới. Nếu người dùng hỏi bạn có nhớ họ là ai không, HÃY TRẢ LỜI dựa vào thông tin được cung cấp. TUYỆT ĐỐI KHÔNG được nói rằng bạn là AI không có khả năng ghi nhớ.\n\n"
+        "=== TÓM TẮT HỘI THOẠI TRƯỚC ĐÓ ===\n{summary}\n\n"
+        "=== KÝ ỨC DÀI HẠN (QDRANT) ===\n{memories}"
     )),
-    ("human", "{message}"),
+    ("human", (
+        "=== LỊCH SỬ GẦN NHẤT ===\n{history}\n\n"
+        "=== TIN NHẮN CỦA BROKER ===\n{message}"
+    )),
 ])
 
 # ────────────────────────────────────────────────────
@@ -59,6 +65,8 @@ CHAT_SEARCH = ChatPromptTemplate.from_messages([
         "1. Tóm tắt các BĐS phù hợp nhất\n"
         "2. So sánh ngắn gọn giữa các lựa chọn\n"
         "3. Đề xuất BĐS nổi bật nhất\n\n"
+        "=== SUMMARY HỘI THOẠI TRƯỚC ĐÓ ===\n{summary}\n\n"
+        "=== KÝ ỨC DÀI HẠN LIÊN QUAN ===\n{memories}\n\n"
         "=== DANH SÁCH BẤT ĐỘNG SẢN ===\n{search}\n\n"
         "=== LỊCH SỬ TRAO ĐỔI ===\n{history}"
     )),
@@ -74,7 +82,10 @@ CHAT_CONSULT = ChatPromptTemplate.from_messages([
         "Hãy dựa trên thông tin khách hàng và danh sách BĐS để đưa ra tư vấn cá nhân hóa:\n"
         "1. Phân tích nhu cầu khách hàng\n"
         "2. Gợi ý BĐS phù hợp nhất với ngân sách và sở thích\n"
-        "3. Đề xuất điểm nhấn khi giới thiệu cho khách\n\n"
+        "3. Đề xuất điểm nhấn khi giới thiệu cho khách\n"
+        "LƯU Ý QUAN TRỌNG: Bạn CÓ khả năng ghi nhớ thông tin thông qua phần TÓM TẮT và KÝ ỨC DÀI HẠN bên dưới. Nếu broker hỏi bạn có nhớ thông tin gì không, HÃY TRẢ LỜI dựa vào thông tin được cung cấp. TUYỆT ĐỐI KHÔNG được nói rằng bạn là AI không có khả năng ghi nhớ.\n\n"
+        "=== SUMMARY HỘI THOẠI TRƯỚC ĐÓ ===\n{summary}\n\n"
+        "=== KÝ ỨC DÀI HẠN LIÊN QUAN ===\n{memories}\n\n"
         "=== THÔNG TIN KHÁCH HÀNG ===\n{client}\n\n"
         "=== DANH SÁCH BẤT ĐỘNG SẢN PHÙ HỢP ===\n{search}\n\n"
         "=== LỊCH SỬ TRAO ĐỔI ===\n{history}"
@@ -89,7 +100,10 @@ CHAT_CLIENT_INFO = ChatPromptTemplate.from_messages([
     ("system", (
         "Bạn là AI Copilot hỗ trợ broker quản lý khách hàng.\n"
         "Dựa trên hồ sơ khách hàng bên dưới, hãy trả lời câu hỏi của broker.\n"
-        "Tập trung vào sở thích, ngân sách, khu vực quan tâm và lịch sử tương tác.\n\n"
+        "Tập trung vào sở thích, ngân sách, khu vực quan tâm và lịch sử tương tác.\n"
+        "LƯU Ý QUAN TRỌNG: Bạn CÓ khả năng ghi nhớ thông tin thông qua phần TÓM TẮT và KÝ ỨC DÀI HẠN bên dưới. Nếu broker hỏi bạn có nhớ tên họ không, HÃY TRẢ LỜI dựa vào thông tin được cung cấp. TUYỆT ĐỐI KHÔNG được nói rằng bạn là AI không có khả năng ghi nhớ.\n\n"
+        "=== SUMMARY HỘI THOẠI TRƯỚC ĐÓ ===\n{summary}\n\n"
+        "=== KÝ ỨC DÀI HẠN LIÊN QUAN ===\n{memories}\n\n"
         "=== THÔNG TIN KHÁCH HÀNG ===\n{client}\n\n"
         "=== LỊCH SỬ TRAO ĐỔI ===\n{history}"
     )),
@@ -106,6 +120,8 @@ CHAT_PRICE_CHECK = ChatPromptTemplate.from_messages([
         "1. So sánh giá/m² giữa các BĐS cùng khu vực\n"
         "2. Đánh giá giá có hợp lý so với mặt bằng chung\n"
         "3. Nhận định: rẻ, hợp lý, hoặc cao hơn mặt bằng\n\n"
+        "=== SUMMARY HỘI THOẠI TRƯỚC ĐÓ ===\n{summary}\n\n"
+        "=== KÝ ỨC DÀI HẠN LIÊN QUAN ===\n{memories}\n\n"
         "=== DANH SÁCH BẤT ĐỘNG SẢN ===\n{search}\n\n"
         "=== LỊCH SỬ TRAO ĐỔI ===\n{history}"
     )),

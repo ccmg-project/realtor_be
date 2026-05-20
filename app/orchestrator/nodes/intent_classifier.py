@@ -54,6 +54,21 @@ def classify_intent(
     state: ChatOrchestrationState,
 ) -> ChatOrchestrationState:
     """Classify the broker's message intent using LLM structured output."""
+    import re
+    query_stripped = state.message_text.strip()
+    
+    # ── Regex Greeting Check ──
+    greeting_patterns = re.compile(
+        r"^(xin\s+chào|chào|hello|hi|hey|alo|chào\s+bạn|chào\s+ai|tên\s+là|tôi\s+tên\s+là|giới\s+thiệu)\b",
+        re.IGNORECASE
+    )
+    if len(query_stripped) < 60 and greeting_patterns.search(query_stripped):
+        state.intent = "greeting"
+        state.intent_confidence = 1.0
+        state.extracted_filters = {}
+        state.append_trace("intent_classifier.regex_greeting", intent="greeting")
+        return state
+
     messages = prompt_manager.render_messages(
         "intent_classifier",
         {

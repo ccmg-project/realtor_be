@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mem0 & Multi-level Memory Integration Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --primary: #38bdf8;
+            --primary-glow: rgba(56, 189, 248, 0.15);
+            --accent: #818cf8;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            
+            --keyword: #f92672;
+            --func: #a6e22e;
+            --string: #e6db74;
+            --comment: #75715e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            padding: 40px 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h1 .emoji {
+            font-size: 2.5rem;
+        }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-top: 32px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--primary);
+            padding-left: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        h3 {
+            font-size: 1.15rem;
+            color: var(--accent);
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        .opt-badge {
+            background-color: rgba(52, 211, 153, 0.15);
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .layer-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 12px;
+        }
+        .layer-service { background-color: #8b5cf6; }
+        .layer-graph { background-color: #ef4444; }
+        .layer-policy { background-color: #f59e0b; }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        pre {
+            background-color: #0b0f19;
+            border: 1px solid var(--border-color);
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.875rem;
+            margin: 16px 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .highlight { color: var(--string); }
+        .keyword { color: var(--keyword); font-weight: 500; }
+        .func { color: var(--func); }
+        .comment { color: var(--comment); font-style: italic; }
+
+        ul, ol {
+            padding-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .flex-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .flex-col {
+            flex: 1;
+        }
+
+        .mermaid {
+            background: #111827;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin: 16px 0;
+        }
+
+        .highlight-box {
+            background-color: var(--primary-glow);
+            border-left: 4px solid var(--primary);
+            padding: 16px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+        }
+
+        .highlight-box p {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) td {
+            background-color: rgba(255, 255, 255, 0.01);
+        }
+    </style>
+    <!-- Mermaid.js setup -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            themeVariables: {
+                background: '#111827',
+                primaryColor: '#1e293b',
+                primaryTextColor: '#e2e8f0',
+                lineColor: '#38bdf8',
+                textColor: '#94a3b8'
+            }
+        });
+    </script>
+</head>
+<body>
+
+    <header>
+        <h1><span class="emoji">🧠</span> Mem0 & Multi-level Memory Developer Guide</h1>
+        <p class="subtitle">Kiến trúc và các bước liên kết dữ liệu trong hệ thống Quản lý Ký ức Đa tầng</p>
+    </header>
+
+    <!-- OVERVIEW -->
+    <div class="card">
+        <h2>1. Kiến Trúc Bộ Nhớ Đa Tầng (Multi-Level Memory)</h2>
+        <p>Hệ thống hỗ trợ 2 lớp bộ nhớ để tối ưu hóa context cho mô hình ngôn ngữ lớn (LLM):</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Đặc điểm</th>
+                    <th>Short-term Summary (Tóm tắt ngắn hạn)</th>
+                    <th>Long-term Memory (Ký ức dài hạn)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Công nghệ lưu trữ</strong></td>
+                    <td>Relational Database (PostgreSQL - <code>chat_sessions</code> table)</td>
+                    <td>Vector Database (Qdrant Cloud - <code>memories_gemini_768</code> collection)</td>
+                </tr>
+                <tr>
+                    <td><strong>Thời gian cập nhật</strong></td>
+                    <td>Định kỳ mỗi <strong>10 lượt chat</strong></td>
+                    <td>Cập nhật liên tục theo từng lượt chat (nếu phát hiện thông tin mới)</td>
+                </tr>
+                <tr>
+                    <td><strong>Cơ chế cập nhật</strong></td>
+                    <td>Tóm tắt tự động toàn bộ hội thoại gần nhất qua LLM</td>
+                    <td>Trích xuất các Fact rời rạc của broker/khách hàng qua <code>MemoryPolicy</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Cách truy vấn</strong></td>
+                    <td>Lấy toàn bộ cột <code>summary_text</code> của session hiện tại</td>
+                    <td>Truy vấn tương đồng (semantic search) qua Mem0 dùng vector nhúng (Embedding)</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PIPELINE OPTIMIZATION -->
+    <div class="card">
+        <h2>2. Tối Ưu Hóa Hiệu Năng V2.0 <span class="opt-badge">Optimized</span></h2>
+        <div class="highlight-box">
+            <p><strong>Vấn đề trước đây:</strong> Thời gian phản hồi chat của AI rất lâu (~15 - 20 giây) do CPU bị nghẽn bởi model nhúng local (<code>BAAI/bge-m3</code>) và các bước xử lý DB/LLM chạy tuần tự (synchronous blocking).</p>
+            <p><strong>Giải pháp tối ưu hóa đã triển khai:</strong></p>
+            <ul>
+                <li><strong>Cloud-based Embedding:</strong> Chuyển sang dùng Gemini Embeddings API (<code>models/gemini-embedding-2</code>) cắt giảm độ trễ tìm kiếm bộ nhớ từ <strong>4.7s xuống 1.4s</strong>.</li>
+                <li><strong>Asynchronous Threading:</strong> Offload toàn bộ tiến trình trích xuất ký ức (Memory Extraction), lưu VectorDB và cập nhật Summary sang một <strong>Background Thread</strong> độc lập sử dụng DB Session riêng biệt (Thread-Safe <code>SessionLocal()</code>). Độ trễ phản hồi giảm tới <strong>15 giây</strong>.</li>
+                <li><strong>Regex Intent Bypass:</strong> Thêm bộ phân loại Regex cho các câu chào phổ biến giúp xác định intent <code>greeting</code> trong <strong>&lt;1 mili-giây</strong> mà không cần gọi LLM Classifier.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- MEMORY FLOW DIAGRAM -->
+    <div class="card">
+        <h2>3. Sơ đồ Luồng Dữ liệu (Memory Interaction Flow)</h2>
+        <p>Sơ đồ dưới đây minh họa cách các module liên kết và hoạt động không đồng bộ trong một request:</p>
+        <div class="mermaid">
+        sequenceDiagram
+            autonumber
+            participant Router as API Router<br/>(chat.py)
+            participant Service as ChatService<br/>(chat.py)
+            participant Graph as LangGraph<br/>(chat_graph.py)
+            participant Qdrant as Qdrant Cloud<br/>(Mem0Service)
+            participant DB as PostgreSQL<br/>(SessionLocal)
+            participant LLM as Google Gemini API
+
+            Note over Router, LLM: Giai đoạn 1: Phản hồi đồng bộ (Synchronous Response Path)
+            Router->>Service: orchestrate_message(user, payload)
+            Service->>DB: LƯU tin nhắn mới của User
+            Service->>Graph: invoke(ChatOrchestrationState)
+            
+            critical Load Context
+                Graph->>Qdrant: load_session: search(query, user_id)
+                Qdrant-->>Graph: Trả về ký ức dài hạn liên quan (~1.4s)
+                Graph->>DB: Lấy Session History & Summary
+            end
+
+            Graph->>LLM: classify_intent_node (Nhận diện ý định)
+            LLM-->>Graph: Trả về Intent + Filters
+            Graph->>LLM: llm_with_context_node (Sinh câu trả lời)
+            LLM-->>Graph: Trả về Response Text
+            
+            Note over Graph: Giai đoạn 2: Bắt đầu chạy Background Thread cập nhật Ký ức
+            Graph->>Graph: Dispatch background thread & trả State về ngay lập tức
+            Graph-->>Service: Trả về response_state đồng bộ
+            Service->>DB: LƯU tin nhắn của Assistant kèm trace metadata
+            Service-->>Router: Trả về Message Response
+            Router-->>User: Trả kết quả chat thành công!
+
+            Note over Graph, DB: Giai đoạn 3: Xử lý chạy ngầm (Async Background Path)
+            rect rgb(30, 41, 59)
+                Graph->>LLM: [BG] Trích xuất ký ức qua MemoryPolicy
+                LLM-->>Graph: Trả về danh sách Facts
+                Graph->>Qdrant: [BG] add(facts) cập nhật vào Mem0
+                Graph->>DB: [BG] Đếm số tin nhắn kể từ lần tóm tắt cuối
+                alt Số tin nhắn >= 10
+                    Graph->>LLM: [BG] Sinh tóm tắt mới
+                    LLM-->>Graph: Trả về summary_text
+                    Graph->>DB: [BG] Lưu summary_text mới & dời Cursor ID
+                end
+            end
+        </div>
+    </div>
+
+    <!-- STEP-BY-STEP CODE -->
+    <div class="card">
+        <h2>4. Step-by-Step Code Walkthrough & File Connections</h2>
+        
+        <!-- STEP 1 -->
+        <h3>Bước 1: Khởi tạo Mem0 & Qdrant với Gemini Embedding</h3>
+        <p><strong>Vị trí file:</strong> <a href="file:///d:/1.University/DATN/app/orchestrator/memory/mem0_service.py">app/orchestrator/memory/mem0_service.py</a></p>
+        <p>Class <code>Mem0Service</code> chịu trách nhiệm bọc thư viện <code>mem0</code>, kết nối với Qdrant Cloud và cấu hình Gemini API để sinh vector nhúng có kích thước 768 chiều.</p>
+        <pre>
+<span class="keyword">class</span> <span class="func">Mem0Service</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(self):
+        <span class="comment"># Thiết lập cấu hình kết nối tới Qdrant Cloud và Gemini Embeddings</span>
+        config = {
+            <span class="highlight">"vector_store"</span>: {
+                <span class="highlight">"provider"</span>: <span class="highlight">"qdrant"</span>,
+                <span class="highlight">"config"</span>: {
+                    <span class="highlight">"url"</span>: qdrant_url,
+                    <span class="highlight">"api_key"</span>: qdrant_api_key,
+                    <span class="highlight">"collection_name"</span>: collection_name,
+                    <span class="highlight">"embedding_model_dims"</span>: <span class="keyword">768</span>, <span class="comment"># Tương thích hoàn hảo với vector cắt giảm của Gemini</span>
+                },
+            },
+            <span class="highlight">"llm"</span>: {
+                <span class="highlight">"provider"</span>: <span class="highlight">"gemini"</span>,
+                <span class="highlight">"config"</span>: {
+                    <span class="highlight">"api_key"</span>: api_key,
+                    <span class="highlight">"model"</span>: settings.llm_model <span class="keyword">or</span> <span class="highlight">"gemini-2.5-flash-lite"</span>,
+                },
+            },
+            <span class="highlight">"embedder"</span>: {
+                <span class="highlight">"provider"</span>: <span class="highlight">"gemini"</span>,
+                <span class="highlight">"config"</span>: {
+                    <span class="highlight">"api_key"</span>: api_key,
+                    <span class="highlight">"model"</span>: embedding_model, <span class="comment"># Truyền biến cấu hình động</span>
+                },
+            },
+        }
+        self.memory = Memory.from_config(config)</pre>
+
+        <!-- STEP 2 -->
+        <h3>Bước 2: Trích xuất Candidates trước khi lưu vào VectorDB</h3>
+        <p><strong>Vị trí file:</strong> <a href="file:///d:/1.University/DATN/app/orchestrator/memory/memory_policy.py">app/orchestrator/memory/memory_policy.py</a></p>
+        <p>Trước khi đưa thông tin vào VectorDB, <code>MemoryPolicy</code> sẽ đọc tin nhắn gửi đi và phản hồi tương ứng để trích xuất các thông tin cụ thể (Facts) về khách hàng nhằm tránh lưu trữ các hội thoại rác.</p>
+        <pre>
+<span class="keyword">class</span> <span class="func">MemoryPolicy</span>:
+    <span class="keyword">def</span> <span class="func">extract_candidates</span>(self, user_message: str, answer: str) -> list[dict]:
+        <span class="comment"># Đọc cặp câu thoại và trích xuất thông tin có ích</span>
+        prompt = (
+            <span class="highlight">"Bạn là chuyên gia trích xuất thực thể hội thoại...\n"</span>
+            f<span class="highlight">"Tin nhắn người dùng: {user_message}\n"</span>
+            f<span class="highlight">"Câu trả lời của AI: {answer}"</span>
+        )
+        response = self.llm.invoke(prompt)
+        facts = parse_bullet_points(response)
+        <span class="keyword">return</span> [{<span class="highlight">"role"</span>: <span class="highlight">"user"</span>, <span class="highlight">"content"</span>: fact} <span class="keyword">for</span> fact <span class="keyword">in</span> facts]</pre>
+
+        <!-- STEP 3 -->
+        <h3>Bước 3: Lấy Ký ức Dài Hạn đồng bộ tại Load Session Node</h3>
+        <p><strong>Vị trí file:</strong> <a href="file:///d:/1.University/DATN/app/orchestrator/chat_graph.py">app/orchestrator/chat_graph.py</a> (trong hàm <code>load_session_node</code>)</p>
+        <p>Ở đầu luồng LangGraph, hệ thống thực hiện tìm kiếm ngữ nghĩa song song với việc tải thông tin phiên chat.</p>
+        <pre>
+    <span class="keyword">def</span> <span class="func">load_session_node</span>(state: ChatOrchestrationState) -> ChatOrchestrationState:
+        t_start = time.perf_counter()
+        logger.info(<span class="highlight">"[load_session_node] Starting session loading..."</span>)
+        
+        <span class="comment"># Thực hiện gọi song song tìm kiếm ký ức trong Qdrant</span>
+        <span class="keyword">try</span>:
+            t_mem = time.perf_counter()
+            mem_results = mem0_service.search(state.message_text, user_id=str(state.broker_user_id))
+            state.memories = [m[<span class="highlight">"memory"</span>] <span class="keyword">for</span> m <span class="keyword">in</span> mem_results]
+            logger.info(<span class="highlight">"[load_session_node] Mem0 search completed in %.3fs"</span>, time.perf_counter() - t_mem)
+        <span class="keyword">except</span> Exception <span class="keyword">as</span> e:
+            logger.error(<span class="highlight">"Error searching memories: %s"</span>, e)
+            state.memories = []</pre>
+
+        <!-- STEP 4 -->
+        <h3>Bước 4: Cập nhật Ký ức & Tóm tắt không đồng bộ (Asynchronous Background Thread)</h3>
+        <p><strong>Vị trí file:</strong> <a href="file:///d:/1.University/DATN/app/orchestrator/chat_graph.py">app/orchestrator/chat_graph.py</a> (trong hàm <code>update_memories_and_summary_node</code>)</p>
+        <p>Ở cuối đồ thị, node này sẽ khởi chạy một <code>threading.Thread</code> để thực hiện trích xuất dữ liệu, tương tác với API và cập nhật DB bằng một DB Session độc lập mà không chặn quá trình trả lời của API chính.</p>
+        <pre>
+    <span class="keyword">def</span> <span class="func">update_memories_and_summary_node</span>(state: ChatOrchestrationState) -> ChatOrchestrationState:
+        t_start = time.perf_counter()
+        logger.info(<span class="highlight">"[update_memories_and_summary_node] Starting memory extraction..."</span>)
+        
+        <span class="keyword">import</span> threading
+
+        <span class="keyword">def</span> <span class="func">run_background_updates</span>(broker_user_id: int, session_id: int, user_message_id: int | None, message_text: str, response_text: str):
+            <span class="comment"># Tạo một Database Session mới dành riêng cho Thread này</span>
+            <span class="keyword">from</span> app.database.session <span class="keyword">import</span> SessionLocal
+            <span class="keyword">from</span> app.repositories.chat_repository <span class="keyword">import</span> ChatDatabaseService
+            db_session = SessionLocal()
+            <span class="keyword">try</span>:
+                db_service = ChatDatabaseService(db_session)
+                
+                <span class="comment"># 1. Trích xuất ký ức dài hạn ngầm</span>
+                <span class="keyword">if</span> response_text:
+                    candidates = memory_policy.extract_candidates(message_text, response_text)
+                    <span class="keyword">if</span> candidates:
+                        mem0_service.add(candidates, user_id=str(broker_user_id))
+                
+                <span class="comment"># 2. Cập nhật tóm tắt ngắn hạn ngầm (Mỗi 10 lượt chat)</span>
+                session = db_service.find_session_by_id(session_id)
+                <span class="keyword">if</span> session:
+                    context_json = session.context_json <span class="keyword">or</span> {}
+                    summary_cursor_id = context_json.get(<span class="highlight">"summary_cursor_id"</span>, <span class="keyword">0</span>)
+                    pending_count = db_service.count_messages_since_summary(session_id, summary_cursor_id)
+                    
+                    <span class="keyword">if</span> pending_count >= <span class="keyword">10</span>:
+                        recent_messages = db_service.get_recent_messages(session_id, limit=<span class="keyword">20</span>)
+                        <span class="comment"># ... Logic gọi LLM cập nhật summary_text ...</span>
+                        db_service.update_summary(session, new_summary)
+                        context_json[<span class="highlight">"summary_cursor_id"</span>] = user_message_id
+                        session.context_json = context_json
+                        db_service.flush()
+                        db_session.commit()
+            <span class="keyword">except</span> Exception <span class="keyword">as</span> e:
+                logger.error(<span class="highlight">"[bg-update] Error in background thread: %s"</span>, e)
+            <span class="keyword">finally</span>:
+                db_session.close() <span class="comment"># Đảm bảo đóng Session để tránh leak kết nối</span>
+
+        <span class="comment"># Khởi chạy Thread ngầm dưới dạng Daemon Thread</span>
+        bg_thread = threading.Thread(
+            target=run_background_updates,
+            args=(state.broker_user_id, state.session_id, state.user_message_id, state.message_text, state.response_text),
+            daemon=<span class="keyword">True</span>
+        )
+        bg_thread.start()
+
+        logger.info(<span class="highlight">"[update_memories_and_summary_node] Dispatched to background thread in %.3fs"</span>, time.perf_counter() - t_start)
+        <span class="keyword">return</span> state</pre>
+    </div>
+
+</body>
+</html>

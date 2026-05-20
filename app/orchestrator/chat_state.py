@@ -18,6 +18,7 @@ class ChatOrchestrationState:
     intent_confidence: float = 0.0
     extracted_filters: dict[str, Any] = field(default_factory=dict)
     history: list[dict[str, Any]] = field(default_factory=list)
+    memories: list[str] = field(default_factory=list)
     response_text: str = ""
     trace_meta: dict[str, Any] = field(default_factory=dict)
     session_context: dict[str, Any] = field(default_factory=dict)

@@ -1,9 +1,11 @@
 """Chat orchestration entry point."""
 from __future__ import annotations
 
+import time
 from typing import TYPE_CHECKING
 
 from app.core.config import get_settings
+from app.core.logger import logger
 from app.orchestrator.context_manager import ContextManager
 from app.orchestrator.providers import BaseLLMProvider, ModelRouter
 from app.orchestrator.prompt_manager import PromptManager
@@ -42,6 +44,8 @@ class ChatOrchestrator:
         )
 
     def process_message(self, session_id: int, message_text: str, current_user: User, user_message_id: int | None = None) -> ChatOrchestrationState:
+        t0 = time.perf_counter()
+        logger.info("[ChatOrchestrator] --- Start processing message for session %s ---", session_id)
         session = self.chat_service.get_session(current_user, session_id)
         state = ChatOrchestrationState(
             session_id=session.id,
@@ -55,5 +59,12 @@ class ChatOrchestrator:
         if isinstance(response_state, dict):
             defaults = {f.name: getattr(state, f.name) for f in state.__dataclass_fields__.values()}
             defaults.update(response_state)
-            return ChatOrchestrationState(**defaults)
+            response_state = ChatOrchestrationState(**defaults)
+        
+        logger.info(
+            "[ChatOrchestrator] --- Finished processing message for session %s in %.3fs. Response snippet: '%s' ---",
+            session_id,
+            time.perf_counter() - t0,
+            (response_state.response_text or "")[:80].replace('\n', ' ')
+        )
         return response_state

@@ -42,7 +42,7 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 **Checklist tổng Epic 6:**
 
 - [x] TASK 6.1 — Tạo chat service và chat session lifecycle
-- [ ] TASK 6.2 — Implement orchestrator graph cho chat
+- [x] TASK 6.2 — Implement orchestrator graph cho chat
 - [ ] TASK 6.3 — Thiết kế memory summary và long-term memory flow
 - [ ] TASK 6.4 — Thiết lập prompt registry và versioning
 - [ ] TASK 6.5 — Ghi audit/telemetry cho chat requests
@@ -255,12 +255,12 @@ Tách logic điều phối chat thành một orchestrator/service layer riêng �
 
 ### Checklist theo dõi
 
-- [ ] Chốt cấu trúc orchestrator cho MVP
-- [ ] Implement context loading từ session/client/search source
-- [ ] Implement response composition pipeline
-- [ ] Chuẩn hóa trace meta cho từng bước orchestration
-- [ ] Gắn persistence step để lưu assistant message
-- [ ] Chuẩn bị contract để thay LLM/provider sau này
+- [x] Chốt cấu trúc orchestrator cho MVP
+- [x] Implement context loading từ session/client/search source
+- [x] Implement response composition pipeline
+- [x] Chuẩn hóa trace meta cho từng bước orchestration
+- [x] Gắn persistence step để lưu assistant message
+- [x] Chuẩn bị contract để thay LLM/provider sau này
 
 ### Implementation notes
 

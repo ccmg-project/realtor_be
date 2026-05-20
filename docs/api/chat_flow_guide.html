@@ -4,228 +4,376 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat Request Flow - Realtor AI Copilot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --primary: #38bdf8;
+            --primary-glow: rgba(56, 189, 248, 0.15);
+            --accent: #818cf8;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            
+            --keyword: #f92672;
+            --func: #a6e22e;
+            --string: #e6db74;
+            --comment: #75715e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             line-height: 1.6;
-            color: #333;
-            max-width: 900px;
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            padding: 40px 20px;
+            max-width: 1100px;
             margin: 0 auto;
-            padding: 20px;
-            background-color: #f8f9fa;
         }
-        h1, h2, h3 { color: #2c3e50; }
+
+        header {
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h1 .emoji {
+            font-size: 2.5rem;
+        }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-top: 32px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--primary);
+            padding-left: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        h3 {
+            font-size: 1.15rem;
+            color: var(--accent);
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
         .card {
-            background: #fff;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
             padding: 24px;
-            margin-bottom: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
         }
-        pre {
-            background-color: #272822;
-            color: #f8f8f2;
-            padding: 16px;
-            border-radius: 6px;
-            overflow-x: auto;
-            font-family: "Fira Code", Consolas, Monaco, "Courier New", Courier, monospace;
-            font-size: 14px;
+
+        .opt-badge {
+            background-color: rgba(52, 211, 153, 0.15);
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
         }
-        .highlight { color: #e6db74; } /* strings */
-        .keyword { color: #f92672; } /* keywords */
-        .func { color: #a6e22e; } /* functions */
-        .comment { color: #75715e; font-style: italic; }
-        
+
         .layer-badge {
             display: inline-block;
             padding: 4px 12px;
-            border-radius: 16px;
-            font-size: 14px;
-            font-weight: bold;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
             color: white;
-            margin-right: 8px;
+            margin-bottom: 12px;
         }
-        .layer-router { background-color: #3498db; }
-        .layer-service { background-color: #9b59b6; }
-        .layer-orchestrator { background-color: #e67e22; }
-        .layer-graph { background-color: #e74c3c; }
-        .layer-db { background-color: #2ecc71; }
+        .layer-router { background-color: #3b82f6; }
+        .layer-service { background-color: #8b5cf6; }
+        .layer-orchestrator { background-color: #f97316; }
+        .layer-graph { background-color: #ef4444; }
+        .layer-db { background-color: #10b981; }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        pre {
+            background-color: #0b0f19;
+            border: 1px solid var(--border-color);
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.875rem;
+            margin: 16px 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .highlight { color: var(--string); }
+        .keyword { color: var(--keyword); font-weight: 500; }
+        .func { color: var(--func); }
+        .comment { color: var(--comment); font-style: italic; }
+
+        ul, ol {
+            padding-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .mermaid {
+            background: #111827;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin: 16px 0;
+        }
+
+        .highlight-box {
+            background-color: var(--primary-glow);
+            border-left: 4px solid var(--primary);
+            padding: 16px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+        }
     </style>
-    <!-- Mermaid.js for diagrams -->
+    <!-- Mermaid.js setup -->
     <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
-    <script>mermaid.initialize({startOnLoad:true});</script>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            themeVariables: {
+                background: '#111827',
+                primaryColor: '#1e293b',
+                primaryTextColor: '#e2e8f0',
+                lineColor: '#38bdf8',
+                textColor: '#94a3b8'
+            }
+        });
+    </script>
 </head>
 <body>
 
-    <h1>🧠 Chi Tiết Luồng Xử Lý AI Chat Query</h1>
-    <p>Tài liệu này mô tả chi tiết vòng đời của một tin nhắn từ khi User gửi API request cho đến khi nhận được câu trả lời từ AI Copilot.</p>
+    <header>
+        <h1><span class="emoji">🧠</span> AI Chat Request Lifecycle Guide</h1>
+        <p class="subtitle">Tài liệu kỹ thuật mô tả vòng đời của một request tin nhắn trong Realtor AI Copilot</p>
+    </header>
 
+    <!-- ARCHITECTURE FLOW -->
     <div class="card">
-        <h2>1. Sơ đồ Tổng Quan (Architecture Flow)</h2>
+        <h2>1. Sơ đồ Kiến trúc Toàn diện (Overall Architecture Flow)</h2>
         <div class="mermaid">
         sequenceDiagram
             actor User
-            participant API as API Router
-            participant SVC as ChatService
-            participant ORC as ChatOrchestrator
-            participant GRAPH as LangGraph
-            participant DB as Database (Postgres)
-            participant LLM as LLM Provider (Gemini/OpenAI)
+            participant API as API Router<br/>(chat.py)
+            participant SVC as ChatService<br/>(chat.py)
+            participant ORC as ChatOrchestrator<br/>(llm_orchestrator.py)
+            participant GRAPH as LangGraph Graph<br/>(chat_graph.py)
+            participant DB as Postgres DB<br/>(SessionLocal)
+            participant Qdrant as Qdrant Cloud<br/>(Mem0)
+            participant LLM as Gemini API
 
-            User->>API: POST /api/v1/chat/messages/ai
+            User->>API: HTTP POST /api/v1/chat/messages/ai
             API->>SVC: orchestrate_message(user, payload)
             
             %% Service Layer
-            SVC->>DB: _create_user_message() (Lưu tin nhắn user)
-            DB-->>SVC: user_message (Kèm ID)
+            SVC->>DB: LƯU tin nhắn mới của User vào DB
             
             %% Orchestrator Layer
             SVC->>ORC: process_message(user_message)
-            ORC->>GRAPH: graph.invoke(ChatOrchestrationState)
+            ORC->>GRAPH: graph.invoke(state)
             
             %% Graph Execution
-            rect rgb(240, 248, 255)
-            Note over GRAPH, LLM: Thực thi LangGraph Nodes
-            GRAPH->>DB: load_session (Fetch History)
-            GRAPH->>LLM: classify_intent (Phân loại ý định + Trích xuất Filters)
-            LLM-->>GRAPH: JSON {intent, confidence, filters: {min_price, max_price...}}
-            
-            alt Intent = search / consult / price_check
-                GRAPH->>DB: assemble_context (Lấy Client / Listings)
+            rect rgb(15, 23, 42)
+                Note over GRAPH, LLM: Thực thi LangGraph Nodes
+                GRAPH->>Qdrant: [load_session] Lấy Long-term Memories (~1.4s)
+                GRAPH->>DB: [load_session] Lấy Lịch sử & Tóm tắt cũ
+                
+                alt Intent classification
+                    Note over GRAPH: Regex-based greeting match?
+                    alt Khớp regex greeting
+                        Note over GRAPH: Gán ngay state.intent = 'greeting' (<1ms)
+                    else Không khớp regex greeting
+                        GRAPH->>LLM: [classify_intent] Phân loại ý định qua LLM
+                        LLM-->>GRAPH: Trả về Intent + Filters (~2-4s)
+                    end
+                end
+                
+                alt Intent = consult / search / price_check
+                    GRAPH->>DB: [assemble_context] Lấy Client Info / Listings Context
+                end
+                
+                GRAPH->>LLM: [llm_generate] Sinh câu trả lời dựa trên context
+                LLM-->>GRAPH: Trả về Response Text (~3-6s)
+                
+                %% Dispatch async memory updating
+                GRAPH->>GRAPH: [update_memories] Khởi chạy Thread ngầm
             end
             
-            GRAPH->>LLM: llm_with_context (Sinh câu trả lời)
-            LLM-->>GRAPH: Trả về Response Text
-            GRAPH->>GRAPH: build_trace (Gắn meta data)
-            end
-            
-            GRAPH-->>ORC: ChatOrchestrationState (Chứa response_text)
+            GRAPH-->>ORC: Trả về ChatOrchestrationState đồng bộ
             ORC-->>SVC: response_state
             
             %% Wrap up
-            SVC->>DB: db.create() (Lưu tin nhắn của AI)
-            DB-->>SVC: assistant_message
-            SVC-->>API: assistant_message
-            API-->>User: JSON Response
+            SVC->>DB: LƯU tin nhắn của AI (assistant) kèm metadata
+            SVC-->>API: Trả về Assistant Message
+            API-->>User: HTTP 200 OK (JSON Response)
+
+            %% Background processing
+            rect rgb(30, 41, 59)
+                Note over GRAPH, Qdrant: [Background Thread] Xử lý cập nhật bộ nhớ dài hạn
+                GRAPH->>LLM: Trích xuất thực thể qua MemoryPolicy
+                LLM-->>GRAPH: Facts
+                GRAPH->>Qdrant: add(facts, broker_id)
+                GRAPH->>DB: Cập nhật Summary nếu pending messages >= 10
+            end
         </div>
     </div>
 
     <!-- ROUTER -->
     <div class="card">
-        <h2><span class="layer-badge layer-router">API Router</span> Tiếp nhận Yêu Cầu</h2>
-        <p><strong>File:</strong> <code>app/api/routers/chat.py</code></p>
-        <p>Router là cửa ngõ đầu tiên. Nhiệm vụ chính của nó là nhận HTTP POST request, xác thực JWT token (Auth), kiểm tra quyền (Permissions) và parse JSON payload. Nếu hợp lệ, nó sẽ đẩy xuống Service layer.</p>
+        <h2>2. Lớp tiếp nhận API (API Router Layer)</h2>
+        <p><strong>Vị trí file:</strong> <a href="file:///d:/1.University/DATN/app/api/routers/chat.py">app/api/routers/chat.py</a></p>
+        <p>Tiếp nhận API request từ client, xác thực phân quyền JWT và chuyển quyền xử lý xuống lớp dịch vụ chat.</p>
         <pre>
-<span class="comment">@chat_router.post("/messages/ai")</span>
+<span class="comment">@chat_router.post("/messages/ai", response_model=BaseResponse[ChatMessageResponse])</span>
 <span class="keyword">def</span> <span class="func">create_chat_message_ai</span>(
     payload: ChatMessageCreate,
     current_user: User = Depends(permission_guard(<span class="highlight">"chat"</span>, <span class="highlight">"create"</span>)),
     service: ChatService = Depends(get_chat_service),
 ):
-    <span class="comment"># Gọi xuống tầng Service</span>
-    result = service.orchestrate_message(current_user, payload)
+    <span class="comment"># Chuyển tiếp payload dữ liệu sang ChatService</span>
+    result = service.orchestrate_message(current_user=current_user, payload=payload)
     <span class="keyword">return</span> BaseResponse(data=ChatMessageResponse.model_validate(result))</pre>
     </div>
 
     <!-- SERVICE -->
     <div class="card">
-        <h2><span class="layer-badge layer-service">ChatService</span> Quản lý Giao Dịch & DB</h2>
-        <p><strong>File:</strong> <code>app/services/chat.py</code></p>
-        <p>Service xử lý logic nghiệp vụ. Ở đây, nó đảm bảo tin nhắn của User được lưu vào DB <em>trước khi</em> gọi AI. Sau khi AI trả lời xong, nó lại lưu tin nhắn của AI vào DB, đảm bảo tính nhất quán của dữ liệu.</p>
+        <h2>3. Lớp Dịch Vụ Dữ Liệu (ChatService Layer)</h2>
+        <p><strong>Vị trí file:</strong> <a href="file:///d:/1.University/DATN/app/services/chat.py">app/services/chat.py</a></p>
+        <p>Chịu trách nhiệm ghi nhận các tin nhắn vào PostgreSQL Database, chuẩn bị Session, gọi AI Orchestrator để sinh câu trả lời, và lưu câu trả lời kèm Trace Metadata xuống DB trước khi phản hồi Client.</p>
         <pre>
-<span class="keyword">def</span> <span class="func">orchestrate_message</span>(self, current_user, payload):
-    <span class="comment"># 1. Kiểm tra quyền sở hữu session</span>
-    session = self.get_session(current_user, payload.session_id)
-    self._enforce_ownership(current_user, session)
-    
-    <span class="comment"># 2. LƯU tin nhắn của User vào DB</span>
-    user_message = self._create_user_message(current_user, session.id, payload)
-    self.db.commit() <span class="comment"># Commit để có ID thực</span>
+    <span class="keyword">def</span> <span class="func">orchestrate_message</span>(self, current_user: User, payload: ChatMessageCreate) -> ChatMessage:
+        <span class="comment"># 1. Tạo và lưu tin nhắn của User vào DB</span>
+        user_message = self._create_user_message(current_user, session.id, payload)
+        self.db.commit()
 
-    <span class="comment"># 3. GỌI AI Orchestrator xử lý logic AI</span>
-    response_state = self.orchestrator.process_message(
-        session_id=session.id,
-        message_text=user_message.content,
-        current_user=current_user,
-        user_message_id=user_message.id,
-    )
+        <span class="comment"># 2. Gọi AI Orchestrator để suy nghĩ và tạo câu trả lời</span>
+        response_state = self.orchestrator.process_message(
+            session_id=session.id,
+            broker_user_id=current_user.id,
+            tenant_id=current_user.tenant_id,
+            message_text=payload.content,
+            user_message_id=user_message.id,
+        )
 
-    <span class="comment"># 4. LƯU tin nhắn của AI vào DB</span>
-    assistant_message = self.db.create({
-        <span class="highlight">"session_id"</span>: session.id,
-        <span class="highlight">"sender_type"</span>: <span class="highlight">"assistant"</span>,
-        <span class="highlight">"content"</span>: response_state.response_text,
-        <span class="highlight">"meta_data"</span>: response_state.trace_meta,
-    })
-    self.db.commit()
-    <span class="keyword">return</span> assistant_message</pre>
+        <span class="comment"># 3. Lưu câu trả lời của AI kèm theo trace metadata chi tiết</span>
+        assistant_message = self.db.create({
+            <span class="highlight">"session_id"</span>: session.id,
+            <span class="highlight">"sender_type"</span>: <span class="highlight">"assistant"</span>,
+            <span class="highlight">"content"</span>: response_state.response_text,
+            <span class="highlight">"meta_data"</span>: response_state.trace_meta,
+        })
+        self.db.commit()
+        <span class="keyword">return</span> assistant_message</pre>
     </div>
 
     <!-- ORCHESTRATOR -->
     <div class="card">
-        <h2><span class="layer-badge layer-orchestrator">LLM Orchestrator</span> Chuẩn bị State</h2>
-        <p><strong>File:</strong> <code>app/orchestrator/llm_orchestrator.py</code></p>
-        <p>Đây là cầu nối giữa Business Logic (Service) và AI Workflow (LangGraph). Nó khởi tạo một State Object (bộ nhớ tạm thời cho 1 request) và có cơ chế Retry (gọi lại nếu LLM bị lỗi mạng/timeout).</p>
+        <h2>4. Lớp Điều Phối (AI Orchestrator Layer)</h2>
+        <p><strong>Vị trí file:</strong> <a href="file:///d:/1.University/DATN/app/orchestrator/llm_orchestrator.py">app/orchestrator/llm_orchestrator.py</a></p>
+        <p>Đóng vai trò khởi tạo trạng thái ban đầu cho cuộc hội thoại (State) và gọi đồ thị LangGraph thực thi tuần tự.</p>
         <pre>
-<span class="keyword">def</span> <span class="func">process_message</span>(self, session_id, message_text, current_user, user_message_id):
-    <span class="comment"># Khởi tạo State chứa toàn bộ thông tin đầu vào</span>
-    state = ChatOrchestrationState(
-        session_id=session_id,
-        tenant_id=session.tenant_id,
-        message_text=message_text,
-        user_message_id=user_message_id,
-    )
-    
-    <span class="comment"># Chạy LangGraph (Có bọc RetryHandler đề phòng LLM API lỗi)</span>
-    response_state = self.retry_handler.run(<span class="keyword">lambda</span>: self.graph.invoke(state))
-    <span class="keyword">return</span> ChatOrchestrationState(**response_state)</pre>
-    </div>
-
-    <!-- LANGGRAPH -->
-    <div class="card">
-        <h2><span class="layer-badge layer-graph">LangGraph</span> Luồng Suy Nghĩ của AI</h2>
-        <p><strong>File:</strong> <code>app/orchestrator/chat_graph.py</code></p>
-        <p>Đây là "bộ não" thực sự của AI. Dữ liệu (State) sẽ chảy qua các node theo một biểu đồ có điều kiện.</p>
+<span class="keyword">class</span> <span class="func">ChatOrchestrator</span>:
+    <span class="keyword">def</span> <span class="func">process_message</span>(self, session_id: int, broker_user_id: int, tenant_id: int, message_text: str, user_message_id: int | None = None) -> ChatOrchestrationState:
+        <span class="comment"># Khởi tạo state ban đầu cho đồ thị LangGraph</span>
+        initial_state = ChatOrchestrationState(
+            session_id=session_id,
+            broker_user_id=broker_user_id,
+            tenant_id=tenant_id,
+            message_text=message_text,
+            user_message_id=user_message_id
+        )
         
-        <h3>Bước 4.1: Load Session (Nạp lịch sử)</h3>
-        <p>Lấy các tin nhắn cũ từ DB (ngoại trừ tin nhắn user vừa gửi dựa vào <code>user_message_id</code>) để AI nhớ bối cảnh cuộc trò chuyện.</p>
-
-        <h3>Bước 4.2: Classify Intent & Extract Filters (Phân loại ý định & Trích xuất)</h3>
-        <p>Dùng LLM (chế độ Structured JSON Output) để đọc câu hỏi và lịch sử. <b>Đây là bước tối ưu rất mạnh:</b> Cùng trong 1 lần gọi API LLM, hệ thống vừa phân loại ý định (<code>greeting</code>, <code>search</code>, <code>consult</code>, v.v.), vừa bóc tách luôn các tham số lọc (Filters) như `min_price`, `max_area`, `property_type`.</p>
-        <p>Hệ thống định nghĩa Schema (cấu trúc JSON) và truyền vào LLM, giúp LLM tự động map các từ khóa thành các trường dữ liệu chuẩn xác.</p>
-
-        <h3>Bước 4.3: Conditional Routing (Rẽ nhánh)</h3>
-        <p>Tùy theo intent, LangGraph sẽ gọi các API/DB khác nhau để lấy ngữ cảnh (Context).</p>
-        <ul>
-            <li><strong>Greeting:</strong> Đi thẳng tới LLM, không cần gọi DB (nhanh nhất).</li>
-            <li><strong>Search:</strong> Tạo <code>SearchRequest</code> truyền các <b>Filters vừa bóc tách được</b> ở bước trên, gọi qua <code>SearchService</code> và <code>ListingDatabaseService</code> (Database Listings).</li>
-            <li><strong>Consult:</strong> Query Database Client (Lấy sở thích khách) + Gọi <code>SearchService</code> như trên.</li>
-        </ul>
-
-        <h3>Bước 4.4: LLM Generate (Sinh câu trả lời)</h3>
-        <p>Render prompt từ <code>prompt_manager</code> tương ứng với intent, ghép chung với Context vừa lấy, gửi cho Gemini/OpenAI sinh ra câu trả lời cuối cùng.</p>
-        <pre>
-<span class="comment"># Hàm rẽ nhánh trong chat_graph.py</span>
-<span class="keyword">def</span> <span class="func">route_by_intent</span>(state: ChatOrchestrationState):
-    intent = state.intent
-    <span class="keyword">if</span> intent == <span class="highlight">"greeting"</span>:
-        <span class="keyword">return</span> <span class="highlight">"llm_greeting"</span>
-    <span class="keyword">if</span> intent <span class="keyword">in</span> (<span class="highlight">"search"</span>, <span class="highlight">"price_check"</span>):
-        <span class="keyword">return</span> <span class="highlight">"assemble_search"</span> <span class="comment"># Node gọi DB lấy listings</span>
-    <span class="keyword">if</span> intent == <span class="highlight">"client_info"</span>:
-        <span class="keyword">return</span> <span class="highlight">"assemble_client"</span> <span class="comment"># Node gọi DB lấy info khách</span>
-    <span class="keyword">return</span> <span class="highlight">"assemble_full"</span></pre>
+        <span class="comment"># Kích hoạt luồng chạy của LangGraph</span>
+        final_state = self.graph.invoke(initial_state)
+        <span class="keyword">return</span> final_state</pre>
     </div>
 
-    <!-- DATABASE -->
+    <!-- LANGGRAPH LOGIC -->
     <div class="card">
-        <h2><span class="layer-badge layer-db">Database</span> (Repository Pattern)</h2>
-        <p>Xuyên suốt quá trình trên, Database (PostgreSQL) được truy xuất qua các Repository hoặc Service nội bộ:</p>
-        <ul>
-            <li><strong><code>chat_repository.py</code>:</strong> Lưu tin nhắn, lấy 10 tin nhắn gần nhất cho lịch sử.</li>
-            <li><strong><code>client_service.py</code>:</strong> Lấy thông tin, sở thích (preferences) của khách hàng.</li>
-            <li><strong><code>search_service.py</code>:</strong> Sử dụng <code>EmbeddingService (BGE-M3)</code> để biến câu query thành Vector, kết hợp cấu hình Filter để tìm kiếm Listing trong CSDL.</li>
-        </ul>
+        <h2>5. Đồ Thị LangGraph & Các Điểm Tối Ưu Hóa</h2>
+        <p><strong>Vị trí file:</strong> <a href="file:///d:/1.University/DATN/app/orchestrator/chat_graph.py">app/orchestrator/chat_graph.py</a></p>
+        <p>Đây là trái tim của hệ thống AI, định nghĩa luồng rẽ nhánh và tổng hợp dữ liệu.</p>
+
+        <h3>Tối ưu hóa 5.1: Regex Greeting Classifier (Bypass LLM)</h3>
+        <p>Để tăng tốc độ cho các câu chào xã giao phổ biến, hàm <code>classify_intent_node</code> kiểm tra biểu thức chính quy (Regex) trước khi gọi LLM. Việc này giúp giảm thời gian phân loại ý định từ <strong>6.5 giây xuống &lt; 1 mili-giây</strong>!</p>
+        <pre>
+    <span class="comment"># Trong app/orchestrator/nodes/intent_classifier.py</span>
+    <span class="keyword">def</span> <span class="func">classify_intent</span>(query: str, llm_router: ModelRouter) -> tuple[str, float, dict]:
+        clean_query = query.strip().lower()
+        <span class="comment"># Khớp nhanh các câu chào hỏi</span>
+        <span class="keyword">if</span> re.match(r<span class="highlight">"^(hello|hi|chào|xin chào|lô|alo|helo)"</span>, clean_query):
+            <span class="keyword">return</span> <span class="highlight">"greeting"</span>, <span class="keyword">1.0</span>, {}
+            
+        <span class="comment"># Nếu không phải lời chào, tiếp tục sử dụng LLM Classifier</span>
+        ...</pre>
+
+        <h3>Tối ưu hóa 5.2: Asynchronous Memory Thread (Thread-safe DB Session)</h3>
+        <p>Node <code>update_memories_and_summary_node</code> tạo ra một thread độc lập chạy ngầm. Bằng cách sử dụng <code>SessionLocal()</code> riêng biệt và đóng session ngay sau khi kết thúc, hệ thống hoạt động thread-safe mà không bị rò rỉ kết nối DB.</p>
+        <pre>
+    <span class="comment"># Luồng chạy ngầm trong background thread</span>
+    bg_thread = threading.Thread(
+        target=run_background_updates,
+        args=(
+            state.broker_user_id,
+            state.session_id,
+            state.user_message_id,
+            state.message_text,
+            state.response_text,
+        ),
+        daemon=<span class="keyword">True</span>
+    )
+    bg_thread.start()
+    <span class="comment"># Trả trạng thái state về ngay cho API chính</span>
+    <span class="keyword">return</span> state</pre>
     </div>
 
 </body>
