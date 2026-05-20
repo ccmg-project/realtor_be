@@ -28,10 +28,14 @@ from app.orchestrator.prompt_manager import PromptManager
 def _format_history(history: list[dict[str, Any]]) -> str:
     if not history:
         return "Không có lịch sử trò chuyện trước đó."
-    return "\n".join(
-        f"{'Broker' if item['sender_type'] == 'user' else 'AI Copilot'}: {item['content']}"
-        for item in history
-    )
+    lines = []
+    for item in history:
+        role = 'Broker' if item['sender_type'] == 'user' else 'AI Copilot'
+        content = item['content']
+        if len(content) > 1000:
+            content = content[:1000] + "\n... [Nội dung dài đã được rút gọn để tiết kiệm token] ..."
+        lines.append(f"{role}: {content}")
+    return "\n".join(lines)
 
 
 def _format_client(client: dict[str, Any]) -> str:
@@ -70,6 +74,10 @@ _INTENT_PROMPT_MAP = {
     "client_info": "chat_client_info",
     "price_check": "chat_price_check",
 }
+
+
+# A simple in-memory set to prevent concurrent summary updates for the same session
+SUMMARIZING_SESSIONS: set[int] = set()
 
 
 def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, llm, checkpointer=None):
@@ -227,7 +235,7 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
                             time.perf_counter() - t_mem_add
                         )
 
-                # 2. Short-term summary generation (every 10 turns)
+                # 2. Short-term summary generation (every 5 turns = 10 messages)
                 session = db_service.find_session_by_id(session_id)
                 if session:
                     context_json = session.context_json or {}
@@ -235,42 +243,69 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
 
                     # Count messages in DB with ID > summary_cursor_id
                     pending_count = db_service.count_messages_since_summary(session_id, summary_cursor_id)
-                    logger.info("[bg-update] Messages since last summary: %d (threshold is 10)", pending_count)
+                    logger.info("[bg-update] Messages since last summary: %d (threshold is 10 = 5 turns)", pending_count)
 
                     if pending_count >= 10:
-                        t_sum_start = time.perf_counter()
-                        logger.info("[bg-update] Triggering conversation summary update...")
-                        recent_messages = db_service.get_recent_messages(session_id, limit=20)
-                        conversation_msgs = [{"role": msg.sender_type, "content": msg.content} for msg in recent_messages]
-                        
-                        if response_text:
-                            conversation_msgs.append({"role": "assistant", "content": response_text})
-
-                        conversation_text = "\n".join([f"{m['role']}: {m['content']}" for m in conversation_msgs])
-
-                        old_summary = session.summary_text or ""
-                        summary_prompt = (
-                            "Hãy tạo tóm tắt mới từ tóm tắt cũ và đoạn hội thoại mới. Giữ ngắn gọn, rõ ràng, chỉ giữ thông tin quan trọng, sở thích, mục tiêu, ràng buộc của người dùng.\n"
-                            f"Tóm tắt cũ: {old_summary or 'trống'}\n"
-                            f"Đoạn hội thoại mới:\n{conversation_text}"
-                        )
+                        if session_id in SUMMARIZING_SESSIONS:
+                            logger.info("[bg-update] Summary update already in progress for session %d, skipping.", session_id)
+                            return
+                        SUMMARIZING_SESSIONS.add(session_id)
                         try:
+                            t_sum_start = time.perf_counter()
+                            logger.info("[bg-update] Triggering conversation summary update...")
+
+                            # Lấy đúng các tin nhắn SAU checkpoint (chưa được tóm tắt)
+                            unsummarized_msgs = db_service.get_messages_since_cursor(session_id, summary_cursor_id)
+
+                            conversation_msgs = []
+                            last_msg_id = summary_cursor_id
+                            for msg in unsummarized_msgs:
+                                content = msg.content
+                                # Chỉ cắt ngắn response AI dài (> 1000 ký tự), giữ nguyên query người dùng
+                                if msg.sender_type == "assistant" and len(content) > 1000:
+                                    content = content[:1000] + "\n... [Nội dung dài đã được rút gọn để tiết kiệm token] ..."
+                                conversation_msgs.append({"role": msg.sender_type, "content": content})
+                                last_msg_id = max(last_msg_id, msg.id)
+
+                            # Thêm response hiện tại vào batch (chưa được lưu DB khi thread chạy)
+                            if response_text:
+                                truncated = response_text[:1000] + "\n... [Nội dung dài đã được rút gọn để tiết kiệm token] ..." if len(response_text) > 1000 else response_text
+                                conversation_msgs.append({"role": "assistant", "content": truncated})
+
+                            conversation_text = "\n".join([
+                                f"{'Broker' if m['role'] == 'user' else 'AI'}: {m['content']}"
+                                for m in conversation_msgs
+                            ])
+
+                            old_summary = session.summary_text or ""
+                            summary_prompt = (
+                                "Hãy tạo tóm tắt mới từ tóm tắt cũ và đoạn hội thoại mới. "
+                                "Giữ ngắn gọn, rõ ràng, chỉ giữ thông tin quan trọng: tên, sở thích, mục tiêu, ràng buộc của người dùng.\n"
+                                f"Tóm tắt cũ: {old_summary or 'trống'}\n"
+                                f"Đoạn hội thoại mới (chưa tóm tắt):\n{conversation_text}"
+                            )
                             new_summary = llm.invoke(summary_prompt)
                             db_service.update_summary(session, new_summary)
-                            
-                            if user_message_id:
-                                context_json["summary_cursor_id"] = user_message_id
+
+                            # Cập nhật cursor = ID của tin nhắn MỚI NHẤT trong lô vừa tóm tắt
+                            if last_msg_id > summary_cursor_id:
+                                context_json["summary_cursor_id"] = last_msg_id
                                 session.context_json = context_json
-                            
+
                             db_service.flush()
                             db_session.commit()
                             logger.info(
-                                "[bg-update] Completed summary update in %.3fs. Summary snippet: '%s'",
+                                "[bg-update] Summary done in %.3fs. Cursor moved: %d → %d. Snippet: '%s'",
                                 time.perf_counter() - t_sum_start,
+                                summary_cursor_id,
+                                last_msg_id,
                                 new_summary[:100].replace('\n', ' ')
                             )
                         except Exception as e:
                             logger.error("[bg-update] Error updating conversation summary: %s", e)
+                        finally:
+                            SUMMARIZING_SESSIONS.discard(session_id)
+
             except Exception as e:
                 logger.error("[bg-update] General exception in background update thread: %s", e)
             finally:

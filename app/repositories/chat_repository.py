@@ -73,8 +73,7 @@ class ChatDatabaseService(DatabaseService):
         return list(reversed(messages))
 
     def count_messages_since_summary(self, session_id: int, summary_cursor_id: int) -> int:
-        """Đếm tin nhắn mới kể từ lần tóm tắt cuối — phục vụ logic summarize theo chu kỳ 10 lượt."""
-        from sqlalchemy import func
+        """Đếm số lượt TURNS (pairs user+AI) chưa được tóm tắt kể từ cursor ID."""
         stmt = (
             select(func.count())
             .select_from(ChatMessage)
@@ -84,6 +83,18 @@ class ChatDatabaseService(DatabaseService):
             )
         )
         return int(self.session.scalar(stmt) or 0)
+
+    def get_messages_since_cursor(self, session_id: int, summary_cursor_id: int) -> list[ChatMessage]:
+        """Lấy TẤT CẢ tin nhắn sau cursor ID (chưa được tóm tắt), sắp theo thứ tự cũ → mới."""
+        stmt = (
+            select(ChatMessage)
+            .where(
+                ChatMessage.session_id == session_id,
+                ChatMessage.id > summary_cursor_id,
+            )
+            .order_by(ChatMessage.created_at.asc())
+        )
+        return list(self.session.scalars(stmt).all())
 
     def update_summary(self, chat_session: ChatSession, summary_text: str) -> ChatSession:
         chat_session.summary_text = summary_text

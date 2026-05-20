@@ -75,10 +75,10 @@ class Mem0Service:
             print(f"Error searching memories: {e}")
             return []
 
-    def add(self, content: str | list[dict], user_id: str) -> Any:
+    def add(self, content: str | list[dict], user_id: str, infer: bool = False) -> Any:
         """Add memories for a user."""
         try:
-            return self.memory.add(content, user_id=user_id)
+            return self.memory.add(content, user_id=user_id, infer=infer)
         except Exception as e:
             print(f"Error adding memories: {e}")
             return None

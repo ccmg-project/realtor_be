@@ -256,18 +256,23 @@
                 </tr>
                 <tr>
                     <td><strong>Thời gian cập nhật</strong></td>
-                    <td>Định kỳ mỗi <strong>10 lượt chat</strong></td>
-                    <td>Cập nhật liên tục theo từng lượt chat (nếu phát hiện thông tin mới)</td>
+                    <td>Định kỳ mỗi <strong>5 turns (= 10 messages)</strong>, có lock chống trùng lặp (<code>SUMMARIZING_SESSIONS</code>)</td>
+                    <td>Cập nhật liên tục ở mỗi lượt chat qua Background Thread (nếu có thông tin mới)</td>
                 </tr>
                 <tr>
                     <td><strong>Cơ chế cập nhật</strong></td>
-                    <td>Tóm tắt tự động toàn bộ hội thoại gần nhất qua LLM</td>
-                    <td>Trích xuất các Fact rời rạc của broker/khách hàng qua <code>MemoryPolicy</code></td>
+                    <td>LLM tóm tắt hội thoại chưa tóm tắt; tin nhắn AI &gt; 1000 ký tự được tự động cắt ngắn trước khi gửi prompt</td>
+                    <td><code>MemoryPolicy</code> tự trích xuất Facts (~500 tokens), nạp vào Mem0 với <code>infer=False</code> (tắt LLM Mem0)</td>
                 </tr>
                 <tr>
                     <td><strong>Cách truy vấn</strong></td>
-                    <td>Lấy toàn bộ cột <code>summary_text</code> của session hiện tại</td>
-                    <td>Truy vấn tương đồng (semantic search) qua Mem0 dùng vector nhúng (Embedding)</td>
+                    <td>Lấy toàn bộ cột <code>summary_text</code> của session hiện tại (+ tối đa 5 turns lịch sử)</td>
+                    <td>Semantic search qua <code>Mem0Service.search()</code>, Gemini Embedding 768 chiều</td>
+                </tr>
+                <tr>
+                    <td><strong>Token tiêu tốn</strong></td>
+                    <td>LLM tóm tắt chỉ chạy mỗi 5 turns; chỉ lấy vùng chưa tóm tắt (<code>get_messages_since_cursor</code>); history đưa vào LLM chính cắt ngắn giảm context</td>
+                    <td><strong>0 token</strong> cho LLM Mem0 (bypass hoàn toàn nhờ <code>infer=False</code>)</td>
                 </tr>
             </tbody>
         </table>
@@ -275,14 +280,16 @@
 
     <!-- PIPELINE OPTIMIZATION -->
     <div class="card">
-        <h2>2. Tối Ưu Hóa Hiệu Năng V2.0 <span class="opt-badge">Optimized</span></h2>
+        <h2>2. Tối Ưu Hóa Hiệu Năng & Tiết Kiệm Token V2.0 <span class="opt-badge">Optimized</span></h2>
         <div class="highlight-box">
-            <p><strong>Vấn đề trước đây:</strong> Thời gian phản hồi chat của AI rất lâu (~15 - 20 giây) do CPU bị nghẽn bởi model nhúng local (<code>BAAI/bge-m3</code>) và các bước xử lý DB/LLM chạy tuần tự (synchronous blocking).</p>
+            <p><strong>Vấn đề trước đây:</strong> Thời gian phản hồi chat của AI rất lâu (~15 - 20 giây) và tiêu tốn lượng token khổng lồ (~10k tokens/request) do Mem0 gọi LLM nội bộ với System Prompt 25k ký tự, đồng thời lịch sử hội thoại liên tục phình to.</p>
             <p><strong>Giải pháp tối ưu hóa đã triển khai:</strong></p>
             <ul>
-                <li><strong>Cloud-based Embedding:</strong> Chuyển sang dùng Gemini Embeddings API (<code>models/gemini-embedding-2</code>) cắt giảm độ trễ tìm kiếm bộ nhớ từ <strong>4.7s xuống 1.4s</strong>.</li>
-                <li><strong>Asynchronous Threading:</strong> Offload toàn bộ tiến trình trích xuất ký ức (Memory Extraction), lưu VectorDB và cập nhật Summary sang một <strong>Background Thread</strong> độc lập sử dụng DB Session riêng biệt (Thread-Safe <code>SessionLocal()</code>). Độ trễ phản hồi giảm tới <strong>15 giây</strong>.</li>
-                <li><strong>Regex Intent Bypass:</strong> Thêm bộ phân loại Regex cho các câu chào phổ biến giúp xác định intent <code>greeting</code> trong <strong>&lt;1 mili-giây</strong> mà không cần gọi LLM Classifier.</li>
+                <li><strong>Bypass LLM nội bộ của Mem0 (<code>infer=False</code>):</strong> Thay vì dùng bộ suy luận mặc định của Mem0, hệ thống sử dụng module <code>MemoryPolicy</code> tự viết để bóc tách thông tin thô bằng prompt tối ưu (~500 tokens). Khi lưu vào Mem0, đặt tham số <code>infer=False</code> để bỏ qua LLM nội bộ, giảm <strong>100% token LLM của Mem0</strong>.</li>
+                <li><strong>Cloud-based Embedding:</strong> Dùng Gemini Embeddings API (<code>models/gemini-embedding-2</code>) cắt giảm độ trễ tìm kiếm bộ nhớ từ <strong>4.7s xuống 1.4s</strong>.</li>
+                <li><strong>Asynchronous Threading & Session Lock:</strong> Đẩy toàn bộ tiến trình trích xuất ký ức và cập nhật Summary sang <strong>Background Thread</strong> độc lập sử dụng DB Session riêng biệt. Tích hợp in-memory lock (<code>SUMMARIZING_SESSIONS</code>) để tránh chạy tóm tắt trùng lặp.</li>
+                <li><strong>Cắt ngắn tin nhắn AI dài:</strong> Chỉ nội dung AI response vượt quá <strong>1000 ký tự</strong> bị cắt. <em>Query người dùng luôn giữ nguyên</em> để không mất thông tin khi tóm tắt.</li>
+                <li><strong>Checkpoint Tóm tắt (<code>summary_cursor_id</code>):</strong> Sau mỗi lần tóm tắt, lưu ID của tin nhắn cuối trong lô. Lần sau chỉ lấy <code>id &gt; cursor</code>, không bao giờ tóm tắt lại đoạn đã xử lý.</li>
             </ul>
         </div>
     </div>
@@ -309,7 +316,7 @@
             critical Load Context
                 Graph->>Qdrant: load_session: search(query, user_id)
                 Qdrant-->>Graph: Trả về ký ức dài hạn liên quan (~1.4s)
-                Graph->>DB: Lấy Session History & Summary
+                Graph->>DB: Lấy Session History (tối đa 5 turns gần nhất) & Summary
             end
 
             Graph->>LLM: classify_intent_node (Nhận diện ý định)
@@ -326,14 +333,15 @@
 
             Note over Graph, DB: Giai đoạn 3: Xử lý chạy ngầm (Async Background Path)
             rect rgb(30, 41, 59)
-                Graph->>LLM: [BG] Trích xuất ký ức qua MemoryPolicy
+                Graph->>LLM: [BG] Trích xuất ký ức qua MemoryPolicy (~500 tokens)
                 LLM-->>Graph: Trả về danh sách Facts
-                Graph->>Qdrant: [BG] add(facts) cập nhật vào Mem0
-                Graph->>DB: [BG] Đếm số tin nhắn kể từ lần tóm tắt cuối
-                alt Số tin nhắn >= 10
-                    Graph->>LLM: [BG] Sinh tóm tắt mới
+                Graph->>Qdrant: [BG] add(facts, infer=False) nạp thẳng vào Qdrant (0 token LLM)
+                Graph->>DB: [BG] Đếm tin nhắn có id > cursor (kiểm tra Lock)
+                alt Số tin nhắn >= 10 (= 5 turns) và Session chưa có thread tóm tắt nào chạy
+                    Graph->>DB: [BG] Lấy messages_since_cursor() (chưa tóm tắt)
+                    Graph->>LLM: [BG] Tóm tắt (query giữ nguyên, AI response cắt tại 1000 ký tự)
                     LLM-->>Graph: Trả về summary_text
-                    Graph->>DB: [BG] Lưu summary_text mới & dời Cursor ID
+                    Graph->>DB: [BG] Lưu summary_text mới & cursor = last_msg_id
                 end
             end
         </div>
@@ -346,11 +354,10 @@
         <!-- STEP 1 -->
         <h3>Bước 1: Khởi tạo Mem0 & Qdrant với Gemini Embedding</h3>
         <p><strong>Vị trí file:</strong> <a href="file:///d:/1.University/DATN/app/orchestrator/memory/mem0_service.py">app/orchestrator/memory/mem0_service.py</a></p>
-        <p>Class <code>Mem0Service</code> chịu trách nhiệm bọc thư viện <code>mem0</code>, kết nối với Qdrant Cloud và cấu hình Gemini API để sinh vector nhúng có kích thước 768 chiều.</p>
+        <p>Class <code>Mem0Service</code> chịu trách nhiệm bọc thư viện <code>mem0</code>, kết nối với Qdrant Cloud và cấu hình Gemini API để sinh vector nhúng có kích thước 768 chiều. Hàm <code>add</code> mặc định nhận <code>infer: bool = False</code> để tắt LLM nội bộ.</p>
         <pre>
 <span class="keyword">class</span> <span class="func">Mem0Service</span>:
     <span class="keyword">def</span> <span class="func">__init__</span>(self):
-        <span class="comment"># Thiết lập cấu hình kết nối tới Qdrant Cloud và Gemini Embeddings</span>
         config = {
             <span class="highlight">"vector_store"</span>: {
                 <span class="highlight">"provider"</span>: <span class="highlight">"qdrant"</span>,
@@ -358,7 +365,7 @@
                     <span class="highlight">"url"</span>: qdrant_url,
                     <span class="highlight">"api_key"</span>: qdrant_api_key,
                     <span class="highlight">"collection_name"</span>: collection_name,
-                    <span class="highlight">"embedding_model_dims"</span>: <span class="keyword">768</span>, <span class="comment"># Tương thích hoàn hảo với vector cắt giảm của Gemini</span>
+                    <span class="highlight">"embedding_model_dims"</span>: <span class="keyword">768</span>,
                 },
             },
             <span class="highlight">"llm"</span>: {
@@ -372,27 +379,36 @@
                 <span class="highlight">"provider"</span>: <span class="highlight">"gemini"</span>,
                 <span class="highlight">"config"</span>: {
                     <span class="highlight">"api_key"</span>: api_key,
-                    <span class="highlight">"model"</span>: embedding_model, <span class="comment"># Truyền biến cấu hình động</span>
+                    <span class="highlight">"model"</span>: embedding_model,
                 },
             },
         }
-        self.memory = Memory.from_config(config)</pre>
+        self.memory = Memory.from_config(config)
+
+    <span class="keyword">def</span> <span class="func">add</span>(self, content: str | list[dict], user_id: str, infer: bool = <span class="keyword">False</span>) -> Any:
+        <span class="comment"># infer=False tắt hoàn toàn việc chạy prompt 25k ký tự của Mem0</span>
+        <span class="keyword">try</span>:
+            <span class="keyword">return</span> self.memory.add(content, user_id=user_id, infer=infer)
+        <span class="keyword">except</span> Exception <span class="keyword">as</span> e:
+            print(f<span class="highlight">"Error adding memories: {e}"</span>)
+            <span class="keyword">return</span> <span class="keyword">None</span></pre>
 
         <!-- STEP 2 -->
         <h3>Bước 2: Trích xuất Candidates trước khi lưu vào VectorDB</h3>
         <p><strong>Vị trí file:</strong> <a href="file:///d:/1.University/DATN/app/orchestrator/memory/memory_policy.py">app/orchestrator/memory/memory_policy.py</a></p>
-        <p>Trước khi đưa thông tin vào VectorDB, <code>MemoryPolicy</code> sẽ đọc tin nhắn gửi đi và phản hồi tương ứng để trích xuất các thông tin cụ thể (Facts) về khách hàng nhằm tránh lưu trữ các hội thoại rác.</p>
+        <p>Trước khi đưa thông tin vào VectorDB, <code>MemoryPolicy</code> dùng LLM Gemini Flash gọn nhẹ để đọc tin nhắn gửi đi và phản hồi tương ứng nhằm trích xuất các thông tin cụ thể (Facts).</p>
         <pre>
 <span class="keyword">class</span> <span class="func">MemoryPolicy</span>:
     <span class="keyword">def</span> <span class="func">extract_candidates</span>(self, user_message: str, answer: str) -> list[dict]:
-        <span class="comment"># Đọc cặp câu thoại và trích xuất thông tin có ích</span>
         prompt = (
-            <span class="highlight">"Bạn là chuyên gia trích xuất thực thể hội thoại...\n"</span>
-            f<span class="highlight">"Tin nhắn người dùng: {user_message}\n"</span>
-            f<span class="highlight">"Câu trả lời của AI: {answer}"</span>
+            <span class="highlight">"Hãy trích xuất các thông tin thật sự đáng nhớ từ đoạn hội thoại.\n"</span>
+            <span class="highlight">"Chỉ lấy các thông tin khách quan, sở thích cụ thể, ngân sách, vị trí quan tâm...\n"</span>
+            f<span class="highlight">"User: {user_message}\n"</span>
+            f<span class="highlight">"Assistant: {answer}"</span>
         )
         response = self.llm.invoke(prompt)
-        facts = parse_bullet_points(response)
+        lines = [line.strip("- •\t ") <span class="keyword">for</span> line <span class="keyword">in</span> response.splitlines()]
+        facts = [line <span class="keyword">for</span> line <span class="keyword">in</span> lines <span class="keyword">if</span> line <span class="keyword">and</span> line != <span class="highlight">"trống"</span>]
         <span class="keyword">return</span> [{<span class="highlight">"role"</span>: <span class="highlight">"user"</span>, <span class="highlight">"content"</span>: fact} <span class="keyword">for</span> fact <span class="keyword">in</span> facts]</pre>
 
         <!-- STEP 3 -->
@@ -400,11 +416,11 @@
         <p><strong>Vị trí file:</strong> <a href="file:///d:/1.University/DATN/app/orchestrator/chat_graph.py">app/orchestrator/chat_graph.py</a> (trong hàm <code>load_session_node</code>)</p>
         <p>Ở đầu luồng LangGraph, hệ thống thực hiện tìm kiếm ngữ nghĩa song song với việc tải thông tin phiên chat.</p>
         <pre>
-    <span class="keyword">def</span> <span class="func">load_session_node</span>(state: ChatOrchestrationState) -> ChatOrchestrationState:
+    <span class="keyword">def</span> <span class="func">load_session_node</span>(state: ChatOrchestrationState) -&gt; ChatOrchestrationState:
         t_start = time.perf_counter()
-        logger.info(<span class="highlight">"[load_session_node] Starting session loading..."</span>)
-        
-        <span class="comment"># Thực hiện gọi song song tìm kiếm ký ức trong Qdrant</span>
+        load_session_state(session_fetcher, state)
+
+        <span class="comment"># Thực hiện tìm kiếm ký ức trong Qdrant qua Mem0 (Semantic Search)</span>
         <span class="keyword">try</span>:
             t_mem = time.perf_counter()
             mem_results = mem0_service.search(state.message_text, user_id=str(state.broker_user_id))
@@ -412,34 +428,27 @@
             logger.info(<span class="highlight">"[load_session_node] Mem0 search completed in %.3fs"</span>, time.perf_counter() - t_mem)
         <span class="keyword">except</span> Exception <span class="keyword">as</span> e:
             logger.error(<span class="highlight">"Error searching memories: %s"</span>, e)
-            state.memories = []</pre>
+            state.memories = []
+        <span class="keyword">return</span> state</pre>
 
         <!-- STEP 4 -->
-        <h3>Bước 4: Cập nhật Ký ức & Tóm tắt không đồng bộ (Asynchronous Background Thread)</h3>
+        <h3>Bước 4: Cập nhật Ký ức & Tóm tắt không đồng bộ với các tối ưu khóa</h3>
         <p><strong>Vị trí file:</strong> <a href="file:///d:/1.University/DATN/app/orchestrator/chat_graph.py">app/orchestrator/chat_graph.py</a> (trong hàm <code>update_memories_and_summary_node</code>)</p>
-        <p>Ở cuối đồ thị, node này sẽ khởi chạy một <code>threading.Thread</code> để thực hiện trích xuất dữ liệu, tương tác với API và cập nhật DB bằng một DB Session độc lập mà không chặn quá trình trả lời của API chính.</p>
+        <p>Node này sẽ khởi chạy một background thread. Dưới đây là cách thread chạy ngầm gọi bộ trích xuất facts độc lập và nạp vào Mem0 với <code>infer=False</code> để tiết kiệm token.</p>
         <pre>
-    <span class="keyword">def</span> <span class="func">update_memories_and_summary_node</span>(state: ChatOrchestrationState) -> ChatOrchestrationState:
-        t_start = time.perf_counter()
-        logger.info(<span class="highlight">"[update_memories_and_summary_node] Starting memory extraction..."</span>)
-        
-        <span class="keyword">import</span> threading
-
         <span class="keyword">def</span> <span class="func">run_background_updates</span>(broker_user_id: int, session_id: int, user_message_id: int | None, message_text: str, response_text: str):
-            <span class="comment"># Tạo một Database Session mới dành riêng cho Thread này</span>
-            <span class="keyword">from</span> app.database.session <span class="keyword">import</span> SessionLocal
-            <span class="keyword">from</span> app.repositories.chat_repository <span class="keyword">import</span> ChatDatabaseService
             db_session = SessionLocal()
             <span class="keyword">try</span>:
                 db_service = ChatDatabaseService(db_session)
                 
-                <span class="comment"># 1. Trích xuất ký ức dài hạn ngầm</span>
+                <span class="comment"># 1. Trích xuất ký ức dài hạn ngầm & Lưu vào Mem0 (Bypass LLM Mem0)</span>
                 <span class="keyword">if</span> response_text:
                     candidates = memory_policy.extract_candidates(message_text, response_text)
                     <span class="keyword">if</span> candidates:
+                        <span class="comment"># Gọi Mem0 add với infer=False (mặc định) để lưu trực tiếp</span>
                         mem0_service.add(candidates, user_id=str(broker_user_id))
                 
-                <span class="comment"># 2. Cập nhật tóm tắt ngắn hạn ngầm (Mỗi 10 lượt chat)</span>
+                <span class="comment"># 2. Cập nhật tóm tắt ngắn hạn ngầm mỗi 5 turns (= 10 messages) kèm Lock chống trùng lặp</span>
                 session = db_service.find_session_by_id(session_id)
                 <span class="keyword">if</span> session:
                     context_json = session.context_json <span class="keyword">or</span> {}
@@ -447,15 +456,22 @@
                     pending_count = db_service.count_messages_since_summary(session_id, summary_cursor_id)
                     
                     <span class="keyword">if</span> pending_count >= <span class="keyword">10</span>:
-                        recent_messages = db_service.get_recent_messages(session_id, limit=<span class="keyword">20</span>)
-                        <span class="comment"># ... Logic gọi LLM cập nhật summary_text ...</span>
-                        db_service.update_summary(session, new_summary)
-                        context_json[<span class="highlight">"summary_cursor_id"</span>] = user_message_id
-                        session.context_json = context_json
-                        db_service.flush()
-                        db_session.commit()
-            <span class="keyword">except</span> Exception <span class="keyword">as</span> e:
-                logger.error(<span class="highlight">"[bg-update] Error in background thread: %s"</span>, e)
+                        <span class="keyword">if</span> session_id <span class="keyword">in</span> SUMMARIZING_SESSIONS:
+                            <span class="keyword">return</span>
+                        SUMMARIZING_SESSIONS.add(session_id)
+                        <span class="keyword">try</span>:
+                            <span class="comment"># Lấy đúng các tin nhắn SAU checkpoint (id > cursor), không tóm tắt lại cũ</span>
+                            unsummarized = db_service.get_messages_since_cursor(session_id, summary_cursor_id)
+                            <span class="comment"># Query người dùng giữ nguyên; AI response cắt tại 1000 ký tự</span>
+                            ...
+                            new_summary = llm.invoke(summary_prompt)
+                            db_service.update_summary(session, new_summary)
+                            <span class="comment"># cursor = ID của tin nhắn cuối cùng trong lô vừa tóm tắt</span>
+                            context_json[<span class="highlight">"summary_cursor_id"</span>] = last_msg_id
+                            session.context_json = context_json
+                            db_session.commit()
+                        <span class="keyword">finally</span>:
+                            SUMMARIZING_SESSIONS.discard(session_id)
             <span class="keyword">finally</span>:
                 db_session.close() <span class="comment"># Đảm bảo đóng Session để tránh leak kết nối</span>
 

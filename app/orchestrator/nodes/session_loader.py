@@ -27,7 +27,7 @@ def load_session_state(service: ChatService, state: ChatOrchestrationState) -> C
         "context_json": session.context_json or {},
     }
 
-    recent_messages = service.db.get_recent_messages(session.id, limit=11)
+    recent_messages = service.db.get_recent_messages(session.id, limit=6)
     state.history = [
         {"sender_type": msg.sender_type, "content": msg.content}
         for msg in recent_messages

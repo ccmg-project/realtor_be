@@ -42,10 +42,14 @@ def _format_recent_history(history: list[dict[str, Any]], limit: int = 4) -> str
     if not history:
         return "Không có lịch sử."
     recent = history[-limit:]
-    return "\n".join(
-        f"{'Broker' if item['sender_type'] == 'user' else 'AI'}: {item['content']}"
-        for item in recent
-    )
+    lines = []
+    for item in recent:
+        role = 'Broker' if item['sender_type'] == 'user' else 'AI'
+        content = item['content']
+        if len(content) > 400:
+            content = content[:400] + "... [rút gọn]"
+        lines.append(f"{role}: {content}")
+    return "\n".join(lines)
 
 
 def classify_intent(

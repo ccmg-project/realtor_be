@@ -261,8 +261,14 @@
                 Note over GRAPH, Qdrant: [Background Thread] Xử lý cập nhật bộ nhớ dài hạn
                 GRAPH->>LLM: Trích xuất thực thể qua MemoryPolicy
                 LLM-->>GRAPH: Facts
-                GRAPH->>Qdrant: add(facts, broker_id)
-                GRAPH->>DB: Cập nhật Summary nếu pending messages >= 10
+                GRAPH->>Qdrant: add(facts, broker_id, infer=False) (Bypass LLM)
+                GRAPH->>DB: count(id > summary_cursor_id) — đếm msgs chưa tóm tắt
+                alt pending_count >= 10 (= 5 turns) và không có lock
+                    GRAPH->>DB: get_messages_since_cursor() — lấy đúng vùng chưa tóm tắt
+                    GRAPH->>LLM: Tóm tắt (query nguyên, AI response cắt 1000 ký tự)
+                    LLM-->>GRAPH: summary_text mới
+                    GRAPH->>DB: Lưu summary_text & cursor = last_msg_id
+                end
             end
         </div>
     </div>
@@ -356,8 +362,8 @@
         <span class="comment"># Nếu không phải lời chào, tiếp tục sử dụng LLM Classifier</span>
         ...</pre>
 
-        <h3>Tối ưu hóa 5.2: Asynchronous Memory Thread (Thread-safe DB Session)</h3>
-        <p>Node <code>update_memories_and_summary_node</code> tạo ra một thread độc lập chạy ngầm. Bằng cách sử dụng <code>SessionLocal()</code> riêng biệt và đóng session ngay sau khi kết thúc, hệ thống hoạt động thread-safe mà không bị rò rỉ kết nối DB.</p>
+        <h3>Tối ưu hóa 5.2: Asynchronous Memory Thread (Thread-safe DB Session & Lock)</h3>
+        <p>Node <code>update_memories_and_summary_node</code> tạo ra một thread độc lập chạy ngầm. Bằng cách sử dụng <code>SessionLocal()</code> riêng biệt và đóng session ngay sau khi kết thúc, hệ thống hoạt động thread-safe mà không bị rò rỉ kết nối DB. Đồng thời, một in-memory lock (<code>SUMMARIZING_SESSIONS</code>) được sử dụng để tránh việc sinh summary trùng lặp khi có tin nhắn dồn dập.</p>
         <pre>
     <span class="comment"># Luồng chạy ngầm trong background thread</span>
     bg_thread = threading.Thread(
@@ -374,6 +380,35 @@
     bg_thread.start()
     <span class="comment"># Trả trạng thái state về ngay cho API chính</span>
     <span class="keyword">return</span> state</pre>
+
+        <h3>Tối ưu hóa 5.3: Cắt ngắn Lịch sử Hội thoại &amp; Phân đoạn Context</h3>
+        <p>Để ngăn prompt chính gửi cho LLM bị phình to theo thời gian (lên đến hàng chục nghìn tokens), hệ thống áp dụng các giải pháp cắt ngắn dữ liệu:</p>
+        <ul>
+            <li><strong>Giới hạn lịch sử nạp:</strong> Hàm <code>load_session_state</code> chỉ lấy tối đa 5 turns hội thoại gần nhất (<code>limit=6</code>) thay vì 10 turns như trước.</li>
+            <li><strong>Cắt ngắn tin nhắn AI dài (trong Prompt chính):</strong> Hàm <code>_format_history</code> tự động rút gọn tin nhắn cũ của AI vượt quá <strong>1000 ký tự</strong>. Query người dùng giữ nguyên toàn bộ.</li>
+            <li><strong>Tối ưu hóa Intent Classifier History:</strong> Hàm <code>_format_recent_history</code> trong intent classifier tự động giới hạn độ dài tin nhắn cũ dưới <strong>400 ký tự</strong>.</li>
+            <li><strong>Cắt ngắn tin nhắn AI dài (trong Prompt Tóm tắt):</strong> Khi tạo tóm tắt, AI response &gt; <strong>1000 ký tự</strong> sẽ được cắt ngắn. <em>Query người dùng giữ nguyên 100%</em> để LLM tóm tắt không mất thông tin.</li>
+        </ul>
+
+        <h3>Tối ưu hóa 5.4: Tóm tắt định kỳ mỗi 5 turns &amp; Checkpoint (`summary_cursor_id`)</h3>
+        <p>Thay vì chuyển toàn bộ lịch sử hội thoại vào prompt LLM, hệ thống duy trì một <strong>tóm tắt cộng dồn</strong> được cập nhật định kỳ.</p>
+        <ul>
+            <li><strong>Ngưỡng kích hoạt:</strong> Cứ mỗi 5 turns chat (= 10 messages) chưa được tóm tắt thì tự động kích hoạt.</li>
+            <li><strong>Checkpoint (<code>summary_cursor_id</code>):</strong> Sau khi tóm tắt xong, lưu ID của tin nhắn cuối cùng trong lô vừa tóm tắt. Lần tiếp theo chỉ lấy tin nhắn có <code>id &gt; cursor</code> để tóm tắt, không bao giờ tóm tắt lại tin cũ.</li>
+            <li><strong>Nội dung đưa vào tóm tắt:</strong> Query người dùng giữ nguyên. AI response bị cắt tại 1000 ký tự.</li>
+        </ul>
+        <pre>
+    <span class="comment"># 1. Tự trích xuất Facts qua LLM Gemini Flash gọn nhẹ (tiêu tốn ~500 tokens)</span>
+    candidates = memory_policy.extract_candidates(message_text, response_text)
+    
+    <span class="comment"># 2. Đẩy facts sạch vào Mem0 với infer=False để bỏ qua LLM nội bộ của nó (tiết kiệm 100% token Mem0)</span>
+    <span class="keyword">if</span> candidates:
+        mem0_service.add(candidates, user_id=str(broker_user_id), infer=<span class="keyword">False</span>)
+
+    <span class="comment"># 3. Tóm tắt mỗi 5 turns — chỉ lấy tin nhắn SAU checkpoint, không tóm tắt lại cũ</span>
+    unsummarized = db_service.get_messages_since_cursor(session_id, summary_cursor_id)
+    <span class="comment"># cursor được cập nhật = ID của tin nhắn cuối trong lô vừa tóm tắt</span>
+    context_json[<span class="highlight">"summary_cursor_id"</span>] = last_msg_id</pre>
     </div>
 
 </body>
