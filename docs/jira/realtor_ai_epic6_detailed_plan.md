@@ -33,6 +33,10 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 - Dùng đúng các bảng / model hiện có trong repo: `chat_sessions`, `chat_messages`, `search_queries`, `clients`, `listings`.
 - Memory nên ưu tiên cơ chế summary + context JSON của `ChatSession`, không thêm layer memory quá nặng ngay từ đầu.
 - Prompt registry phải có versioning và trace được, nhưng chưa cần hạ tầng template engine phức tạp.
+- LangGraph entrypoint phải đóng vai trò agent/orchestrator facade giống `LegalAgent` trong code mẫu; graph/node/state chỉ giữ workflow.
+- Context manager cần hỗ trợ history window, token budget, truncation, summarize memory, và packing context để prompt không phình quá mức.
+- Cần có retry handler ở orchestrator boundary để bảo vệ LLM calls khi provider lỗi tạm thời.
+- Cần có model router và provider abstraction ngay từ đầu để Gemini là provider mặc định nhưng vẫn swap được sau này.
 - Tránh over-engineering: chỉ giữ đủ cấu trúc để chat trả lời đúng ngữ cảnh, dễ debug, và có thể mở rộng sang automation sau này.
 
 **Checklist tổng Epic 6:**
@@ -182,7 +186,7 @@ Xây dựng lớp service cho chat để quản lý vòng đời session, lưu m
 
 ---
 
-## TASK 6.2 — Implement orchestrator graph cho chat
+## TASK 6.2 — Implement LangGraph-based orchestrator graph cho chat
 
 ### Mục tiêu
 
@@ -197,10 +201,10 @@ Tách logic điều phối chat thành một orchestrator/service layer riêng �
   - load search / listing context nếu câu hỏi cần tìm kiếm
   - tạo response draft
   - lưu message và metadata
-- Chọn cấu trúc orchestration đơn giản, có thể là:
-  - service pipeline
-  - state machine nhẹ
-  - graph skeleton nội bộ nếu team muốn giữ hướng mở rộng sau này
+- Chọn cấu trúc orchestration dựa trên LangGraph để giữ flow rõ ràng nhưng vẫn mở rộng được:
+  - graph skeleton nội bộ theo StateGraph
+  - node tách rõ session/context/LLM/trace
+  - service chỉ đóng vai trò gọi graph và persist kết quả
 - Chốt input/output state cho orchestrator:
   - `session_id`
   - `tenant_id`
@@ -208,17 +212,24 @@ Tách logic điều phối chat thành một orchestrator/service layer riêng �
   - `client_id`
   - `message_text`
   - `history`
+  - `session_context`
+  - `client_context`
+  - `search_context`
   - `retrieved_context`
   - `response_text`
   - `trace_meta`
 - Chuẩn hóa các node/hook cơ bản:
   - session loader
   - context assembler
-  - retrieval step
+  - context manager (history window / truncation / packing)
+  - prompt manager
+  - model router / provider layer
+  - retry handler cho LLM call
   - response composer
+  - trace builder
   - persistence step
 - Xác định contract để sau này có thể cắm LLM provider hoặc tool layer vào mà không sửa router.
-- Không đưa prompt chi tiết hoặc registry logic vào router; orchestrator phải là nơi duy nhất điều phối.
+- Không đưa prompt chi tiết hoặc registry logic vào router; orchestrator facade và graph mới là nơi duy nhất điều phối.
 
 ### Rà soát hiện trạng repo trước khi triển khai
 
@@ -226,6 +237,7 @@ Tách logic điều phối chat thành một orchestrator/service layer riêng �
 - `app/services/search.py` đã có thể dùng làm nguồn retrieval cho listings trong chat.
 - `app/repositories/client_repository.py` và `app/repositories/listing_repository.py` là nguồn dữ liệu domain cho context.
 - `app/models/chat.py` đã đủ field để lưu session state nhẹ qua `summary_text` và `context_json`.
+- `app/core/config.py` cần được cập nhật để đọc `llm_provider`, `llm_model`, API keys, retry settings, và base URL từ env theo kiểu code mẫu settings.
 
 ### Output mong đợi
 

@@ -58,3 +58,18 @@ class ChatMessageResponse(BaseModel):
 class ChatMessageListResponse(BaseModel):
     items: list[ChatMessageResponse]
     total: int
+
+
+class ChatExchangeRequest(BaseModel):
+    session_id: int = Field(ge=1)
+    content: str = Field(..., min_length=1, max_length=12000)
+    message_type: Literal["text"] = "text"
+    meta_data: dict[str, Any] = Field(default_factory=dict)
+
+
+class ChatExchangeResponse(BaseModel):
+    session: ChatSessionResponse
+    user_message: ChatMessageResponse
+    assistant_message: ChatMessageResponse
+    response_text: str
+    trace_meta: dict[str, Any] = Field(default_factory=dict)

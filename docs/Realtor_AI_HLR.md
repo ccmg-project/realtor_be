@@ -574,7 +574,7 @@ Mục tiêu đúng hơn là:
 **Ưu tiên: 0**
 
 1. Thiết kế ERD full system
-2. Thiết kế API NestJS
+2. Thiết kế API FastAPI
 3. Xây query parser
 4. Xây search API
 5. Xây conversation layer

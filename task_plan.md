@@ -1,59 +1,77 @@
-# Task plan — Epic 4/5 sync and completion check
+# Task plan — Epic 6 task 6.2 orchestration design
 
 ## Goal
 
-Rà soát Epic 4 và Epic 5 để xác nhận task nào đã hoàn thành nhưng chưa được tick trong Jira, rồi đồng bộ lại trạng thái cho đúng với codebase hiện tại.
+Lên plan triển khai TASK 6.2 cho Epic 6: tách chat orchestration thành một layer riêng dựa trên LangGraph để quản lý luồng LLM, đủ rõ để nhận input, load context, chọn nguồn tri thức, compose response, và persist trace/message mà không làm router phình ra.
 
 ## Scope for this session
 
-- Rà soát toàn bộ Epic 4 và 5 để tìm task đã xong nhưng Jira chưa tick.
-- Đồng bộ lại checkbox Jira cho đúng trạng thái thực tế của codebase.
-- Cập nhật planning files để phản ánh Epic 4/5 đã hoàn thành cho MVP.
+- Đọc kỹ Epic 6 task 6.2, docs kiến trúc, inventory API, và code hiện tại ở `app/`.
+- Xác định gap thực tế giữa current chat service/router và orchestration flow mà task 6.2 yêu cầu.
+- Chốt design MVP cho orchestrator graph/pipeline, state contract, context loading, response composition, và persistence.
+- Ghi lại plan theo cấu trúc thư mục hiện có để sau này implement không phải sửa kiến trúc lớn.
 
 ## Research notes so far
 
-- Epic 4 checklist đã trùng với trạng thái codebase hiện tại: CRUD clients, interaction/timeline, client-listing linkage, client context.
-- Epic 5 checklist cũng trùng với trạng thái codebase hiện tại: search service, search API, logging/feedback, search source normalization.
-- `ListingDatabaseService.list_by_tenant(...)` đang là nguồn query listings chính cho MVP.
-- `SearchService.search_listings(...)` hiện đã gọi repository để đọc listings, không query ORM trực tiếp.
-- `SearchResultItem` đã là DTO read-model gọn và có `from_attributes=True`, đủ để map từ `Listing` sang response.
-- `search` router hiện chỉ gọi service, nên giữ được lớp thin theo yêu cầu task.
-- `SearchDatabaseService` chỉ nên phục vụ logs/feedback, không nên trở thành source kết quả search.
-- Kết luận hiện tại: không thấy gap code nào bắt buộc phải sửa thêm cho Epic 4/5 ở mức MVP.
+- `app/services/chat.py` hiện chỉ xử lý session lifecycle + append message, chưa có orchestrator step riêng.
+- `app/api/routers/chat.py` đã mỏng hơn trước, nhưng vẫn chưa có flow AI/orchestration thật; endpoint `POST /chat/messages` chỉ lưu user message.
+- `app/services/search.py` có thể tái sử dụng làm retrieval source cho chat vì nó đã đi qua `ListingDatabaseService.list_by_tenant(...)` và có logging query/feedback.
+- `app/repositories/client_repository.py` và `app/services/client.py` đã có client context để reuse cho chat: summary, preference_json, interaction_json, recent listings.
+- `app/models/chat.py` đã có `summary_text` và `context_json`, đủ để giữ state nhẹ cho orchestration/memory mà chưa cần bảng mới.
+- Repo hiện chưa có thư mục `app/orchestrator/`; Epic 6 task 6.2 cần xác định tối thiểu package / module nào nên được tạo trước khi code.
+- Theo kiến trúc trong `docs/architecture/fastapi_llm_project_structure_plan.md`, orchestration phải tách khỏi service/repository và router chỉ nên gọi service.
+- Trong `docs/plan/api_inventory.md`, `/chat` hiện mới dừng ở session/message lifecycle; orchestration/AI response vẫn là backlog phù hợp cho TASK 6.2.
 
 ## Current hypotheses
 
-- TASK 5.4 nhiều khả năng không cần thay đổi lớn ở router, mà chủ yếu là chuẩn hóa contract và tách rõ read-model/mapping.
-- Có thể cần một helper map listing -> search result để tránh rải `SearchResultItem.model_validate(...)` vào nhiều nơi khi Epic 6 tái sử dụng.
-- Search source contract nên tập trung vào fields ổn định như `id`, `title`, `price`, `area`, `listing_type`, `property_type`, `status`, `address_text`, `created_at`, `updated_at`, `deleted_at`.
-- Tenant scoping và soft-delete đã được enforce ở `ListingDatabaseService.list_by_tenant(...)`, nhưng cần xác nhận mọi path search đều đi qua method này.
-- Nếu Epic 6 sẽ dùng lại read-model, nên chuẩn bị một DTO/transformer rõ ràng hơn là phụ thuộc trực tiếp vào ORM entity.
+- TASK 6.2 phải dùng LangGraph để biểu diễn luồng LLM/chat, không chỉ là pipeline thủ công.
+- LangGraph sẽ đóng vai trò orchestrator core; service chỉ lo access control, persistence, và call graph.
+- Router không nên biết về prompt registry, retrieval logic, hay LLM provider; chỉ service/orchestrator layer mới xử lý.
+- `SearchService` là nguồn retrieval ổn định cho listing context, còn `ClientService`/client repository là nguồn CRM context.
+- Nếu thêm `app/orchestrator/`, nên ưu tiên `state/`, `graphs/`, `nodes/`, và `prompts/` tối thiểu theo hướng LangGraph thay vì mở rộng quá sớm.
+- Persist assistant response + metadata nên nằm ở service/orchestrator boundary, không làm router ghi nhiều bước.
 
 ## Phases
 
-### Phase 1 — Research current data access surface [completed]
-- Read search router/service/schema/repository and listing repository/model.
-- Compare current implementation with Epic 4/5 plans.
-- Identify exact gap: missing abstraction, missing helper mapping, or unwanted coupling.
-- Result: no mandatory code change needed for MVP.
+### Phase 1 — Map current chat orchestration surface [completed]
+- Read chat router/service/schema/repository and related client/search modules.
+- Compare code hiện tại với Epic 6 task 6.2.
+- Identify where orchestration is missing and which layer should own each responsibility.
+- Result: current code only covers session lifecycle, not response orchestration.
 
-### Phase 2 — Design search source contract [completed]
-- Decide the minimum read-model fields and ownership of the mapping helper.
-- Confirm whether `SearchResultItem` is sufficient or should be split into a dedicated domain DTO.
-- Define how Epic 6 should reuse the search source contract.
-- Result: current contract is already acceptable for MVP; no split needed now.
+### Phase 2 — Define MVP orchestration contract [in_progress]
+- Chốt input/output state cho chat orchestrator (`session_id`, `tenant_id`, `broker_user_id`, `client_id`, `message_text`, `history`, `retrieved_context`, `response_text`, `trace_meta`).
+- Quyết định LangGraph node/step tối thiểu: session loader, context assembler, retrieval step, response composer, persistence step.
+- Chốt cách tách context theo source: session history, client context, search/listing context.
+- Result expected: contract đủ rõ để implement mà không đổi router.
 
-### Phase 3 — Implementation plan [completed]
-- List the files that would need edits if Epic 4/5 still required work.
-- Note any repository/service helper additions needed for mapping or source abstraction.
-- Capture risk around tenant scope, soft-delete, and future ranking/filter changes.
-- Result: no implementation required for current Epic 4/5 MVP.
+### Phase 3 — Implementation map [pending]
+- Liệt kê file/module cần thêm hoặc sửa: `app/orchestrator/*`, `app/services/chat.py`, có thể thêm schema/state helpers.
+- Xác định helper nào dùng lại từ search/client repositories thay vì query mới.
+- Ghi rủi ro tenant isolation, ownership, và trace metadata.
+- Result expected: implementation checklist chi tiết theo file.
 
-### Phase 4 — Verification plan [completed]
-- Decide how to validate search source contract and read-model consistency.
-- Record target tests and smoke checks.
-- Update progress log with the final implementation checklist.
-- Result: verification is a review-only confirmation; no code test changes were necessary.
+### Phase 4 — Verification plan [pending]
+- Định nghĩa test/smoke checks cho orchestration flow.
+- Xác nhận cách kiểm tra context loading, response composition, và persist message/trace.
+- Ghi rõ tiêu chí hoàn thành cho TASK 6.2.
+- Result expected: plan kiểm chứng sẵn sàng cho implementation.
+
+## Decisions log
+
+- `app/orchestrator/chat.py` là entry point chính của agent, giống pattern `LegalAgent` trong code mẫu: nó giữ LLM, checkpointer, và process_message.
+- `app/services/chat.py` không chứa graph logic; nó chỉ điều phối use case, tạo session/message, và gọi orchestrator.
+- `app/orchestrator/graphs/chat_graph.py` giữ workflow LangGraph, còn `state/` và `nodes/` giữ state + bước xử lý.
+- Search/listing context nên đi qua service/repository hiện có để giữ tenant scope tập trung.
+- Client context nên được đóng gói thành helper riêng thay vì để router ghép dữ liệu thủ công.
+- Memory/prompt registry sẽ là việc của task 6.3 và 6.4; task 6.2 chỉ cần chừa contract đủ mở.
+
+## Risks / unknowns
+
+- Chưa có `app/orchestrator/` nên cần chốt cấu trúc tối thiểu trước khi code để tránh tạo file rời rạc.
+- Chưa rõ mức độ mock/barebones của response composer trong MVP: có thể là draft response hoặc integration thật với provider.
+- Nếu retrieval source tăng thêm ngoài search/client, cần giữ state contract đủ linh hoạt nhưng không quá rộng.
+- Cần xác nhận có nên persist trace meta vào `chat_messages.meta_data` ngay ở task 6.2 hay chờ task 6.5.
 
 ## Decisions log
 

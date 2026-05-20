@@ -110,3 +110,39 @@ This folder holds planning notes for the project-wide MVP documentation and impl
 - The main work is likely design/contract clarification, not large code changes.
 - If implementation is needed, it will probably be limited to a small mapper/helper and possibly a dedicated read-model module for search reuse.
 - Epic 4 and Epic 5 are now synchronized in the Jira plan as completed for the MVP scope.
+
+## TASK 6.2 research notes
+
+### Current code state
+
+- `app/services/chat.py` currently implements only session lifecycle and user-message persistence; it does not orchestrate a response flow.
+- `app/api/routers/chat.py` is still a thin CRUD-like router around session/message endpoints, with no AI orchestration path.
+- `app/services/search.py` is the best retrieval source for listing context because it already centralizes tenant-scoped listing reads and query logging.
+- `app/services/client.py` plus `app/repositories/client_repository.py` provide the client context pieces needed for chat: summary, preference_json, interaction_json, and recent listings.
+- `app/models/chat.py` already has `summary_text` and `context_json`, which are enough for lightweight orchestration state.
+- The repository currently has no `app/orchestrator/` package, so task 6.2 must introduce the minimal orchestration boundary.
+- The architecture docs explicitly want router -> service -> orchestrator separation, with orchestration owning AI workflow decisions.
+- The API inventory says chat session/message exists already, but response orchestration is still backlog; that matches task 6.2 exactly.
+
+### Gaps to close for TASK 6.2
+
+- Create a clear orchestrator contract for chat input, intermediate state, and output.
+- Decide the minimal module layout for the new orchestration layer.
+- Define how chat should load session history, client context, and search/listing context without putting that logic in the router.
+- Decide where assistant response persistence and trace metadata should live.
+- Confirm whether orchestration should return a draft response only or also persist the assistant message in the same flow.
+
+### Recommended implementation direction
+
+- Use LangGraph as the orchestration core instead of a hand-rolled pipeline so the LLM flow is explicit and extensible.
+- Keep the router thin; it should only pass request data to the service.
+- Make the service the owner of session access control, persistence, and LangGraph invocation.
+- Keep retrieval helpers reusable by reading through `SearchService` and client context helpers instead of duplicating database access.
+- Put prompt registry and memory summarization behind separate task boundaries so 6.2 stays focused.
+
+### Early conclusion
+
+- Task 6.2 is a real implementation gap, not just a documentation update.
+- The main missing piece is an orchestration layer with a stable state contract.
+- The codebase already has enough domain data to support it, so the work is mostly structural rather than schema-heavy.
+- The final implementation should be LangGraph-based, matching the intended long-term LLM management direction.

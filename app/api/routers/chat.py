@@ -79,3 +79,13 @@ def create_chat_message(
     service: ChatService = Depends(get_chat_service),
 ) -> BaseResponse[ChatMessageResponse]:
     return BaseResponse(data=ChatMessageResponse.model_validate(service.append_message(current_user, payload)))
+
+
+@chat_router.post("/messages/ai", response_model=BaseResponse[ChatMessageResponse], summary="Run chat orchestration")
+def create_chat_message_ai(
+    payload: ChatMessageCreate,
+    current_user: User = Depends(permission_guard("chat", "create")),
+    service: ChatService = Depends(get_chat_service),
+) -> BaseResponse[ChatMessageResponse]:
+    result = service.orchestrate_message(current_user, payload)
+    return BaseResponse(data=ChatMessageResponse.model_validate(result))

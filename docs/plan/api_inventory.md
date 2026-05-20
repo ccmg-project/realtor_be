@@ -351,97 +351,73 @@ Chỉ dùng 3 trạng thái sau:
 
 ## 5. Role / Permission / RBAC guard
 
-### 5.1 Quản lý role
+> Phần này hiện tại **chủ yếu là nền tảng guard**, chưa phải full CRUD role/permission như inventory cũ.
+> Tài liệu dưới đây chỉ giữ lại các API đã thấy thật trong code.
 
-#### Chức năng
+### 5.1 API role hiện có
 
-- Xem danh sách role
-- Xem chi tiết role
-- Xem role của một user cụ thể
-- Xem role của user đang đăng nhập
-- Tạo role
-- Sửa role
-- Xoá role
-- Gán role cho user
-
-#### API
+#### API đã có
 
 - `GET /roles`
-- `GET /roles/{id}`
-- `GET /roles/users/{userId}`
 - `GET /roles/me`
-- `POST /roles`
-- `PATCH /roles/{id}`
-- `DELETE /roles/{id}`
-- `GET /roles/{id}/users`
-- `POST /roles/{id}/users`
-- `DELETE /roles/{id}/users/{userId}`
+- `GET /roles/users/{userId}`
+- `GET /roles/{roleId}`
 
-#### Role sử dụng
+#### Chức năng thực tế hiện tại
 
-- `super_admin`: quản lý role toàn hệ thống
-- `tenant_admin`: quản lý role trong tenant nếu product cho phép
+- Xem danh sách role trong hệ thống
+- Xem role của chính mình
+- Xem role của một user cụ thể
+- Xem chi tiết một role
 
----
+#### Ghi chú cho FE
 
-### 5.2 Quản lý permission
-
-#### Chức năng
-
-- Xem permission
-- Tạo / sửa / xoá permission
-- Gán permission cho role
-
-#### API
-
-- `GET /permissions`
-- `POST /permissions`
-- `GET /permissions/{id}`
-- `PATCH /permissions/{id}`
-- `DELETE /permissions/{id}`
-- `GET /roles/{id}/permissions`
-- `POST /roles/{id}/permissions`
-- `DELETE /roles/{id}/permissions/{permissionId}`
-
-#### Role sử dụng
-
-- `super_admin`: tạo và gán permission
-- `tenant_admin`: chỉ dùng nếu product cho phép cấu hình quyền trong tenant
+- Đây là các route role hiện có thật trong backend
+- Các API CRUD role/permission đầy đủ sẽ được cập nhật sau nếu team cần
 
 ---
 
-### 5.3 Tenant isolation và RBAC guard
+### 5.2 RBAC guard và tenant isolation
 
 #### Chức năng
 
 - Chặn user truy cập dữ liệu ngoài tenant
 - Chặn user truy cập tài nguyên ngoài scope role/permission
 - Kiểm tra ownership khi làm việc với resource cá nhân
-- Dùng chung cho listing, client, chat, search, dashboard
+- Dùng chung cho listing, client, chat, search
 
 #### API / dependency gợi ý
 
 - Không cần endpoint riêng cho guard
-- Dùng dependency như `get_current_user`, `require_roles`, `require_permissions`, `require_tenant_access`, `require_ownership`
+- Dùng dependency như `permission_guard(...)`, `get_tenant_context`, và các helper ownership rule
 - Các endpoint nghiệp vụ sẽ gắn guard theo ngữ cảnh riêng
 
 #### Role sử dụng
 
-- `super_admin`: truy cập toàn hệ thống
+- `super_admin`: truy cập rộng hơn nếu policy cho phép
 - `tenant_admin`: truy cập toàn bộ dữ liệu trong tenant của mình
 - `broker`: chỉ truy cập dữ liệu được gán hoặc do mình tạo
 
 ---
 
-### 5.4 Audit log tối thiểu
+### 5.3 Các API RBAC/permission còn thiếu
 
-#### Chức năng
+Các route dưới đây là backlog và **chưa thấy implement trong code hiện tại**:
 
-- Xem log thay đổi hệ thống
-- Lọc theo user, resource, thời gian
-
-#### API
-
+- `GET /permissions`
+- `POST /permissions`
+- `GET /permissions/{id}`
+- `PATCH /permissions/{id}`
+- `DELETE /permissions/{id}`
+- `POST /roles`
+- `PATCH /roles/{id}`
+- `DELETE /roles/{id}`
+- `GET /roles/{id}/users`
+- `POST /roles/{id}/users`
+- `DELETE /roles/{id}/users/{userId}`
+- `GET /roles/{id}/permissions`
+- `POST /roles/{id}/permissions`
+- `DELETE /roles/{id}/permissions/{permissionId}`
 - `GET /audit-logs`
 - `GET /audit-logs/{id}`
 
@@ -751,42 +727,51 @@ Các route dưới đây đang được liệt kê theo nghiệp vụ tương la
 
 ## 9. Chat / Conversation / Memory
 
-> Router hiện tại trong `app/api/routers/chat.py` mới chỉ là placeholder RBAC.
+> Router hiện tại trong `app/api/routers/chat.py` đã có service thật cho chat session/message MVP.
 >
-> FE không nên coi đây là chat engine hoàn chỉnh.
+> FE nên coi đây là nguồn sự thật cho phần chat session lifecycle ở giai đoạn hiện tại.
 
 ### 9.1 Endpoint hiện có trong router
 
 #### API đã có
 
-- `GET /chat`
-- `POST /chat`
+- `GET /chat/sessions`
+- `POST /chat/sessions`
+- `GET /chat/sessions/{sessionId}`
+- `GET /chat/sessions/{sessionId}/messages`
+- `POST /chat/messages`
 
 #### Chức năng thực tế hiện tại
 
-- `GET /chat` trả message test quyền `chat:read`
-- `POST /chat` trả message test quyền `chat:create`
+- `GET /chat/sessions` trả danh sách session theo broker trong tenant hiện tại
+- `POST /chat/sessions` tạo session mới với `title`, `client_id`, `context_json`
+- `GET /chat/sessions/{sessionId}` trả chi tiết session
+- `GET /chat/sessions/{sessionId}/messages` trả recent messages của session
+- `POST /chat/messages` thêm một message user vào session
 
 #### Ghi chú cho FE
 
-- Đây chỉ là endpoint kiểm tra quyền, chưa có session/message thật
-- Không có schema conversation để FE render chat UI thật
+- Đây đã là luồng session/message thật, không còn là placeholder RBAC nữa
+- Chat vẫn chưa phải orchestrator/LLM engine hoàn chỉnh, nên chưa có endpoint AI response tự động
+- FE có thể dựng UI session list + message thread dựa trên các route này
 
 ### 9.2 Các endpoint chat trong inventory cũ
 
-Các route dưới đây đang được mô tả theo nghiệp vụ tương lai, nhưng **không thấy trong router hiện tại**:
+Các route dưới đây vẫn là backlog hoặc chưa thấy trong router hiện tại:
 
-- session: `GET /chat/sessions`, `POST /chat/sessions`, `GET /chat/sessions/{sessionId}`, `PATCH /chat/sessions/{sessionId}`, `DELETE /chat/sessions/{sessionId}`
-- message: `GET /chat/sessions/{sessionId}/messages`, `POST /chat/sessions/{sessionId}/messages`, `POST /chat/sessions/{sessionId}/messages/ai`
+- session management mở rộng: `PATCH /chat/sessions/{sessionId}`, `DELETE /chat/sessions/{sessionId}`
+- message mở rộng: `POST /chat/sessions/{sessionId}/messages`, `POST /chat/sessions/{sessionId}/messages/ai`
 - summary: `POST /chat/sessions/{sessionId}/summarize`, `GET /chat/sessions/{sessionId}/summary`, `PATCH /chat/sessions/{sessionId}/summary`
 - memory: `GET /memories`, `GET /memories/{id}`, `POST /memories`, `PATCH /memories/{id}`, `DELETE /memories/{id}`, `POST /memories/search`, `POST /memories/sync`
 - link context: `PATCH /chat/sessions/{sessionId}/client`, `PATCH /chat/sessions/{sessionId}/context`
 
-> Nếu FE cần xây chat thật, hãy xem nhóm này là backlog và confirm lại với backend.
+> Nếu FE cần các hành vi mở rộng này, hãy xem chúng là backlog của Epic 6 sau TASK 6.1 và confirm lại với backend trước khi integrate.
 
 ---
 
 ## 10. Dashboard / Stats / Activity
+
+> Chưa thấy các router này trong code hiện tại. Giữ lại ở đây như backlog để team cập nhật sau.
 
 ### 10.1 Dashboard tổng quan
 
@@ -795,7 +780,7 @@ Các route dưới đây đang được mô tả theo nghiệp vụ tương lai,
 - Số search, số listing active, số client
 - Hoạt động gần đây
 
-#### API
+#### API backlog
 
 - `GET /dashboard`
 - `GET /dashboard/summary`
@@ -810,7 +795,7 @@ Các route dưới đây đang được mô tả theo nghiệp vụ tương lai,
 - Lấy thống kê theo ngày
 - Theo metric key
 
-#### API
+#### API backlog
 
 - `GET /stats/daily`
 - `GET /stats/daily/{date}`
@@ -829,7 +814,7 @@ Các route dưới đây đang được mô tả theo nghiệp vụ tương lai,
 - Ghi lại thao tác quan trọng
 - Xem lịch sử theo user/resource
 
-#### API
+#### API backlog
 
 - `GET /activity-logs`
 - `GET /activity-logs/{id}`
@@ -843,7 +828,7 @@ Các route dưới đây đang được mô tả theo nghiệp vụ tương lai,
 
 - Log khi search, gửi listing, tạo client
 
-#### API
+#### API backlog
 
 - `POST /events`
 - `POST /events/batch`
@@ -856,6 +841,8 @@ Các route dưới đây đang được mô tả theo nghiệp vụ tương lai,
 
 ## 11. Sync / Index Job
 
+> Chưa thấy các router/job APIs này trong code hiện tại. Giữ như backlog.
+
 ### 11.1 Sync listing sang search index
 
 #### Chức năng
@@ -863,7 +850,7 @@ Các route dưới đây đang được mô tả theo nghiệp vụ tương lai,
 - Đồng bộ listing sang search index
 - Reindex theo lịch hoặc theo yêu cầu
 
-#### API
+#### API backlog
 
 - `POST /sync/listings`
 - `POST /sync/listings/{id}`
@@ -884,7 +871,7 @@ Các route dưới đây đang được mô tả theo nghiệp vụ tương lai,
 - Xem tiến trình job
 - Xem lỗi job
 
-#### API
+#### API backlog
 
 - `GET /jobs`
 - `GET /jobs/{id}`
@@ -895,6 +882,8 @@ Các route dưới đây đang được mô tả theo nghiệp vụ tương lai,
 
 ## 12. Upload / File / Media
 
+> Chưa thấy router file/media trong code hiện tại. Giữ như backlog.
+
 ### 12.1 Upload file chung
 
 #### Chức năng
@@ -902,7 +891,7 @@ Các route dưới đây đang được mô tả theo nghiệp vụ tương lai,
 - Upload ảnh, excel, tài liệu
 - Trả về URL file
 
-#### API
+#### API backlog
 
 - `POST /files/upload`
 - `POST /files/batch-upload`
@@ -917,7 +906,7 @@ Các route dưới đây đang được mô tả theo nghiệp vụ tương lai,
 
 - Danh sách file theo listing / client / chat
 
-#### API
+#### API backlog
 
 - `GET /media`
 - `GET /media/{id}`
@@ -972,14 +961,14 @@ Các route dưới đây đang được mô tả theo nghiệp vụ tương lai,
 - [x] Auth / session / password reset (DONE)
 - [x] User / profile (DONE)
 - [x] Listing CRUD (DONE)
-- [x] Client CRUD (PLACEHOLDER - RBAC READY)
+- [x] Client CRUD (DONE)
 - [x] Search filter / AI search (DONE - `POST /search` is live)
-- [x] Chat session / message / summary (PLACEHOLDER - RBAC READY)
+- [x] Chat session / message / summary (PARTIAL - TASK 6.1 DONE, orchestration/memory/prompt registry still pending)
 - [x] Healthcheck (DONE)
 
 ### Nên làm ngay sau đó
 
-- [x] Role / permission / RBAC guard (DONE)
+- [x] Role / permission / RBAC guard (PARTIAL - core guard exists, CRUD permission APIs still pending)
 - [ ] Import listing
 - [ ] Dashboard summary
 - [ ] Search history / feedback

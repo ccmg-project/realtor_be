@@ -1,22 +1,28 @@
 """Chat business logic service."""
 from __future__ import annotations
 
-from typing import Any
-
 from fastapi import Depends
 
 from app.models.chat import ChatMessage, ChatSession
 from app.models.user import User
+from app.orchestrator.llm_orchestrator import ChatOrchestrator
+from app.repositories.audit_repository import AuditDatabaseService, build_audit_db
 from app.repositories.chat_repository import ChatDatabaseService, build_chat_db
-from app.schemas.chat import ChatMessageCreate, ChatMessageResponse, ChatSessionCreate
+from app.schemas.chat import ChatMessageCreate, ChatSessionCreate
 from app.security.exceptions import ChatForbiddenError, ChatNotFoundError, ChatValidationError
+from app.services.client import ClientService, get_client_service
+from app.services.search import SearchService, get_search_service
 
 
 class ChatService:
-    """Service layer for chat session lifecycle and message persistence."""
+    """Service layer for chat session lifecycle and chat agent orchestration."""
 
-    def __init__(self, db: ChatDatabaseService):
+    def __init__(self, db: ChatDatabaseService, client_service: ClientService, search_service: SearchService, audit_db: AuditDatabaseService | None = None) -> None:
         self.db = db
+        self.client_service = client_service
+        self.search_service = search_service
+        self.audit_db = audit_db
+        self.orchestrator = ChatOrchestrator(self, client_service, search_service)
 
     def create_session(self, current_user: User, payload: ChatSessionCreate) -> ChatSession:
         self._ensure_tenant_scope(current_user)
@@ -51,18 +57,53 @@ class ChatService:
         self._enforce_ownership(current_user, session)
         return session
 
+    def get_session_by_scope(self, tenant_id: int, broker_user_id: int, session_id: int) -> ChatSession:
+        session = self.db.find_session_by_id(session_id)
+        if not session or session.tenant_id != tenant_id or session.broker_user_id != broker_user_id:
+            raise ChatNotFoundError(session_id)
+        return session
+
     def list_messages(self, current_user: User, session_id: int, limit: int = 20) -> list[ChatMessage]:
-        session = self.get_session(current_user, session_id)
-        _ = session
+        self.get_session(current_user, session_id)
         return self.db.get_recent_messages(session_id, limit=limit)
 
     def append_message(self, current_user: User, payload: ChatMessageCreate) -> ChatMessage:
         session = self.get_session(current_user, payload.session_id)
         self._enforce_ownership(current_user, session)
+        message = self._create_user_message(current_user, session.id, payload)
+        self.db.commit()
+        self.db.refresh(message)
+        return message
 
-        message = self.db.create(
+    def orchestrate_message(self, current_user: User, payload: ChatMessageCreate) -> ChatMessage:
+        session = self.get_session(current_user, payload.session_id)
+        self._enforce_ownership(current_user, session)
+        user_message = self._create_user_message(current_user, session.id, payload)
+        self.db.commit()
+        self.db.refresh(user_message)
+        response_state = self.orchestrator.process_message(
+            session_id=session.id,
+            message_text=user_message.content,
+            current_user=current_user,
+        )
+        assistant_message = self.db.create(
             {
                 "session_id": session.id,
+                "sender_type": "assistant",
+                "sender_user_id": current_user.id,
+                "message_type": "text",
+                "content": response_state.response_text,
+                "meta_data": response_state.trace_meta,
+            }
+        )
+        self.db.commit()
+        self.db.refresh(assistant_message)
+        return assistant_message
+
+    def _create_user_message(self, current_user: User, session_id: int, payload: ChatMessageCreate) -> ChatMessage:
+        return self.db.create(
+            {
+                "session_id": session_id,
                 "sender_type": "user",
                 "sender_user_id": current_user.id,
                 "message_type": payload.message_type,
@@ -70,9 +111,6 @@ class ChatService:
                 "meta_data": payload.meta_data,
             }
         )
-        self.db.commit()
-        self.db.refresh(message)
-        return message
 
     def _ensure_tenant_scope(self, user: User) -> None:
         if user.tenant_id is None:
@@ -85,5 +123,10 @@ class ChatService:
             raise ChatForbiddenError()
 
 
-def get_chat_service(db: ChatDatabaseService = Depends(build_chat_db)) -> ChatService:
-    return ChatService(db)
+def get_chat_service(
+    db: ChatDatabaseService = Depends(build_chat_db),
+    client_service: ClientService = Depends(get_client_service),
+    search_service: SearchService = Depends(get_search_service),
+    audit_db: AuditDatabaseService = Depends(build_audit_db),
+) -> ChatService:
+    return ChatService(db, client_service, search_service, audit_db)
