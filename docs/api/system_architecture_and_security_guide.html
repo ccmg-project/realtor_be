@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiến Trúc Hệ Thống & Bảo Mật - Realtor AI Copilot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --primary: #a855f7;
+            --primary-glow: rgba(168, 85, 247, 0.15);
+            --accent: #38bdf8;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            
+            --keyword: #f92672;
+            --func: #a6e22e;
+            --string: #e6db74;
+            --comment: #75715e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 24px;
+            position: relative;
+        }
+
+        .header-title-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(to right, #ffffff, #a855f7, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 16px;
+        }
+
+        .nav-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .nav-button:hover {
+            background: var(--primary-glow);
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            color: #ffffff;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+            padding-left: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            color: var(--accent);
+            margin-top: 24px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            transition: border-color 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(168, 85, 247, 0.4);
+        }
+
+        .layer-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 12px;
+        }
+        
+        .layer-router { background-color: #2563eb; }      /* Blue */
+        .layer-service { background-color: #7c3aed; }     /* Purple */
+        .layer-security { background-color: #db2777; }    /* Pink/Rose */
+        .layer-db { background-color: #059669; }          /* Emerald */
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background-color: rgba(255, 255, 255, 0.07);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: var(--accent);
+        }
+
+        pre {
+            background-color: #0b0f19;
+            border: 1px solid var(--border-color);
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.875rem;
+            margin: 16px 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .file-link {
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--accent);
+            transition: all 0.2s ease;
+        }
+
+        .file-link:hover {
+            color: var(--primary);
+            border-bottom-style: solid;
+        }
+
+        ul, ol {
+            padding-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .mermaid {
+            background: #111827;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin: 20px 0;
+        }
+
+        .warning-box {
+            background-color: rgba(248, 113, 113, 0.1);
+            border-left: 4px solid var(--danger);
+            padding: 16px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 24px;
+        }
+
+        .warning-box h4 {
+            color: var(--danger);
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box {
+            background-color: var(--primary-glow);
+            border-left: 4px solid var(--primary);
+            padding: 16px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 24px;
+        }
+
+        .info-box h4 {
+            color: var(--primary);
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+        }
+
+        .epic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .epic-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .epic-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .epic-num {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 3rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.03);
+            user-select: none;
+            line-height: 1;
+        }
+
+        .epic-title {
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .epic-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+    </style>
+    <!-- Mermaid.js setup -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            themeVariables: {
+                background: '#111827',
+                primaryColor: '#1e293b',
+                primaryTextColor: '#e2e8f0',
+                lineColor: '#a855f7',
+                textColor: '#94a3b8'
+            }
+        });
+    </script>
+</head>
+<body>
+
+    <header>
+        <div class="header-title-container">
+            <h1>🛡️ Kiến Trúc Hệ Thống & Bảo Mật</h1>
+            <div class="nav-links">
+                <a href="endpoints_and_swagger_test_guide.html" class="nav-button">⚡ Hướng dẫn Test Swagger & API →</a>
+            </div>
+        </div>
+        <p class="subtitle">Bản đặc tả kỹ thuật chi tiết về luồng hoạt động, cơ chế cô lập Tenant, phân quyền RBAC và cấu trúc thư mục của dự án Realtor AI Copilot.</p>
+    </header>
+
+    <div class="warning-box">
+        <h4>⚠️ LƯU Ý QUAN TRỌNG KHI TEST SWAGGER: SỰ CỐ SUPER ADMIN TRÊN ENDPOINT NGHIỆP VỤ</h4>
+        <p>Tài khoản Super Admin (<code>admin@realtor.ai</code>) được thiết kế là tài khoản quản trị hệ thống toàn cục, có trường <code>tenant_id</code> bằng <code>NULL</code> (hoặc <code>None</code>). Do hệ thống áp dụng cơ chế bảo vệ <strong>Tenant Isolation Guard</strong> trên các endpoint nghiệp vụ như listings, clients, search, và chat, các hàm Dependency sẽ yêu cầu phân giải ID tenant.</p>
+        <p style="margin-top: 8px;">Khi Super Admin gọi các API này, dependency <code class="layer-badge layer-security">resolve_tenant_id</code> sẽ quăng lỗi <code>PermissionDeniedError("Missing tenant context")</code>, dẫn đến mã lỗi HTTP <strong>403 Forbidden</strong>.</p>
+        <p style="margin-top: 8px;"><strong>Giải pháp:</strong> Để kiểm thử đầy đủ các luồng nghiệp vụ listings, clients, chat... lập trình viên bắt buộc phải đăng nhập bằng tài khoản <strong>Tenant Admin</strong> (<code>tenantadmin@realtor.ai</code>) hoặc <strong>Broker</strong> (<code>broker@realtor.ai</code>) với mật khẩu mặc định <code>sample-password</code>.</p>
+    </div>
+
+    <h2>🧩 Phân Lớp Kiến Trúc Hệ Thống</h2>
+    <div class="card">
+        <p>Hệ thống Backend được thiết kế theo mô hình <strong>Clean Architecture / Domain Driven Design (DDD)</strong> lai với FastAPI Native. Trách nhiệm của các lớp được phân định rõ ràng thông qua Dependency Injection:</p>
+        
+        <h3 style="margin-top: 20px;">1. Router Layer (FastAPI Routers) <span class="layer-badge layer-router">Router</span></h3>
+        <p>Nằm trong thư mục <a href="file:///d:/1.University/DATN/app/api/routers" class="file-link">app/api/routers/</a>. Có nhiệm vụ định nghĩa endpoint, nhận request payload, chuyển đổi schema, áp dụng bảo mật bằng Dependencies (Auth, Guard, Tenant Context), và gọi lớp Service tương ứng. Lớp này không chứa logic nghiệp vụ hay truy vấn SQL trực tiếp.</p>
+
+        <h3>2. Security & Guard Layer <span class="layer-badge layer-security">Security & Guard</span></h3>
+        <p>Nằm ở <a href="file:///d:/1.University/DATN/app/api/dependencies/" class="file-link">app/api/dependencies/</a> và <a href="file:///d:/1.University/DATN/app/security/" class="file-link">app/security/</a>. Thực hiện xác thực token JWT, trích xuất context tenant và kiểm tra vai trò người dùng (RBAC). Các file cốt lõi bao gồm:</p>
+        <ul>
+            <li><a href="file:///d:/1.University/DATN/app/api/dependencies/auth.py" class="file-link">dependencies/auth.py</a>: Cung cấp <code>CurrentUserDep</code> để xác minh JWT token và lấy User từ DB Session.</li>
+            <li><a href="file:///d:/1.University/DATN/app/api/dependencies/tenant.py" class="file-link">dependencies/tenant.py</a>: Cung cấp <code>get_tenant_context</code> và <code>TenantIdDep</code> để bảo vệ các router cô lập dữ liệu.</li>
+            <li><a href="file:///d:/1.University/DATN/app/api/dependencies/rbac.py" class="file-link">dependencies/rbac.py</a>: Khởi tạo decorator <code>permission_guard(resource, action)</code> dùng làm guard chặn request đầu vào.</li>
+        </ul>
+
+        <h3>3. Service Layer (Nghiệp vụ cốt lõi) <span class="layer-badge layer-service">Service</span></h3>
+        <p>Nằm ở <a href="file:///d:/1.University/DATN/app/services" class="file-link">app/services/</a>. Lớp này nhận dữ liệu nghiệp vụ đã sạch từ Router, xử lý logic phức tạp, gọi các tích hợp bên ngoài (ví dụ: mô hình ngôn ngữ Gemini, công cụ tìm kiếm ngữ nghĩa, hoặc registry prompt), điều phối các tiến trình bằng Orchestrator và điều khiển DB thông qua Repository.</p>
+
+        <h3>4. Database / Repository Layer <span class="layer-badge layer-db">Repository / DB</span></h3>
+        <p>Nằm ở <a href="file:///d:/1.University/DATN/app/repositories" class="file-link">app/repositories/</a> và <a href="file:///d:/1.University/DATN/app/models" class="file-link">app/models/</a>. Đây là nơi duy nhất được tiếp xúc với cơ sở dữ liệu thông qua thư viện SQLAlchemy ORM. Thực thi truy vấn, chèn dữ liệu và lọc theo tenant_id tự động.</p>
+    </div>
+
+    <h2>🚀 Lộ Trình Triển Khai Qua 6 Epics</h2>
+    <div class="epic-grid">
+        <div class="epic-card">
+            <div class="epic-num">01</div>
+            <div class="epic-title">Epic 1: Project Foundation</div>
+            <div class="epic-desc">Thiết lập cấu trúc thư mục phân lớp, config runtime theo môi trường, tích hợp ghi nhật ký hệ thống (logging) và endpoint kiểm tra trạng thái sức khỏe (/health).</div>
+        </div>
+        <div class="epic-card">
+            <div class="epic-num">02</div>
+            <div class="epic-title">Epic 2: Auth, RBAC & Tenant Isolation</div>
+            <div class="epic-desc">Triển khai hệ thống xác thực người dùng bằng email/password, cấp JWT session token, tích hợp cơ chế phân quyền hạt mịn (fine-grained RBAC) và bảo vệ cô lập đa thuê (Multi-tenant isolation).</div>
+        </div>
+        <div class="epic-card">
+            <div class="epic-num">03</div>
+            <div class="epic-title">Epic 3: Listings Core Domain</div>
+            <div class="epic-desc">Dựng cấu trúc và quan hệ dữ liệu cho bất động sản. Triển khai các router CRUD, pipeline nhập liệu hàng loạt bằng JSON/Excel và đồng bộ nhật ký hoạt động (Audit Trail).</div>
+        </div>
+        <div class="epic-card">
+            <div class="epic-num">04</div>
+            <div class="epic-title">Epic 4: Clients & CRM</div>
+            <div class="epic-desc">Xây dựng module CRM quản lý thông tin khách hàng, lưu vết lịch sử tương tác (Timeline), liên kết khách hàng với các bất động sản quan tâm phục vụ quy trình chăm sóc.</div>
+        </div>
+        <div class="epic-card">
+            <div class="epic-num">05</div>
+            <div class="epic-title">Epic 5: Search & Retrieval Flow</div>
+            <div class="epic-desc">Xây dựng công cụ tìm kiếm kết hợp (Hybrid Search) bằng cách trích xuất bộ lọc có cấu trúc từ truy vấn tiếng Việt tự nhiên và lưu trữ feedback mức độ liên quan.</div>
+        </div>
+        <div class="epic-card">
+            <div class="epic-num">06</div>
+            <div class="epic-title">Epic 6: AI Copilot & Memory</div>
+            <div class="epic-desc">Phát triển robot môi giới thông minh bằng LangGraph, lưu trữ trí nhớ dài hạn của khách hàng thông qua Mem0 và quản lý prompt có phiên bản (Prompt Registry).</div>
+        </div>
+    </div>
+
+    <h2>🛡️ Luồng Bảo Mật: Tenant Isolation & Phân Quyền</h2>
+    <div class="card">
+        <p>Khi có một request được gửi tới các endpoint nghiệp vụ, hệ thống sẽ thực hiện xác thực và phân quyền theo sơ đồ tuần tự bên dưới:</p>
+        
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Broker as Broker / Tenant Admin
+    participant Router as API Router
+    participant Dep as tenant.py (get_tenant_context)
+    participant Guard as rbac.py (permission_guard)
+    participant Service as Business Service
+    participant Repo as DB Repository / DB Session
+
+    Broker->>Router: HTTP Request (Headers: Authorization Bearer JWT)
+    Router->>Dep: Phân giải tenant context
+    Note over Dep: Kiểm tra current_user.tenant_id
+    alt tenant_id is None (Super Admin)
+        Dep-->>Router: Quăng lỗi PermissionDeniedError (403)
+        Router-->>Broker: HTTP 403 Forbidden ("Missing tenant context")
+    else tenant_id hợp lệ
+        Dep-->>Router: Trả về TenantContext (tenant_id, user_id)
+    end
+    Router->>Guard: Kiểm tra quyền (Ví dụ: listing.read)
+    Note over Guard: Tra cứu bảng Role + Permission
+    alt Không có quyền
+        Guard-->>Router: Quăng lỗi PermissionDeniedError (403)
+        Router-->>Broker: HTTP 403 Forbidden
+    else Đủ quyền truy cập
+        Guard-->>Router: Tiếp tục xử lý (Trả về User)
+    end
+    Router->>Service: Gọi hàm Service nghiệp vụ kèm TenantContext
+    Service->>Repo: Truy vấn dữ liệu tự động gán tenant_id
+    Note over Repo: scope_to_tenant(stmt, model, tenant_id)
+    Repo-->>Service: Trả về danh sách dữ liệu được cô lập
+    Service-->>Router: Trả về DTO kết quả (BaseResponse)
+    Router-->>Broker: HTTP 200 OK (BaseResponse[Data])
+        </div>
+    </div>
+
+    <h2>🔒 Chi Tiết Các Cơ Chế Bảo Vệ</h2>
+    
+    <div class="card">
+        <h3>1. Cơ chế cô lập đa thuê (Tenant Isolation)</h3>
+        <p>Cơ chế này đảm bảo dữ liệu của tenant này không bị rò rỉ sang tenant khác. Nó được thực hiện tại tầng truy vấn DB bằng cách kiểm tra thuộc tính <code>tenant_id</code> của thực thể:</p>
+        <pre><span class="keyword">def</span> <span class="func">scope_to_tenant</span>(stmt: Select, model: type, tenant_id: int) -> Select:
+    tenant_column = getattr(model, <span class="highlight">"tenant_id"</span>, None)
+    <span class="keyword">if</span> tenant_column <span class="keyword">is</span> None:
+        <span class="keyword">return</span> stmt
+    <span class="keyword">return</span> stmt.where(tenant_column == tenant_id)</pre>
+        <p>Khi sử dụng dependency <code>TenantIdDep</code>, hàm <a href="file:///d:/1.University/DATN/app/security/tenant.py#L23" class="file-link">resolve_tenant_context</a> sẽ kiểm tra xem tài khoản có trường <code>tenant_id</code> hay không. Nếu trống (như trường hợp của Super Admin), hệ thống sẽ từ chối truy cập ngay lập tức vì không thể xác định được phạm vi dữ liệu cần cô lập.</p>
+    </div>
+
+    <div class="card">
+        <h3>2. Cơ chế phân quyền theo vai trò (RBAC)</h3>
+        <p>Hệ thống thiết lập 3 vai trò chính dựa trên cơ sở dữ liệu hạt mịn:</p>
+        <ul>
+            <li><strong>SUPER_ADMIN</strong>: Được gán quyền trên tất cả các tài nguyên hệ thống (tuy nhiên bị giới hạn bởi tenant context khi gọi router nghiệp vụ).</li>
+            <li><strong>TENANT_ADMIN</strong>: Có toàn quyền quản lý dữ liệu (listings, clients, roles, users) trong tenant được gán.</li>
+            <li><strong>BROKER</strong>: Có quyền tạo/đọc/sửa listings, tạo/đọc/sửa clients nhưng bị giới hạn bởi <strong>Quy tắc sở hữu (Ownership Rules)</strong>.</li>
+        </ul>
+        <p>Guard được cấu hình tại router thông qua FastAPI dependency injection:</p>
+        <pre>current_user: User = Depends(permission_guard(<span class="highlight">"listing"</span>, <span class="highlight">"read"</span>))</pre>
+    </div>
+
+    <div class="card">
+        <h3>3. Quy tắc kiểm tra sở hữu (Ownership Rules)</h3>
+        <p>Để đảm bảo một Broker thông thường không được phép sửa đổi hoặc xóa khách hàng (Clients) hoặc cuộc hội thoại (Chat Sessions) của một Broker khác trong cùng một Tenant, hệ thống áp dụng hàm kiểm tra sở hữu tại lớp Service:</p>
+        <pre><span class="keyword">def</span> <span class="func">can_access_own_resource</span>(current_user: User, owner_user_id: int) -> bool:
+    <span class="keyword">if</span> current_user.role.code <span class="keyword">in</span> (<span class="highlight">"SUPER_ADMIN"</span>, <span class="highlight">"TENANT_ADMIN"</span>):
+        <span class="keyword">return</span> True
+    <span class="keyword">return</span> current_user.id == owner_user_id</pre>
+        <p>Nếu người dùng hiện tại không phải admin và không phải chủ sở hữu của tài nguyên (so sánh <code>current_user.id</code> với <code>owner_user_id</code>), hệ thống sẽ quăng lỗi <code>PermissionDeniedError("Not enough permissions")</code> dẫn tới HTTP 403 Forbidden.</p>
+    </div>
+
+    <div class="info-box">
+        <h4>💡 Khuyến nghị cho lập trình viên mới</h4>
+        <p>Hãy liên tục đối chiếu luồng chạy này trong lúc phát triển endpoint mới. Đảm bảo mọi API nghiệp vụ đều có dependency <code>Depends(get_tenant_context)</code> tại router khai báo, và sử dụng đúng guard <code>permission_guard</code> tương ứng để bảo vệ hệ thống trước các cuộc tấn công leo thang đặc quyền.</p>
+    </div>
+
+    <footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+        <p>© 2026 Realtor AI Copilot Project - Hướng dẫn Phát triển & Vận hành Hệ thống</p>
+    </footer>
+
+</body>
+</html>

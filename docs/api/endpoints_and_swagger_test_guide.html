@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hướng Dẫn Kiểm Thử Swagger UI - Realtor AI Copilot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --primary: #38bdf8;
+            --primary-glow: rgba(56, 189, 248, 0.15);
+            --accent: #818cf8;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            
+            --keyword: #f92672;
+            --func: #a6e22e;
+            --string: #e6db74;
+            --comment: #75715e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 24px;
+        }
+
+        .header-title-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(to right, #ffffff, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 16px;
+        }
+
+        .nav-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .nav-button:hover {
+            background: var(--primary-glow);
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: #ffffff;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+            padding-left: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        h3 {
+            font-size: 1.15rem;
+            color: var(--accent);
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        .endpoint-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+            margin-right: 10px;
+        }
+        
+        .method-get { background-color: #059669; }
+        .method-post { background-color: #2563eb; }
+        .method-patch { background-color: #d97706; }
+        .method-delete { background-color: #dc2626; }
+
+        .tag-badge {
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background-color: rgba(255, 255, 255, 0.07);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        pre {
+            background-color: #0b0f19;
+            border: 1px solid var(--border-color);
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.875rem;
+            margin: 16px 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .warning-box {
+            background-color: rgba(248, 113, 113, 0.1);
+            border-left: 4px solid var(--danger);
+            padding: 16px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 24px;
+        }
+
+        .warning-box h4 {
+            color: var(--danger);
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+        }
+
+        .info-box {
+            background-color: var(--primary-glow);
+            border-left: 4px solid var(--primary);
+            padding: 16px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 24px;
+        }
+
+        .info-box h4 {
+            color: var(--primary);
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .file-link {
+            color: var(--primary);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--primary);
+        }
+
+        .file-link:hover {
+            color: var(--accent);
+            border-bottom-style: solid;
+        }
+    </style>
+    <script>
+        function copyToClipboard(button, textId) {
+            const codeText = document.getElementById(textId).innerText;
+            navigator.clipboard.writeText(codeText).then(() => {
+                const originalText = button.innerText;
+                button.innerText = 'Copied!';
+                button.style.backgroundColor = '#34d399';
+                setTimeout(() => {
+                    button.innerText = originalText;
+                    button.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                }, 1500);
+            });
+        }
+    </script>
+</head>
+<body>
+
+    <header>
+        <div class="header-title-container">
+            <h1>⚡ Hướng Dẫn Kiểm Thử Swagger UI</h1>
+            <div class="nav-links">
+                <a href="system_architecture_and_security_guide.html" class="nav-button">← Xem Kiến Trúc Hệ Thống</a>
+            </div>
+        </div>
+        <p class="subtitle">Cẩm nang chi tiết hướng dẫn chạy, xác thực tài khoản và gọi thử các API nghiệp vụ của dự án Realtor AI Copilot trên Swagger UI.</p>
+    </header>
+
+    <div class="warning-box">
+        <h4>⚠️ CHÚ Ý TENANT GUARD CHO SUPER ADMIN</h4>
+        <p>Tài khoản <code>admin@realtor.ai</code> (Super Admin) không có <code>tenant_id</code> nên <strong>KHÔNG</strong> thể truy cập trực tiếp các endpoint nghiệp vụ như <code>/listings</code>, <code>/clients</code>, <code>/chat</code>, hay <code>/search</code> (sẽ bị lỗi 403 Forbidden do Tenant Guard chặn lại).</p>
+        <p style="margin-top: 8px;"><strong>Khuyên dùng:</strong> Hãy sử dụng tài khoản Tenant Admin <code>tenantadmin@realtor.ai</code> để kiểm thử đầy đủ các quyền và tính năng của hệ thống.</p>
+    </div>
+
+    <h2>🔑 Danh Sách Tài Khoản Kiểm Thử (Seed Data)</h2>
+    <div class="card">
+        <p>Sau khi khởi chạy seed dữ liệu thông qua <a href="file:///d:/1.University/DATN/app/seeds/initial.py" class="file-link">app/seeds/initial.py</a>, các tài khoản sau đã sẵn sàng trong DB:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Email Đăng Nhập</th>
+                    <th>Vai Trò (Role)</th>
+                    <th>Tenant ID</th>
+                    <th>Mật Khẩu</th>
+                    <th>Kịch Bản Khuyên Dùng</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>tenantadmin@realtor.ai</code></td>
+                    <td><span style="color: var(--success); font-weight:600;">TENANT_ADMIN</span></td>
+                    <td><code>1</code> (realtor-demo)</td>
+                    <td><code>sample-password</code></td>
+                    <td>Xem/tạo/sửa/xóa toàn bộ Listings, CRM Clients, phân quyền Role trong Tenant.</td>
+                </tr>
+                <tr>
+                    <td><code>broker@realtor.ai</code></td>
+                    <td><span style="color: var(--primary); font-weight:600;">BROKER</span></td>
+                    <td><code>1</code> (realtor-demo)</td>
+                    <td><code>sample-password</code></td>
+                    <td>Test bộ lọc xem & thay đổi chỉ đối với Listing và Client mà mình sở hữu.</td>
+                </tr>
+                <tr>
+                    <td><code>admin@realtor.ai</code></td>
+                    <td><span style="color: var(--danger); font-weight:600;">SUPER_ADMIN</span></td>
+                    <td><code>None</code> (Trống)</td>
+                    <td><code>sample-password</code></td>
+                    <td>Test quyền xem thông tin tổng quan hệ thống, phân quyền hệ thống.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2>🛡️ Hướng Dẫn Xác Thực & Lấy JWT Token</h2>
+    <div class="card">
+        <h3>Bước 1: Thực hiện đăng nhập để lấy Access Token</h3>
+        <p>Tìm đến Router <a href="file:///d:/1.University/DATN/app/api/routers/auth.py" class="file-link">/auth</a>, mở rộng endpoint <code>POST /api/v1/auth/login</code>.</p>
+        <p>Bấm <strong>Try it out</strong> và dán body đăng nhập của Tenant Admin:</p>
+        
+        <pre><button class="copy-btn" onclick="copyToClipboard(this, 'login-json')">Copy</button><code id="login-json">{
+  "email": "tenantadmin@realtor.ai",
+  "password": "sample-password"
+}</code></pre>
+        <p>Bấm <strong>Execute</strong>. Xem kết quả trả về, copy chuỗi token từ thuộc tính <code>data.tokens.access_token</code>.</p>
+
+        <h3 style="margin-top: 20px;">Bước 2: Gán Token vào Swagger Authorize</h3>
+        <p>Kéo lên đầu trang Swagger UI, tìm nút <strong>Authorize</strong> màu xanh lá cây.</p>
+        <p>Trong hộp thoại hiện lên, nhập vào ô Value với cấu trúc: <code>Bearer &lt;access_token&gt;</code> (ví dụ: <code>Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</code>).</p>
+        <p>Bấm <strong>Authorize</strong> rồi đóng hộp thoại. Bây giờ tất cả các request của bạn sẽ được tự động đính kèm Token trong Header.</p>
+    </div>
+
+    <h2>📑 Chi Tiết Quy Trình Test Endpoints</h2>
+
+    <!-- LISTINGS -->
+    <h2>🏠 1. Bất Động Sản (Router /listings)</h2>
+    <div class="card">
+        <p>Các endpoint trong router này nằm tại <a href="file:///d:/1.University/DATN/app/api/routers/listing.py" class="file-link">app/api/routers/listing.py</a>.</p>
+        
+        <h3>A. Xem danh sách Listing</h3>
+        <p><span class="endpoint-badge method-get">GET</span><code>/api/v1/listings</code> <span class="tag-badge">Quyền: listing.read</span></p>
+        <p>Test lọc theo các query parameters:</p>
+        <ul>
+            <li><code>listing_type</code>: <code>sale</code> (Cần bán) hoặc <code>rent</code> (Cho thuê).</li>
+            <li><code>property_type</code>: <code>house</code> (Nhà riêng), <code>apartment</code> (Chung cư), <code>land</code> (Đất nền).</li>
+            <li><code>limit</code> / <code>offset</code>: Phục vụ phân trang.</li>
+        </ul>
+
+        <h3 style="margin-top: 15px;">B. Tạo mới Listing (Căn cứ cấu trúc normalized-data.json)</h3>
+        <p><span class="endpoint-badge method-post">POST</span><code>/api/v1/listings</code> <span class="tag-badge">Quyền: listing.create</span></p>
+        <p>Dán payload chuẩn chứa các trường thuộc tính đã chuẩn hóa để test:</p>
+        
+        <pre><button class="copy-btn" onclick="copyToClipboard(this, 'listing-create-json')">Copy</button><code id="listing-create-json">{
+  "title": "Nhà mặt tiền Lê Văn Quới, Bình Tân, 56m2, 4 tầng đúc đẹp",
+  "description": "🚗 Ô tô đỗ cửa. 50m ra mặt tiền Lê Văn Quới. Ô tô thông tứ tung. Hiện nhà đang cho thuê dòng tiền ổn định.",
+  "price": 6850000000,
+  "area": 56,
+  "listing_type": "sale",
+  "property_type": "house",
+  "status": "published",
+  "address_text": "246, Lê Văn Quới, Bình Tân, TP.HCM",
+  "location_json": {
+    "province": "79",
+    "district": "777",
+    "ward": "27439",
+    "street": "Lê Văn Quới",
+    "number": "246"
+  },
+  "tags": [
+    "Ô tô",
+    "Dòng tiền"
+  ],
+  "attributes": {
+    "front": 4,
+    "room": 4,
+    "toilet": 3,
+    "floor": 4
+  },
+  "media": [],
+  "source_type": "manual",
+  "source_ref": "test-manual-001"
+}</code></pre>
+    </div>
+
+    <!-- CLIENTS / CRM -->
+    <h2>👥 2. Khách Hàng & CRM (Router /clients)</h2>
+    <div class="card">
+        <p>Các endpoint quản lý Broker-Client CRM nằm tại <a href="file:///d:/1.University/DATN/app/api/routers/client.py" class="file-link">app/api/routers/client.py</a>.</p>
+
+        <h3>A. Tạo mới hồ sơ Khách hàng</h3>
+        <p><span class="endpoint-badge method-post">POST</span><code>/api/v1/clients</code> <span class="tag-badge">Quyền: client.create</span></p>
+        <p>Gửi payload mẫu chứa nhu cầu mua nhà của khách hàng:</p>
+
+        <pre><button class="copy-btn" onclick="copyToClipboard(this, 'client-create-json')">Copy</button><code id="client-create-json">{
+  "full_name": "Nguyễn Văn Anh",
+  "phone": "0987654321",
+  "email": "vananh@gmail.com",
+  "customer_type": "buyer",
+  "goal_type": "buy",
+  "status": "new",
+  "summary": "Khách cần tìm nhà phố Quận Bình Tân, tầm tài chính 7 tỷ, ngõ rộng ô tô đi được.",
+  "preference_json": {
+    "districts": ["Bình Tân"],
+    "budget_max": 7500000000,
+    "property_types": ["house"]
+  },
+  "interaction_json": {
+    "source": "manual",
+    "events": []
+  }
+}</code></pre>
+
+        <h3 style="margin-top: 15px;">B. Thêm ghi chú tương tác (Append Interaction Timeline)</h3>
+        <p><span class="endpoint-badge method-post">POST</span><code>/api/v1/clients/{client_id}/interactions</code> <span class="tag-badge">Quyền: client.update</span></p>
+        <p>Endpoint này dùng để ghi nhận các cuộc gọi, tin nhắn hoặc lịch hẹn dẫn khách xem nhà. Dùng <code>client_id</code> nhận được từ bước tạo khách hàng, truyền body sau:</p>
+        
+        <pre><button class="copy-btn" onclick="copyToClipboard(this, 'interaction-json')">Copy</button><code id="interaction-json">{
+  "type": "note",
+  "content": "Đã gọi điện lần đầu, khách phản hồi thích căn Lê Văn Quới, hẹn chiều thứ 7 đi xem trực tiếp.",
+  "metadata": {
+    "channel": "phone",
+    "priority": "high"
+  }
+}</code></pre>
+
+        <h3 style="margin-top: 15px;">C. Gắn liên kết/Gợi ý Bất động sản cho Khách</h3>
+        <p><span class="endpoint-badge method-post">POST</span><code>/api/v1/clients/{client_id}/listings/{listing_id}</code> <span class="tag-badge">Quyền: client.update</span></p>
+        <p>Dùng để lưu lại trạng thái Broker đã gửi tin nhắn chứa Listing ID này cho Khách hàng. Nhập <code>client_id</code> và <code>listing_id</code> tương ứng để kích hoạt liên kết.</p>
+    </div>
+
+    <!-- SEARCH -->
+    <h2>🔍 3. Tìm Kiếm Ngữ Nghĩa (Router /search)</h2>
+    <div class="card">
+        <p>Endpoint tìm kiếm thông minh phối hợp giữa bộ lọc DB và LLM nằm tại <a href="file:///d:/1.University/DATN/app/api/routers/search.py" class="file-link">app/api/routers/search.py</a>.</p>
+        
+        <h3>A. Truy vấn Tìm kiếm bằng giọng nói / ngôn ngữ tự nhiên</h3>
+        <p><span class="endpoint-badge method-post">POST</span><code>/api/v1/search</code> <span class="tag-badge">Quyền: search.read</span></p>
+        <p>Bản chất: AI sẽ nhận chuỗi <code>query_text</code> tự nhiên tiếng Việt, tự động phân tích trích xuất ra các trường có cấu trúc (như quận, khoảng giá, diện tích) để truy vấn nhanh vào DB.</p>
+        
+        <pre><button class="copy-btn" onclick="copyToClipboard(this, 'search-json')">Copy</button><code id="search-json">{
+  "query_text": "Tìm giúp nhà phố quận Bình Tân giá tầm 7 tỷ đổ lại hẻm xe hơi",
+  "client_id": 1,
+  "session_id": null,
+  "limit": 10,
+  "offset": 0
+}</code></pre>
+
+        <h3 style="margin-top: 15px;">B. Log Feedback kết quả tìm kiếm</h3>
+        <p><span class="endpoint-badge method-post">POST</span><code>/api/v1/search/feedback</code> <span class="tag-badge">Quyền: search.create</span></p>
+        <p>Sau khi trả về kết quả tìm kiếm, broker bấm đánh giá mức độ liên quan. Truyền <code>search_query_id</code> từ kết quả tìm kiếm và <code>listing_id</code> cùng kiểu đánh giá:</p>
+        <pre><button class="copy-btn" onclick="copyToClipboard(this, 'feedback-json')">Copy</button><code id="feedback-json">{
+  "search_query_id": 1,
+  "listing_id": 1,
+  "feedback_type": "relevant"
+}</code></pre>
+    </div>
+
+    <!-- AI COPILOT CHAT -->
+    <h2>💬 4. AI Broker Copilot Chat (Router /chat)</h2>
+    <div class="card">
+        <p>Môi giới viên chat trực tiếp để AI tư vấn và tự động gợi ý bất động sản. Router tại <a href="file:///d:/1.University/DATN/app/api/routers/chat.py" class="file-link">app/api/routers/chat.py</a>.</p>
+
+        <h3>A. Tạo phiên chat mới</h3>
+        <p><span class="endpoint-badge method-post">POST</span><code>/api/v1/chat/sessions</code> <span class="tag-badge">Quyền: chat.create</span></p>
+        <p>Mỗi cuộc đối thoại gắn với một khách hàng (CRM Client) giúp AI nạp sẵn hồ sơ và nhu cầu của khách đó vào ngữ cảnh chat.</p>
+        
+        <pre><button class="copy-btn" onclick="copyToClipboard(this, 'chat-session-json')">Copy</button><code id="chat-session-json">{
+  "client_id": 1,
+  "title": "Tư vấn sản phẩm cho Nguyễn Văn Anh",
+  "context_json": {}
+}</code></pre>
+
+        <h3 style="margin-top: 15px;">B. Gửi câu hỏi kích hoạt AI Orchestration Flow</h3>
+        <p><span class="endpoint-badge method-post">POST</span><code>/api/v1/chat/messages/ai</code> <span class="tag-badge">Quyền: chat.create</span></p>
+        <p>Tương tác trực tiếp với robot. Hệ thống sử dụng <strong>LangGraph</strong> để điều phối luồng suy nghĩ của AI, tự động tìm kiếm listings phù hợp và ghi nhớ dữ liệu vào <strong>Mem0 Long-Term Memory</strong>.</p>
+        
+        <pre><button class="copy-btn" onclick="copyToClipboard(this, 'chat-message-json')">Copy</button><code id="chat-message-json">{
+  "session_id": 1,
+  "content": "Khách này có vẻ ưng căn Lê Văn Quới, em tìm thêm cho anh 2 căn tương tự xung quanh khu vực Bình Tân nhé.",
+  "meta_data": {}
+}</code></pre>
+
+        <h3 style="margin-top: 15px;">C. Kiểm tra bộ nhớ dài hạn (Memories)</h3>
+        <p><span class="endpoint-badge method-get">GET</span><code>/api/v1/chat/sessions/{session_id}/memories</code> <span class="tag-badge">Quyền: chat.read</span></p>
+        <p>Sử dụng endpoint này để xem các sự kiện, sở thích, thông tin cá nhân của khách hàng đã được AI tự động đúc rút trích xuất và lưu trữ lâu dài.</p>
+    </div>
+
+    <div class="info-box">
+        <h4>💡 Mẹo Kiểm Thử Nhanh (Cheatsheet)</h4>
+        <p>1. Đăng nhập <code>tenantadmin@realtor.ai</code> → Lấy JWT Token → Gán Authorize.<br>
+           2. Gọi <code>POST /api/v1/listings</code> tạo một căn nhà mẫu từ Lê Văn Quới.<br>
+           3. Gọi <code>POST /api/v1/clients</code> tạo một khách hàng mẫu.<br>
+           4. Gọi <code>POST /api/v1/chat/sessions</code> để bắt đầu trò chuyện với AI Broker Copilot bằng dữ liệu vừa nạp.</p>
+    </div>
+
+    <footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+        <p>© 2026 Realtor AI Copilot Project - Hướng dẫn Phát triển & Vận hành Hệ thống</p>
+    </footer>
+
+</body>
+</html>
