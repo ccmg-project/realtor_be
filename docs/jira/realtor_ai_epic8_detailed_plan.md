@@ -20,7 +20,7 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 **Checklist tổng Epic 8:**
 
 - [x] TASK 8.1 — Đồng bộ tài liệu architecture với code skeleton
-- [ ] TASK 8.2 — Tạo checklist review cho sprint kế tiếp
+- [x] TASK 8.2 — Tạo checklist review cho sprint kế tiếp
 - [ ] TASK 8.3 — Chuẩn hóa test plan cho core APIs
 
 ---
@@ -123,10 +123,10 @@ Chuẩn bị checklist review để chuyển từ phase khởi động (MVP 2 tu
 
 ### Checklist theo dõi
 
-- [ ] Lập danh sách technical debt từ Epic 1-7
-- [ ] Nhận diện risk (đặc biệt liên quan đến LLM và Data Isolation)
-- [ ] Tạo checklist handoff cho QA/Product
-- [ ] Chốt danh sách ưu tiên cho Sprint tiếp theo
+- [x] Lập danh sách technical debt từ Epic 1-7
+- [x] Nhận diện risk (đặc biệt liên quan đến LLM và Data Isolation)
+- [x] Tạo checklist handoff cho QA/Product
+- [x] Chốt danh sách ưu tiên cho Sprint tiếp theo
 
 ### Implementation notes
 

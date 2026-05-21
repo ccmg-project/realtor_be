@@ -408,5 +408,5 @@ Bản làm việc hiện tại đang nằm trong `docs/` để dễ tiếp tục
 ### Trạng thái tổng hợp
 
 - TASK 8.1: hoàn tất (cập nhật `docs/architecture/fastapi_llm_project_structure_plan.md` với cây thư mục thực tế, mapping module mới, và nhận diện Tech Debt).
-- TASK 8.2: chưa bắt đầu (Tạo checklist review).
+- TASK 8.2: hoàn tất (Tạo checklist review và đánh giá risk/tech debt tại `docs/jira/sprint_review_handoff_checklist.md`).
 - TASK 8.3: chưa bắt đầu (Chuẩn hóa test plan).
