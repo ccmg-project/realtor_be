@@ -1,0 +1,72 @@
+[
+  {
+    "id": "0153bf0c-b6cf-56f5-9f9f-373beec5b63b",
+    "payload": {
+      "session_id": "18",
+      "client_id": "1",
+      "user_id": "session:18:client:1",
+      "role": "user",
+      "data": "*   Vị trí ưu tiên gần Vạn Hạnh Mall.",
+      "hash": "70849507dbff04ec1f199f588786fc68",
+      "created_at": "2026-05-21T05:24:16.798755+00:00",
+      "updated_at": "2026-05-21T05:24:16.798755+00:00",
+      "text_lemmatized": "vị trí ưu tiên gần vạn hạnh mall"
+    }
+  },
+  {
+    "id": "017182d2-54a9-56dd-8d39-f86b8c24f3ff",
+    "payload": {
+      "session_id": "19",
+      "client_id": "1",
+      "user_id": "session:19:client:1",
+      "role": "user",
+      "data": "Khu vực hoạt động: Quận 10",
+      "hash": "4396882369e899f8f5d31172e51d143f",
+      "created_at": "2026-05-21T05:27:05.329147+00:00",
+      "updated_at": "2026-05-21T05:27:05.329147+00:00",
+      "text_lemmatized": "khu vực hoạt động quận 10"
+    }
+  },
+  {
+    "id": "029055db-0dd7-503c-983a-8c7b66656f67",
+    "payload": {
+      "session_id": "17",
+      "client_id": "1",
+      "user_id": "session:17:client:1",
+      "role": "user",
+      "data": "Khách hàng tên Tuấn.",
+      "hash": "7a6b6f0224ec53ad69020190eb3d574e",
+      "created_at": "2026-05-21T04:54:50.838679+00:00",
+      "updated_at": "2026-05-21T04:54:50.838679+00:00",
+      "text_lemmatized": "khách hàng tên tuấn"
+    }
+  },
+  {
+    "id": "0547b2d9-988d-54c7-a0f4-005c8fe6f3cb",
+    "payload": {
+      "session_id": "18",
+      "client_id": "1",
+      "user_id": "session:18:client:1",
+      "role": "user",
+      "data": "Trợ lý là AI Copilot",
+      "hash": "08376bd70ed4a7a5b848ec425f238c51",
+      "created_at": "2026-05-21T05:22:52.848255+00:00",
+      "updated_at": "2026-05-21T05:22:52.848255+00:00",
+      "text_lemmatized": "trợ lý là ai copilot"
+    }
+  },
+  {
+    "id": "05b784b9-5b08-500d-9e2b-dc9216aa4c28",
+    "payload": {
+      "session_id": "18",
+      "client_id": "1",
+      "user_id": "session:18:client:1",
+      "role": "user",
+      "data": "Ngân sách 4 tỷ cho căn hộ 2PN tại Quận 10 (gần Vạn Hạnh Mall) là thử thách lớn do giá cao",
+      "hash": "5f14e5b72f1003e9c77f2702c771cc3d",
+      "created_at": "2026-05-21T05:24:04.820106+00:00",
+      "updated_at": "2026-05-21T05:24:04.820106+00:00",
+      "text_lemmatized": "ngân sách 4 tỷ cho căn hộ 2pn tại quận 10 gần vạn hạnh mall là thử thách lớn giá cao"
+    }
+  }
+]
