@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from fastapi import Depends
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.database.base import DatabaseService, get_db
@@ -110,6 +110,17 @@ class ChatDatabaseService(DatabaseService):
         chat_session.summary_text = summary_text
         self.flush()
         return chat_session
+
+    def soft_delete_session(self, session: ChatSession) -> None:
+        """Soft delete a session."""
+        session.status = "deleted"
+        self.flush()
+
+    def delete_messages_by_session(self, session_id: int) -> None:
+        """Delete all messages in a session."""
+        stmt = delete(ChatMessage).where(ChatMessage.session_id == session_id)
+        self.session.execute(stmt)
+        self.flush()
 
 
 def build_chat_db(session: Session = Depends(get_db)) -> ChatDatabaseService:

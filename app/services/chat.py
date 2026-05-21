@@ -10,7 +10,7 @@ from app.models.user import User
 from app.orchestrator.llm_orchestrator import ChatOrchestrator
 from app.repositories.audit_repository import AuditDatabaseService, build_audit_db
 from app.repositories.chat_repository import ChatDatabaseService, build_chat_db
-from app.schemas.chat import ChatMessageCreate, ChatSessionCreate
+from app.schemas.chat import ChatMessageCreate, ChatSessionCreate, ChatSessionUpdate
 from app.security.exceptions import ChatForbiddenError, ChatNotFoundError, ChatValidationError
 from app.services.client import ClientService, get_client_service
 from app.services.search import SearchService, get_search_service
@@ -174,26 +174,24 @@ class ChatService:
 
                 # 2. Extract and save memory candidates to Mem0
                 if response_text:
-                    t_mem_start = time.perf_counter()
-                    candidates = memory_policy.extract_candidates(message_text, response_text)
-                    logger.info(
-                        "[bg-update] Extracted %d memory candidates in %.3fs",
-                        len(candidates),
-                        time.perf_counter() - t_mem_start,
+                    t_mem_add = time.perf_counter()
+                    # Feed raw messages to Mem0 with infer=True to trigger its native ADD/UPDATE/DELETE phase
+                    messages = [
+                        {"role": "user", "content": message_text},
+                        {"role": "assistant", "content": response_text}
+                    ]
+                    mem0_service.add(
+                        content=messages,
+                        session_id=session_id,
+                        client_id=session.client_id,
+                        broker_user_id=broker_user_id,
+                        infer=True
                     )
-                    if candidates:
-                        t_mem_add = time.perf_counter()
-                        mem0_service.add(
-                            content=candidates,
-                            session_id=session_id,
-                            client_id=session.client_id,
-                            broker_user_id=broker_user_id,
-                        )
-                        logger.info(
-                            "[bg-update] Saved candidates to Mem0 in %.3fs (scope=%s)",
-                            time.perf_counter() - t_mem_add,
-                            current_scope,
-                        )
+                    logger.info(
+                        "[bg-update] Processed Mem0 Extraction & Update Phase in %.3fs (scope=%s)",
+                        time.perf_counter() - t_mem_add,
+                        current_scope,
+                    )
 
                 # 3. Handle rolling summary update
                 db_session.commit()
@@ -281,6 +279,46 @@ class ChatService:
             return
         if session.broker_user_id != user.id:
             raise ChatForbiddenError()
+
+    def update_session(self, current_user: User, session_id: int, payload: ChatSessionUpdate) -> ChatSession:
+        session = self.get_session(current_user, session_id)
+        if payload.title is not None:
+            session.title = payload.title
+        if payload.client_id is not None:
+            if payload.client_id < 1:
+                raise ChatValidationError("Invalid client_id")
+            session.client_id = payload.client_id
+        self.db.commit()
+        self.db.refresh(session)
+        return session
+
+    def delete_session(self, current_user: User, session_id: int) -> None:
+        session = self.get_session(current_user, session_id)
+        self.db.soft_delete_session(session)
+        self.db.delete_messages_by_session(session_id)
+        self.db.commit()
+
+    def reset_memory(self, current_user: User, session_id: int) -> ChatSession:
+        session = self.get_session(current_user, session_id)
+        session.summary_text = None
+        context_json = dict(session.context_json or {})
+        context_json["summary_cursor_id"] = 0
+        session.context_json = context_json
+        self.db.commit()
+        self.db.refresh(session)
+        return session
+
+    def get_session_memories(self, current_user: User, session_id: int) -> list[dict]:
+        session = self.get_session(current_user, session_id)
+        from app.orchestrator.memory.mem0_service import Mem0Service
+        mem0_service = Mem0Service()
+        return mem0_service.get_all(session_id=session.id, client_id=session.client_id)
+
+    def delete_memory(self, current_user: User, memory_id: str) -> None:
+        # User permissions should be checked at the router level
+        from app.orchestrator.memory.mem0_service import Mem0Service
+        mem0_service = Mem0Service()
+        mem0_service.delete_memory(memory_id)
 
 
 def get_chat_service(

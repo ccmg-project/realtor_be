@@ -13,6 +13,12 @@ class ChatSessionCreate(BaseModel):
     context_json: dict[str, Any] = Field(default_factory=dict)
 
 
+class ChatSessionUpdate(BaseModel):
+    title: str | None = Field(default=None, max_length=255)
+    client_id: int | None = Field(default=None, ge=1)
+
+
+
 class ChatSessionResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

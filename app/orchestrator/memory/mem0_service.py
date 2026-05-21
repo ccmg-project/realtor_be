@@ -182,3 +182,21 @@ class Mem0Service:
     def refresh_scope(self, scope_key: str) -> None:
         """Best-effort hook for a changed session/client memory scope."""
         logger.info("Mem0 scope refreshed: %s", scope_key)
+
+    def get_all(self, session_id: int, client_id: int | None) -> list[dict]:
+        """Get all memories within a session/client scope."""
+        scope_key = self.build_scope_key(session_id, client_id)
+        try:
+            return self.memory.get_all(user_id=scope_key)
+        except Exception as exc:
+            logger.warning("Mem0 get_all failed for scope %s: %s", scope_key, exc)
+            return []
+
+    def delete_memory(self, memory_id: str) -> bool:
+        """Delete a specific memory by ID."""
+        try:
+            self.memory.delete(memory_id)
+            return True
+        except Exception as exc:
+            logger.warning("Mem0 delete failed for memory %s: %s", memory_id, exc)
+            return False
