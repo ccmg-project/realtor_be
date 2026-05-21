@@ -10,7 +10,6 @@ from app.security.passwords import hash_password, hash_value, normalize_email, v
 from app.security.rbac import (
     AccessContext,
     AccessDecision,
-    MVP_ROLE_PERMISSION_MAP,
     can_access,
     evaluate_rbac,
     permission_code,
@@ -43,7 +42,6 @@ __all__ = [
     "PermissionDeniedError",
     "AccessContext",
     "AccessDecision",
-    "MVP_ROLE_PERMISSION_MAP",
     "can_access",
     "can_access_own_resource",
     "evaluate_rbac",

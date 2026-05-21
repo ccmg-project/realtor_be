@@ -21,7 +21,7 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 
 - [x] TASK 8.1 — Đồng bộ tài liệu architecture với code skeleton
 - [x] TASK 8.2 — Tạo checklist review cho sprint kế tiếp
-- [ ] TASK 8.3 — Chuẩn hóa test plan cho core APIs
+- [x] TASK 8.3 — Chuẩn hóa test plan cho core APIs
 
 ---
 
@@ -175,12 +175,12 @@ Tạo test plan tối thiểu cho auth, listings, clients, search, chat để te
 
 ### Checklist theo dõi
 
-- [ ] Viết test plan cho Auth & Tenant Isolation
-- [ ] Viết test plan cho Listings API
-- [ ] Viết test plan cho Clients API
-- [ ] Viết test plan cho Search API
-- [ ] Viết test plan cho Chat API (bao gồm cả test prompt/memory)
-- [ ] Review với team
+- [x] Viết test plan cho Auth & Tenant Isolation
+- [x] Viết test plan cho Listings API
+- [x] Viết test plan cho Clients API
+- [x] Viết test plan cho Search API
+- [x] Viết test plan cho Chat API (bao gồm cả test prompt/memory)
+- [x] Review với team
 
 ### Implementation notes
 

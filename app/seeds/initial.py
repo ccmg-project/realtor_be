@@ -23,7 +23,10 @@ SEED_LEGACY_TENANT_NAME = "Realtor Demo"
 PERMISSIONS = [
     {"code": "tenant.read", "resource": "tenant", "action": "read", "description": "Xem tenant"},
     {"code": "tenant.update", "resource": "tenant", "action": "update", "description": "Cập nhật tenant"},
-    {"code": "user.manage", "resource": "user", "action": "manage", "description": "Quản lý user"},
+    {"code": "user.read", "resource": "user", "action": "read", "description": "Xem user"},
+    {"code": "user.create", "resource": "user", "action": "create", "description": "Tạo user"},
+    {"code": "user.update", "resource": "user", "action": "update", "description": "Cập nhật user"},
+    {"code": "user.delete", "resource": "user", "action": "delete", "description": "Xóa user"},
     {"code": "role.manage", "resource": "role", "action": "manage", "description": "Quản lý role"},
     {"code": "listing.create", "resource": "listing", "action": "create", "description": "Tạo listing"},
     {"code": "listing.read", "resource": "listing", "action": "read", "description": "Xem listing"},
@@ -337,7 +340,10 @@ def _seed_role_permissions(session: Session, roles: dict[str, Role], permissions
         "TENANT_ADMIN": [
             "tenant.read",
             "tenant.update",
-            "user.manage",
+            "user.read",
+            "user.create",
+            "user.update",
+            "user.delete",
             "role.manage",
             "listing.create",
             "listing.read",

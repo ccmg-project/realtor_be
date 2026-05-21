@@ -58,10 +58,26 @@ class UserDatabaseService(DatabaseService):
         stmt = (
             select(User)
             .where(User.tenant_id == tenant_id, User.deleted_at.is_(None))
+            .order_by(User.created_at.desc())
             .offset(offset)
             .limit(limit)
         )
         return list(self.session.scalars(stmt).all())
+
+    def count_users_by_tenant(self, tenant_id: int) -> int:
+        from sqlalchemy import func
+        stmt = select(func.count(User.id)).where(User.tenant_id == tenant_id, User.deleted_at.is_(None))
+        return self.session.scalar(stmt) or 0
+
+    def find_by_email_tenant(self, tenant_id: int, email: str) -> User | None:
+        stmt = select(User).where(User.tenant_id == tenant_id, User.email == email, User.deleted_at.is_(None)).limit(1)
+        return self.session.scalars(stmt).first()
+
+    def update_user(self, user: User, update_data: dict) -> User:
+        return self.update(user, update_data)
+
+    def soft_delete_user(self, user: User) -> User:
+        return self.soft_delete(user)
 
 
 def build_user_db(session: Session = Depends(get_db)) -> UserDatabaseService:

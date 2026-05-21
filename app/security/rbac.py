@@ -9,38 +9,7 @@ from app.security.exceptions import AuthenticationError, PermissionDeniedError
 from app.security.guards import can_access_own_resource
 
 
-MVP_ROLE_PERMISSION_MAP: dict[str, set[str]] = {
-    "SUPER_ADMIN": {"*"},
-    "TENANT_ADMIN": {
-        "auth.read",
-        "auth.update",
-        "listing.read",
-        "listing.create",
-        "listing.update",
-        "listing.delete",
-        "client.read",
-        "client.create",
-        "client.update",
-        "client.delete",
-        "search.read",
-        "search.create",
-        "chat.read",
-        "chat.create",
-    },
-    "BROKER": {
-        "auth.read",
-        "listing.read",
-        "listing.create",
-        "listing.update",
-        "client.read",
-        "client.create",
-        "client.update",
-        "search.read",
-        "search.create",
-        "chat.read",
-        "chat.create",
-    },
-}
+
 
 
 @dataclass(frozen=True)
@@ -101,9 +70,6 @@ def evaluate_rbac(permission_db: PermissionDatabaseService, context: AccessConte
     if required_code in permission_codes:
         return AccessDecision(True)
 
-    role_scope_permissions = MVP_ROLE_PERMISSION_MAP.get(role_code or "", set())
-    if required_code in role_scope_permissions or f"{context.resource}.*" in role_scope_permissions:
-        return AccessDecision(True)
 
     if _ROLE_SCOPE_WILDCARD in permission_codes or f"{context.resource}.*" in permission_codes:
         return AccessDecision(True)
