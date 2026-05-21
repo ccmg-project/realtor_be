@@ -154,6 +154,7 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 - Phase 8: hoàn tất (research auth/RBAC/tenant cho TASK 2.2)
 - Phase 9 (Epic 5 - Search & Retrieval): hoàn tất
 - Phase 10 (Epic 6 - Chat & Memory): hoàn tất
+- Phase 11 (Epic 8 - Release Readiness): hoàn tất (Đồng bộ tài liệu kiến trúc với codebase)
 
 ## Bổ sung sau yêu cầu mới
 
@@ -399,3 +400,13 @@ Bản làm việc hiện tại đang nằm trong `docs/` để dễ tiếp tục
 - TASK 6.3: hoàn tất (tích hợp Mem0 Service với Qdrant Vector DB cho long-term memory và rolling summary)
 - TASK 6.4: hoàn tất (xây dựng PromptManager quản lý các prompt versioned)
 - TASK 6.5: hoàn tất (ghi nhận audit/telemetry của chat request vào meta_data tin nhắn assistant)
+
+---
+
+## TASK 8 - Release Readiness Epic 8
+
+### Trạng thái tổng hợp
+
+- TASK 8.1: hoàn tất (cập nhật `docs/architecture/fastapi_llm_project_structure_plan.md` với cây thư mục thực tế, mapping module mới, và nhận diện Tech Debt).
+- TASK 8.2: chưa bắt đầu (Tạo checklist review).
+- TASK 8.3: chưa bắt đầu (Chuẩn hóa test plan).
