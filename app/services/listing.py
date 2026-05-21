@@ -7,6 +7,8 @@ from pathlib import Path
 from fastapi import Depends
 from openpyxl import load_workbook
 
+from app.core.logger import logger
+
 from app.models.listing import Listing
 from app.models.user import User
 from app.repositories.audit_repository import AuditDatabaseService, build_audit_db
@@ -37,6 +39,7 @@ class ListingService:
     def create_listing(self, current_user: User, data: ListingCreate) -> Listing:
         self._ensure_tenant_scope(current_user)
         self._validate_status(data.status)
+        logger.info("[ListingService] Creating listing '%s' for tenant %s (broker: %s)", data.title, current_user.tenant_id, current_user.id)
 
         create_data = data.model_dump()
         create_data["tenant_id"] = current_user.tenant_id
@@ -53,6 +56,11 @@ class ListingService:
         )
         self.db.commit()
         self.db.refresh(listing)
+        logger.info("[ListingService] Successfully created listing id %s", listing.id)
+
+        # Sync to Qdrant vector store
+        self._sync_listings_to_qdrant([listing])
+
         return listing
 
     def import_listings(self, current_user: User, payload: ListingImportRequest) -> ListingImportResponse:
@@ -71,6 +79,7 @@ class ListingService:
         return self._import_items(current_user, payload.source_type, payload.replace_existing, items)
 
     def _import_items(self, current_user: User, source_type: str, replace_existing: bool, items: list[dict]) -> ListingImportResponse:
+        logger.info("[ListingService] Starting listing import of %d items for tenant %s (broker: %s)", len(items), current_user.tenant_id, current_user.id)
         import_job = self.db.create_import_job(
             {
                 "tenant_id": current_user.tenant_id,
@@ -87,6 +96,7 @@ class ListingService:
         results: list[ListingImportRowResult] = []
         success_rows = 0
         failed_rows = 0
+        synced_ids = []
 
         try:
             for index, item in enumerate(items):
@@ -95,6 +105,8 @@ class ListingService:
                     results.append(row_result)
                     if row_result.status in {"created", "updated"}:
                         success_rows += 1
+                        if row_result.listing_id:
+                            synced_ids.append(row_result.listing_id)
                     elif row_result.status == "failed":
                         failed_rows += 1
                 except Exception as exc:  # noqa: BLE001
@@ -124,6 +136,16 @@ class ListingService:
             )
             self.db.commit()
             self.db.refresh(import_job)
+
+            # Sync successfully created or updated listings to Qdrant
+            if synced_ids:
+                try:
+                    listings_to_sync = self.db.find_by_ids(synced_ids, current_user.tenant_id)
+                    self._sync_listings_to_qdrant(listings_to_sync)
+                except Exception as sync_exc:
+                    logger.error("[ListingService] Failed to load listings or sync to Qdrant: %s", sync_exc)
+
+            logger.info("[ListingService] Completed listing import. Success: %d, Failed: %d", success_rows, failed_rows)
             return ListingImportResponse(
                 job=ImportJobResponse.model_validate(import_job),
                 total_rows=len(items),
@@ -133,6 +155,7 @@ class ListingService:
                 results=results,
             )
         except Exception as exc:  # noqa: BLE001
+            logger.error("[ListingService] Import job failed with exception: %s", exc)
             self.db.update_import_job(import_job, {"status": "failed", "error_message": str(exc)})
             self.db.commit()
             self.db.refresh(import_job)
@@ -340,6 +363,7 @@ class ListingService:
         )
 
     def update_listing(self, current_user: User, listing_id: int, data: ListingUpdate) -> Listing:
+        logger.info("[ListingService] Updating listing id %s", listing_id)
         listing = self.get_listing(current_user, listing_id)
         self._enforce_ownership(current_user, listing)
 
@@ -348,6 +372,7 @@ class ListingService:
             self._validate_status(update_data["status"])
 
         if not update_data:
+            logger.info("[ListingService] No update fields specified for listing id %s", listing_id)
             return listing
 
         before = self._snapshot_listing(listing)
@@ -362,9 +387,11 @@ class ListingService:
         )
         self.db.commit()
         self.db.refresh(updated_listing)
+        logger.info("[ListingService] Successfully updated listing id %s", listing_id)
         return updated_listing
 
     def update_listing_status(self, current_user: User, listing_id: int, data: ListingStatusUpdate) -> Listing:
+        logger.info("[ListingService] Updating status of listing id %s to '%s'", listing_id, data.status)
         listing = self.get_listing(current_user, listing_id)
         self._enforce_ownership(current_user, listing)
         self._validate_status(data.status)
@@ -380,9 +407,11 @@ class ListingService:
         )
         self.db.commit()
         self.db.refresh(updated_listing)
+        logger.info("[ListingService] Successfully updated status of listing id %s to '%s'", listing_id, data.status)
         return updated_listing
 
     def delete_listing(self, current_user: User, listing_id: int) -> Listing:
+        logger.info("[ListingService] Soft deleting listing id %s", listing_id)
         listing = self.get_listing(current_user, listing_id)
         self._enforce_ownership(current_user, listing)
         before = self._snapshot_listing(listing)
@@ -396,6 +425,7 @@ class ListingService:
         )
         self.db.commit()
         self.db.refresh(deleted_listing)
+        logger.info("[ListingService] Successfully deleted listing id %s", listing_id)
         return deleted_listing
 
     def _write_audit(self, current_user: User, action: str, resource_id: int | None, before: Listing | dict | None, after: Listing | dict | None) -> None:
@@ -456,6 +486,88 @@ class ListingService:
             return
         if listing.created_by != user.id:
             raise ListingForbiddenError()
+
+    def _sync_listings_to_qdrant(self, listings: list[Listing]) -> None:
+        if not listings:
+            return
+
+        try:
+            from qdrant_client import QdrantClient
+            from qdrant_client.http.models import Distance, VectorParams, PointStruct
+            from app.core.config import get_settings
+            from app.orchestrator.embedding import EmbeddingService
+
+            settings = get_settings()
+            if not settings.qdrant_url:
+                logger.warning("[ListingService] Qdrant URL is not configured. Skipping vector sync.")
+                return
+
+            qdrant_url = settings.qdrant_url
+            qdrant_api_key = settings.qdrant_api_key or None
+            collection_name = "listings_semantic"
+
+            q_client = QdrantClient(url=qdrant_url, api_key=qdrant_api_key)
+            embed_service = EmbeddingService.get_instance()
+            vector_size = embed_service.dimension
+
+            # Verify collection existence or create it
+            try:
+                collections = [c.name for c in q_client.get_collections().collections]
+                if collection_name not in collections:
+                    q_client.create_collection(
+                        collection_name=collection_name,
+                        vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE),
+                    )
+                    logger.info("[ListingService] Created Qdrant collection '%s' with size %d", collection_name, vector_size)
+            except Exception as conn_err:
+                logger.error("[ListingService] Failed to check or create Qdrant collection: %s", conn_err)
+                return
+
+            points = []
+            for listing in listings:
+                text_parts = []
+                if listing.title:
+                    text_parts.append(listing.title)
+                if listing.description:
+                    text_parts.append(listing.description)
+                if listing.address_text:
+                    text_parts.append(f"Address: {listing.address_text}")
+                if listing.tags:
+                    tags_str = ", ".join(str(t) for t in listing.tags if t)
+                    if tags_str:
+                        text_parts.append(f"Tags: {tags_str}")
+                
+                text_to_embed = "\n".join(text_parts)
+                if not text_to_embed.strip():
+                    text_to_embed = "Untitled listing"
+
+                try:
+                    vector = embed_service.encode_single(text_to_embed)
+                    points.append(
+                        PointStruct(
+                            id=listing.id,
+                            vector=vector,
+                            payload={
+                                "listing_id": listing.id,
+                                "tenant_id": listing.tenant_id,
+                                "title": listing.title
+                            }
+                        )
+                    )
+                except Exception as emb_err:
+                    logger.error("[ListingService] Failed to generate embedding for listing %s: %s", listing.id, emb_err)
+
+            if points:
+                batch_size = 50
+                for i in range(0, len(points), batch_size):
+                    batch = points[i : i + batch_size]
+                    q_client.upsert(collection_name=collection_name, points=batch)
+                logger.info("[ListingService] Successfully synced %d listings to Qdrant collection '%s'", len(points), collection_name)
+            else:
+                logger.info("[ListingService] No valid points to sync to Qdrant.")
+
+        except Exception as e:
+            logger.error("[ListingService] Error syncing listings to Qdrant: %s", e, exc_info=True)
 
 
 def get_listing_service(

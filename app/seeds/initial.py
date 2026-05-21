@@ -125,7 +125,7 @@ def _seed_epic_2_test_data(session: Session, tenant_id: int) -> None:
             area=85,
             listing_type="sale",
             property_type="apartment",
-            status="published",
+            status="active",
             address_text="Quận 1, TP.HCM",
             geo={},
             tags=["epic2", "seed"],

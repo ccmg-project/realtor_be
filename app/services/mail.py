@@ -6,6 +6,7 @@ from email.message import EmailMessage
 from html import escape
 
 from app.core.config import settings
+from app.core.logger import logger
 
 
 class MailService:
@@ -15,11 +16,13 @@ class MailService:
 
     def send_reset_password_email(self, to_email: str, reset_link: str, *, expires_minutes: int) -> None:
         if not settings.mail_user or not settings.mail_password:
+            logger.error("[MailService] Mail credentials are not configured in settings")
             raise RuntimeError("Mail credentials are not configured")
 
         expires_hours = expires_minutes / 60
         expires_short_label = f"{expires_minutes} phút" if expires_minutes < 60 else f"{expires_hours:.1f} giờ"
 
+        logger.info("[MailService] Preparing reset password email to %s", to_email)
         subject = "Đặt lại mật khẩu Realtor AI"
         text_body = (
             "Xin chào,\n\n"
@@ -66,7 +69,13 @@ class MailService:
         message.set_content(text_body)
         message.add_alternative(html_body, subtype="html")
 
-        with smtplib.SMTP(self.smtp_host, self.smtp_port) as smtp:
-            smtp.starttls()
-            smtp.login(settings.mail_user, settings.mail_password)
-            smtp.send_message(message)
+        logger.info("[MailService] Connecting to SMTP server at %s:%s to send email", self.smtp_host, self.smtp_port)
+        try:
+            with smtplib.SMTP(self.smtp_host, self.smtp_port) as smtp:
+                smtp.starttls()
+                smtp.login(settings.mail_user, settings.mail_password)
+                smtp.send_message(message)
+            logger.info("[MailService] Reset password email sent successfully to %s", to_email)
+        except Exception as e:
+            logger.error("[MailService] Failed to send reset password email to %s: %s", to_email, str(e), exc_info=True)
+            raise

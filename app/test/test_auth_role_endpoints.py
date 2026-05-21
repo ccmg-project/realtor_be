@@ -113,7 +113,7 @@ def test_login_returns_user_role_and_permissions(db_session):
         json={"email": SEED_TENANT_ADMIN_EMAIL, "password": "sample-password"},
     )
     assert response.status_code == 200
-    payload = response.json()
+    payload = response.json()["data"]
     assert payload["user"]["email"] == SEED_TENANT_ADMIN_EMAIL
     assert payload["user"]["role_code"] is not None
     assert isinstance(payload["user"]["permissions"], list)
@@ -131,7 +131,7 @@ def test_auth_me_returns_role_context(db_session):
     client = TestClient(app)
     response = client.get("/api/v1/auth/me")
     assert response.status_code == 200
-    payload = response.json()
+    payload = response.json()["data"]
     assert payload["email"] == SEED_TENANT_ADMIN_EMAIL
     assert payload["role_code"] is not None
     assert "permissions" not in payload
@@ -149,7 +149,7 @@ def test_roles_me_returns_permissions(db_session):
     client = TestClient(app)
     response = client.get("/api/v1/roles/me")
     assert response.status_code == 200
-    payload = response.json()
+    payload = response.json()["data"]
     assert payload["email"] == SEED_TENANT_ADMIN_EMAIL
     assert payload["role_code"] is not None
     assert isinstance(payload["permissions"], list)
@@ -170,7 +170,7 @@ def test_roles_user_endpoint_returns_target_role_permissions(db_session):
     client = TestClient(app)
     response = client.get(f"/api/v1/roles/users/{target_user.id}")
     assert response.status_code == 200
-    payload = response.json()
+    payload = response.json()["data"]
     assert payload["id"] == target_user.id
     assert payload["email"] == SEED_BROKER_EMAIL
     assert payload["role_code"] is not None

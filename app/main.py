@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.api import api_router
 from app.core.config import settings
 from app.core.lifespan import lifespan
+from app.core.middleware import LoggingMiddleware
 from app.core.openapi import custom_openapi
 from app.core.responses import register_exception_handlers
 
@@ -21,6 +22,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(LoggingMiddleware)
 
 register_exception_handlers(app)
 app.openapi = custom_openapi(app)

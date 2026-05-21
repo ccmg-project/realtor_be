@@ -285,7 +285,12 @@ def client_with_overrides(*, user: SimpleNamespace | None = None, service: FakeC
 
     def override_build_permission_db():
         mock_db = MagicMock()
-        mock_db.list_for_role.return_value = []
+        if hasattr(user, "role") and hasattr(user.role, "code") and user.role.code == "BROKER":
+            mock_db.list_for_role.return_value = [
+                SimpleNamespace(code="client.read"),
+            ]
+        else:
+            mock_db.list_for_role.return_value = []
         return mock_db
 
     test_app.dependency_overrides[get_tenant_context] = override_tenant_context

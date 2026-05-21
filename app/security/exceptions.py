@@ -61,3 +61,14 @@ class ChatForbiddenError(HTTPException):
 class ChatValidationError(HTTPException):
     def __init__(self, detail: str = "Invalid chat data"):
         super().__init__(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=detail)
+
+
+class UserNotFoundError(HTTPException):
+    def __init__(self, user_id: int | None = None):
+        detail = "User not found" if user_id is None else f"User {user_id} not found"
+        super().__init__(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+
+
+class UserValidationError(HTTPException):
+    def __init__(self, detail: str = "Invalid user data"):
+        super().__init__(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=detail)

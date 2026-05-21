@@ -1,8 +1,7 @@
-"""Search/retrieval service for Epic 5."""
-from __future__ import annotations
-
+import time
 from fastapi import Depends
 
+from app.core.logger import logger
 from app.models.user import User
 from app.repositories.listing_repository import ListingDatabaseService, build_listing_db
 from app.repositories.search_repository import SearchDatabaseService, build_search_db
@@ -27,7 +26,9 @@ class SearchService:
     def search_listings(self, current_user: User, payload: SearchRequest | SearchFilters) -> SearchResult:
         self._ensure_tenant_scope(current_user)
 
+        t_total = time.perf_counter()
         query_text, filters = self._normalize_payload(payload)
+        logger.info("[SearchService] Performing search for tenant %s (query: '%s', filters: %s)", current_user.tenant_id, query_text, filters)
         
         import concurrent.futures
 
@@ -37,6 +38,7 @@ class SearchService:
 
         def run_lexical():
             nonlocal lexical_items, lexical_total
+            t_lex = time.perf_counter()
             location_json = filters.get("location_json") or {}
             lexical_items, lexical_total = self.listing_db.list_by_tenant(
                 tenant_id=current_user.tenant_id,
@@ -62,11 +64,13 @@ class SearchService:
                 sort_by=filters["sort_by"],
                 sort_order=filters["sort_order"],
             )
+            logger.info("[SearchService] Lexical SQL search found %d items (total count %d) in %.3fs", len(lexical_items), lexical_total, time.perf_counter() - t_lex)
 
         def run_semantic():
             nonlocal semantic_ids
             if not query_text.strip():
                 return
+            t_sem = time.perf_counter()
             try:
                 from qdrant_client import QdrantClient
                 from qdrant_client.http import models as q_models
@@ -100,10 +104,9 @@ class SearchService:
 
                 # 3. Retrieve listing IDs
                 semantic_ids = [res.payload["listing_id"] for res in results.points if "listing_id" in res.payload]
+                logger.info("[SearchService] Qdrant Semantic search found %d matches in %.3fs", len(semantic_ids), time.perf_counter() - t_sem)
             except Exception as e:
-                import logging
-                logger = logging.getLogger(__name__)
-                logger.warning("Qdrant semantic search failed in search_listings: %s", e)
+                logger.warning("[SearchService] Qdrant semantic search failed in search_listings: %s", e)
 
         # Execute both SQL Lexical query and Qdrant Semantic search concurrently
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
@@ -117,13 +120,13 @@ class SearchService:
         semantic_items = []
         if semantic_ids:
             try:
+                t_fetch = time.perf_counter()
                 fetched_items = self.listing_db.find_by_ids(semantic_ids, tenant_id=current_user.tenant_id)
                 id_to_item = {item.id: item for item in fetched_items}
                 semantic_items = [id_to_item[lid] for lid in semantic_ids if lid in id_to_item]
+                logger.info("[SearchService] Fetched %d semantic listings from DB in %.3fs", len(semantic_items), time.perf_counter() - t_fetch)
             except Exception as e:
-                import logging
-                logger = logging.getLogger(__name__)
-                logger.warning("Failed to fetch semantic items by IDs: %s", e)
+                logger.warning("[SearchService] Failed to fetch semantic items by IDs: %s", e)
 
         # Luồng 3: Gộp kết quả (Deduplicate)
         # Giữ nguyên thứ tự của SQL Lexical search (List A) trước, 

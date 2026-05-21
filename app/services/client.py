@@ -6,6 +6,8 @@ from typing import Any
 
 from fastapi import Depends
 
+from app.core.logger import logger
+
 from app.models.client import Client, ClientListing
 from app.models.user import User
 from app.repositories.audit_repository import AuditDatabaseService, build_audit_db
@@ -33,6 +35,7 @@ class ClientService:
     def create_client(self, current_user: User, data: ClientCreate) -> Client:
         self._ensure_tenant_scope(current_user)
         self._validate_status(data.status)
+        logger.info("[ClientService] Creating client '%s' in tenant %s", data.full_name, current_user.tenant_id)
 
         create_data = data.model_dump()
         create_data["tenant_id"] = current_user.tenant_id
@@ -47,6 +50,7 @@ class ClientService:
         )
         self.db.commit()
         self.db.refresh(client)
+        logger.info("[ClientService] Created client id %s for broker %s", client.id, current_user.id)
         return client
 
     def get_client(self, current_user: User, client_id: int) -> Client:
@@ -75,6 +79,7 @@ class ClientService:
         )
 
     def update_client(self, current_user: User, client_id: int, data: ClientUpdate) -> Client:
+        logger.info("[ClientService] Updating client id %s in tenant %s", client_id, current_user.tenant_id)
         client = self.get_client(current_user, client_id)
         self._enforce_ownership(current_user, client)
 
@@ -82,6 +87,7 @@ class ClientService:
         if "status" in update_data:
             self._validate_status(update_data["status"])
         if not update_data:
+            logger.info("[ClientService] No update fields specified for client id %s", client_id)
             return client
 
         before = self._snapshot_client(client)
@@ -95,9 +101,11 @@ class ClientService:
         )
         self.db.commit()
         self.db.refresh(updated_client)
+        logger.info("[ClientService] Successfully updated client id %s", client_id)
         return updated_client
 
     def delete_client(self, current_user: User, client_id: int) -> Client:
+        logger.info("[ClientService] Deleting client id %s in tenant %s", client_id, current_user.tenant_id)
         client = self.get_client(current_user, client_id)
         self._enforce_ownership(current_user, client)
         before = self._snapshot_client(client)
@@ -111,6 +119,7 @@ class ClientService:
         )
         self.db.commit()
         self.db.refresh(deleted_client)
+        logger.info("[ClientService] Successfully deleted client id %s", client_id)
         return deleted_client
 
     def list_sent_listings(self, current_user: User, client_id: int, limit: int = 50, offset: int = 0) -> list[ClientListing]:
@@ -126,16 +135,19 @@ class ClientService:
     def link_listing(self, current_user: User, client_id: int, listing_id: int, message: str | None = None) -> ClientListing:
         from app.repositories.listing_repository import build_listing_db
 
+        logger.info("[ClientService] Linking client id %s with listing id %s", client_id, listing_id)
         client = self.get_client(current_user, client_id)
         self._enforce_ownership(current_user, client)
 
         listing_db = build_listing_db(self.db.session)
         listing = listing_db.find_active_by_id(listing_id, current_user.tenant_id)
         if not listing:
+            logger.warning("[ClientService] Listing id %s not found in tenant %s", listing_id, current_user.tenant_id)
             raise ListingNotFoundError(listing_id)
 
         existing = self.db.get_sent_listing(client_id=client.id, listing_id=listing_id, tenant_id=current_user.tenant_id)
         if existing:
+            logger.info("[ClientService] Relationship already exists between client id %s and listing id %s", client_id, listing_id)
             return existing
 
         relation = self.db.create_sent_listing(
@@ -150,6 +162,7 @@ class ClientService:
         )
         self.db.commit()
         self.db.refresh(relation)
+        logger.info("[ClientService] Successfully linked client id %s with listing id %s", client_id, listing_id)
         return relation
 
     def unlink_listing(self, current_user: User, client_id: int, listing_id: int) -> None:
@@ -173,6 +186,7 @@ class ClientService:
         )
 
     def append_interaction(self, current_user: User, client_id: int, data: ClientInteractionCreate) -> Client:
+        logger.info("[ClientService] Appending interaction type '%s' to client id %s", data.type, client_id)
         client = self.get_client(current_user, client_id)
         self._enforce_ownership(current_user, client)
 
@@ -196,6 +210,7 @@ class ClientService:
         )
         self.db.commit()
         self.db.refresh(updated_client)
+        logger.info("[ClientService] Successfully appended interaction to client id %s", client_id)
         return updated_client
 
     def get_timeline(self, current_user: User, client_id: int) -> dict[str, Any]:

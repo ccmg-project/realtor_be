@@ -1,6 +1,9 @@
 """Authentication and password reset service for MVP."""
 from __future__ import annotations
 
+import time
+
+from app.core.logger import logger
 from app.repositories.permission_repository import PermissionDatabaseService
 from app.repositories.password_reset_repository import PasswordResetDatabaseService
 from app.repositories.session_repository import SessionDatabaseService
@@ -47,7 +50,10 @@ class AuthService:
 
     def register(self, email: str, password: str, full_name: str) -> RegisterResponse:
         normalized_email = normalize_email(email)
+        t0 = time.perf_counter()
+        logger.info("[AuthService] Registering user: %s", normalized_email)
         if self.user_db.find_by_email(normalized_email) is not None:
+            logger.warning("[AuthService] Registration failed: Email %s already exists", normalized_email)
             raise AuthenticationError("Email already exists")
 
         user = self.user_db.create_user(
@@ -58,15 +64,20 @@ class AuthService:
         )
         self.user_db.commit()
         self.user_db.refresh(user)
+        logger.info("[AuthService] Registered user: %s (id: %s) in %.3fs", normalized_email, user.id, time.perf_counter() - t0)
         return RegisterResponse(user=self._build_auth_user_out(user))
 
     def login(self, email: str, password: str) -> LoginResponse:
         normalized_email = normalize_email(email)
+        t0 = time.perf_counter()
+        logger.info("[AuthService] Login attempt for user: %s", normalized_email)
         user = self.user_db.find_by_email(normalized_email)
         if user is None or user.status != "active":
+            logger.warning("[AuthService] Login failed: User %s not found or not active", normalized_email)
             raise AuthenticationError("Invalid credentials or inactive user")
 
         if not verify_password(password, user.password_hash):
+            logger.warning("[AuthService] Login failed: Incorrect password for user %s", normalized_email)
             raise AuthenticationError("Invalid credentials or inactive user")
 
         payload = {"sub": str(user.id), "tenant_id": str(user.tenant_id or "")}
@@ -74,6 +85,7 @@ class AuthService:
         session_db = self._require_session_db()
         session_db.create_session(user, token_pair.refresh_token)
         session_db.commit()
+        logger.info("[AuthService] Login successful for user: %s (id: %s) in %.3fs", normalized_email, user.id, time.perf_counter() - t0)
         return LoginResponse(
             user=self._build_auth_user_out(user),
             tokens=TokenPair(
@@ -85,9 +97,12 @@ class AuthService:
         )
 
     def refresh(self, refresh_token: str) -> LoginResponse:
+        t0 = time.perf_counter()
+        logger.info("[AuthService] Token refresh attempt")
         session_db = self._require_session_db()
         user = session_db.get_user_by_refresh_token(refresh_token)
         if user is None or user.status != "active":
+            logger.warning("[AuthService] Token refresh failed: Invalid refresh token or inactive user")
             raise AuthenticationError("Link đặt lại mật khẩu đã hết hạn hoặc đã được dùng, vui lòng yêu cầu gửi lại email mới.")
 
         session_db.revoke(refresh_token)
@@ -95,6 +110,7 @@ class AuthService:
         token_pair = create_token_pair(payload)
         session_db.create_session(user, token_pair.refresh_token)
         session_db.commit()
+        logger.info("[AuthService] Token refresh successful for user id %s in %.3fs", user.id, time.perf_counter() - t0)
         return LoginResponse(
             user=self._build_auth_user_out(user),
             tokens=TokenPair(
@@ -106,11 +122,16 @@ class AuthService:
         )
 
     def logout(self, refresh_token: str) -> None:
+        logger.info("[AuthService] Logging out and revoking refresh token")
         self._require_session_db().revoke(refresh_token)
 
     def forgot_password(self, email: str) -> ForgotPasswordResponse:
-        user = self.user_db.find_by_email(normalize_email(email))
+        normalized_email = normalize_email(email)
+        t0 = time.perf_counter()
+        logger.info("[AuthService] Forgot password request for %s", normalized_email)
+        user = self.user_db.find_by_email(normalized_email)
         if user is None or user.status != "active":
+            logger.warning("[AuthService] Forgot password request: User %s not found or not active", normalized_email)
             return ForgotPasswordResponse()
 
         from app.core.config import settings
@@ -128,16 +149,21 @@ class AuthService:
             reset_link,
             expires_minutes=settings.password_reset_token_expire_minutes,
         )
+        logger.info("[AuthService] Forgot password token generated and email sent to %s in %.3fs", normalized_email, time.perf_counter() - t0)
         return ForgotPasswordResponse()
 
     def reset_password(self, token: str, new_password: str) -> ResetPasswordResponse:
+        t0 = time.perf_counter()
+        logger.info("[AuthService] Reset password request with token")
         reset_db = self._require_password_reset_db()
         token_row = reset_db.find_active_by_token(token)
         if token_row is None:
+            logger.warning("[AuthService] Reset password failed: Token not found or expired")
             raise AuthenticationError("Link đặt lại mật khẩu đã hết hạn hoặc đã được dùng, vui lòng yêu cầu gửi lại email mới.")
 
         user = self.user_db.find_by_id(token_row.user_id)
         if user is None or user.status != "active":
+            logger.warning("[AuthService] Reset password failed: User %s not found or inactive", token_row.user_id if token_row else "unknown")
             raise AuthenticationError("Invalid or expired token")
 
         user.password_hash = hash_password(new_password)
@@ -145,6 +171,7 @@ class AuthService:
         if self.session_db is not None:
             self.session_db.revoke_all_for_user(user.id)
         reset_db.commit()
+        logger.info("[AuthService] Reset password successful for user id %s in %.3fs", user.id, time.perf_counter() - t0)
         return ResetPasswordResponse()
 
     def current_user_from_access_token(self, access_token: str):

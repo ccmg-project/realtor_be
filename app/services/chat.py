@@ -1,8 +1,8 @@
 """Chat business logic service."""
 from __future__ import annotations
 
-import logging
 import threading
+import time
 from fastapi import Depends
 
 from app.models.chat import ChatMessage, ChatSession
@@ -14,8 +14,7 @@ from app.schemas.chat import ChatMessageCreate, ChatSessionCreate, ChatSessionUp
 from app.security.exceptions import ChatForbiddenError, ChatNotFoundError, ChatValidationError
 from app.services.client import ClientService, get_client_service
 from app.services.search import SearchService, get_search_service
-
-logger = logging.getLogger(__name__)
+from app.core.logger import logger
 
 SUMMARIZING_SESSIONS: set[int] = set()
 
@@ -35,6 +34,7 @@ class ChatService:
         if payload.client_id is not None and payload.client_id < 1:
             raise ChatValidationError("Invalid client_id")
 
+        logger.info("[ChatService] Creating session for broker %s in tenant %s (client_id: %s)", current_user.id, current_user.tenant_id, payload.client_id)
         session = self.db.create(
             {
                 "tenant_id": current_user.tenant_id,
@@ -48,6 +48,7 @@ class ChatService:
         )
         self.db.commit()
         self.db.refresh(session)
+        logger.info("[ChatService] Created session id %s for broker %s", session.id, current_user.id)
         return session
 
     def list_sessions(self, current_user: User, limit: int = 20, offset: int = 0) -> tuple[list[ChatSession], int]:
@@ -74,6 +75,8 @@ class ChatService:
         return self.db.get_recent_messages(session_id, limit=limit)
 
     def orchestrate_message(self, current_user: User, payload: ChatMessageCreate) -> ChatMessage:
+        t0 = time.perf_counter()
+        logger.info("[ChatService] Starting orchestration for session %s (message snippet: '%s')", payload.session_id, payload.content[:60])
         session = self.get_session(current_user, payload.session_id)
         self._enforce_ownership(current_user, session)
         user_message = self._create_user_message(current_user, session.id, payload)
@@ -106,7 +109,7 @@ class ChatService:
             message_text=user_message.content,
             response_text=assistant_message.content,
         )
-
+        logger.info("[ChatService] Orchestration completed for session %s in %.3fs", session.id, time.perf_counter() - t0)
         return assistant_message
 
     def trigger_background_memory_updates(
