@@ -10,7 +10,12 @@ from langgraph.graph import END, StateGraph
 from app.core.logger import logger
 from app.orchestrator.chat_state import ChatOrchestrationState
 from app.orchestrator.memory.mem0_service import Mem0Service
-from app.orchestrator.memory.memory_policy import MemoryPolicy
+from app.orchestrator.memory_summary import (
+    build_memory_scope_key,
+    get_memory_context,
+    is_large_context_shift,
+    truncate_text,
+)
 from app.orchestrator.nodes.context_assembler import (
     assemble_client_context,
     assemble_full_context,
@@ -32,8 +37,7 @@ def _format_history(history: list[dict[str, Any]]) -> str:
     for item in history:
         role = 'Broker' if item['sender_type'] == 'user' else 'AI Copilot'
         content = item['content']
-        if len(content) > 1000:
-            content = content[:1000] + "\n... [Nội dung dài đã được rút gọn để tiết kiệm token] ..."
+        content = truncate_text(content)
         lines.append(f"{role}: {content}")
     return "\n".join(lines)
 
@@ -76,15 +80,10 @@ _INTENT_PROMPT_MAP = {
 }
 
 
-# A simple in-memory set to prevent concurrent summary updates for the same session
-SUMMARIZING_SESSIONS: set[int] = set()
-
-
 def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, llm, checkpointer=None):
     """Build the LangGraph workflow with intent-based conditional routing."""
     prompt_manager = PromptManager()
     mem0_service = Mem0Service()
-    memory_policy = MemoryPolicy(llm)
 
     # ── Node functions ──────────────────────────────
 
@@ -93,10 +92,26 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
         logger.info("[load_session_node] Starting session loading...")
         load_session_state(session_fetcher, state)
         state.message_text = state.message_text.strip()
-        
-        # Load memories from Mem0 using broker_user_id
+
+        session = session_fetcher.get_session_by_scope(
+            tenant_id=state.tenant_id,
+            broker_user_id=state.broker_user_id,
+            session_id=state.session_id,
+        )
+        session_context = get_memory_context(session)
+        memory_scope_key = build_memory_scope_key(session)
+        state.trace_meta.setdefault("memory_scope_key", memory_scope_key)
+        state.trace_meta.setdefault("memory_context", session_context)
+
+        if is_large_context_shift(session):
+            mem0_service.refresh_scope(memory_scope_key)
+            state.trace_meta["memory_refreshed"] = True
+        else:
+            state.trace_meta["memory_refreshed"] = False
+
+        # Load memories from Mem0 using session/client scope
         t_mem_start = time.perf_counter()
-        memories = mem0_service.search(state.message_text, user_id=str(state.broker_user_id))
+        memories = mem0_service.search(state.message_text, scope_key=memory_scope_key)
         state.memories = memories
         logger.info(
             "[load_session_node] Mem0 search completed in %.3fs (found %d memories)",
@@ -104,7 +119,7 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
             len(memories)
         )
 
-        state.append_trace("session_loader.done", memories_count=len(memories))
+        state.append_trace("session_loader.done", memories_count=len(memories), memory_scope_key=memory_scope_key)
         logger.info("[load_session_node] Completed in %.3fs", time.perf_counter() - t_start)
         return state
 
@@ -198,135 +213,6 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
         )
         return state
 
-    def update_memories_and_summary_node(state: ChatOrchestrationState) -> ChatOrchestrationState:
-        """Extract memory candidates, store them, and periodically summarize the session."""
-        t_start = time.perf_counter()
-        logger.info("[update_memories_and_summary_node] Starting memory extraction and summary checks...")
-        
-        import threading
-
-        def run_background_updates(
-            broker_user_id: int,
-            session_id: int,
-            user_message_id: int | None,
-            message_text: str,
-            response_text: str,
-        ):
-            from app.database.session import SessionLocal
-            from app.repositories.chat_repository import ChatDatabaseService
-            db_session = SessionLocal()
-            try:
-                db_service = ChatDatabaseService(db_session)
-                
-                # 1. Long-term memory extraction and saving
-                if response_text:
-                    t_mem_start = time.perf_counter()
-                    candidates = memory_policy.extract_candidates(message_text, response_text)
-                    logger.info(
-                        "[bg-update] Extracted %d memory candidates in %.3fs",
-                        len(candidates),
-                        time.perf_counter() - t_mem_start
-                    )
-                    if candidates:
-                        t_mem_add = time.perf_counter()
-                        mem0_service.add(candidates, user_id=str(broker_user_id))
-                        logger.info(
-                            "[bg-update] Saved candidates to Mem0 in %.3fs",
-                            time.perf_counter() - t_mem_add
-                        )
-
-                # 2. Short-term summary generation (every 5 turns = 10 messages)
-                session = db_service.find_session_by_id(session_id)
-                if session:
-                    context_json = session.context_json or {}
-                    summary_cursor_id = context_json.get("summary_cursor_id", 0)
-
-                    # Count messages in DB with ID > summary_cursor_id
-                    pending_count = db_service.count_messages_since_summary(session_id, summary_cursor_id)
-                    logger.info("[bg-update] Messages since last summary: %d (threshold is 10 = 5 turns)", pending_count)
-
-                    if pending_count >= 10:
-                        if session_id in SUMMARIZING_SESSIONS:
-                            logger.info("[bg-update] Summary update already in progress for session %d, skipping.", session_id)
-                            return
-                        SUMMARIZING_SESSIONS.add(session_id)
-                        try:
-                            t_sum_start = time.perf_counter()
-                            logger.info("[bg-update] Triggering conversation summary update...")
-
-                            # Lấy đúng các tin nhắn SAU checkpoint (chưa được tóm tắt)
-                            unsummarized_msgs = db_service.get_messages_since_cursor(session_id, summary_cursor_id)
-
-                            conversation_msgs = []
-                            last_msg_id = summary_cursor_id
-                            for msg in unsummarized_msgs:
-                                content = msg.content
-                                # Chỉ cắt ngắn response AI dài (> 1000 ký tự), giữ nguyên query người dùng
-                                if msg.sender_type == "assistant" and len(content) > 1000:
-                                    content = content[:1000] + "\n... [Nội dung dài đã được rút gọn để tiết kiệm token] ..."
-                                conversation_msgs.append({"role": msg.sender_type, "content": content})
-                                last_msg_id = max(last_msg_id, msg.id)
-
-                            # Thêm response hiện tại vào batch (chưa được lưu DB khi thread chạy)
-                            if response_text:
-                                truncated = response_text[:1000] + "\n... [Nội dung dài đã được rút gọn để tiết kiệm token] ..." if len(response_text) > 1000 else response_text
-                                conversation_msgs.append({"role": "assistant", "content": truncated})
-
-                            conversation_text = "\n".join([
-                                f"{'Broker' if m['role'] == 'user' else 'AI'}: {m['content']}"
-                                for m in conversation_msgs
-                            ])
-
-                            old_summary = session.summary_text or ""
-                            summary_prompt = (
-                                "Hãy tạo tóm tắt mới từ tóm tắt cũ và đoạn hội thoại mới. "
-                                "Giữ ngắn gọn, rõ ràng, chỉ giữ thông tin quan trọng: tên, sở thích, mục tiêu, ràng buộc của người dùng.\n"
-                                f"Tóm tắt cũ: {old_summary or 'trống'}\n"
-                                f"Đoạn hội thoại mới (chưa tóm tắt):\n{conversation_text}"
-                            )
-                            new_summary = llm.invoke(summary_prompt)
-                            db_service.update_summary(session, new_summary)
-
-                            # Cập nhật cursor = ID của tin nhắn MỚI NHẤT trong lô vừa tóm tắt
-                            if last_msg_id > summary_cursor_id:
-                                context_json["summary_cursor_id"] = last_msg_id
-                                session.context_json = context_json
-
-                            db_service.flush()
-                            db_session.commit()
-                            logger.info(
-                                "[bg-update] Summary done in %.3fs. Cursor moved: %d → %d. Snippet: '%s'",
-                                time.perf_counter() - t_sum_start,
-                                summary_cursor_id,
-                                last_msg_id,
-                                new_summary[:100].replace('\n', ' ')
-                            )
-                        except Exception as e:
-                            logger.error("[bg-update] Error updating conversation summary: %s", e)
-                        finally:
-                            SUMMARIZING_SESSIONS.discard(session_id)
-
-            except Exception as e:
-                logger.error("[bg-update] General exception in background update thread: %s", e)
-            finally:
-                db_session.close()
-
-        bg_thread = threading.Thread(
-            target=run_background_updates,
-            args=(
-                state.broker_user_id,
-                state.session_id,
-                state.user_message_id,
-                state.message_text,
-                state.response_text,
-            ),
-            daemon=True
-        )
-        bg_thread.start()
-
-        logger.info("[update_memories_and_summary_node] Dispatched to background thread in %.3fs", time.perf_counter() - t_start)
-        return state
-
     def build_trace_node(state: ChatOrchestrationState) -> ChatOrchestrationState:
         t_start = time.perf_counter()
         logger.info("[build_trace_node] Starting trace builder...")
@@ -341,10 +227,9 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
         
-        # Attach the actual listings to the response metadata if search context exists
         if state.search_context and "items" in state.search_context:
             trace_data["context_listings"] = state.search_context["items"]
-            
+
         state.trace_meta.update(trace_data)
         state.append_trace("trace_builder.done")
         logger.info("[build_trace_node] Completed in %.3fs", time.perf_counter() - t_start)
@@ -376,7 +261,6 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
     graph.add_node("assemble_full", assemble_full_node)
     graph.add_node("llm_greeting", llm_greeting_node)
     graph.add_node("llm_with_context", llm_with_context_node)
-    graph.add_node("update_memories_and_summary", update_memories_and_summary_node)
     graph.add_node("build_trace", build_trace_node)
 
     # Edges: linear start
@@ -400,10 +284,9 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
     graph.add_edge("assemble_client", "llm_with_context")
     graph.add_edge("assemble_full", "llm_with_context")
 
-    # All LLM outputs → update memories/summary → trace → END
-    graph.add_edge("llm_greeting", "update_memories_and_summary")
-    graph.add_edge("llm_with_context", "update_memories_and_summary")
-    graph.add_edge("update_memories_and_summary", "build_trace")
+    # All LLM outputs → trace → END
+    graph.add_edge("llm_greeting", "build_trace")
+    graph.add_edge("llm_with_context", "build_trace")
     graph.add_edge("build_trace", END)
 
     return graph.compile(checkpointer=checkpointer) if checkpointer is not None else graph.compile()

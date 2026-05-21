@@ -73,7 +73,7 @@ class ChatDatabaseService(DatabaseService):
         return list(reversed(messages))
 
     def count_messages_since_summary(self, session_id: int, summary_cursor_id: int) -> int:
-        """Đếm số lượt TURNS (pairs user+AI) chưa được tóm tắt kể từ cursor ID."""
+        """Count unread chat messages after the summary cursor."""
         stmt = (
             select(func.count())
             .select_from(ChatMessage)
@@ -85,7 +85,7 @@ class ChatDatabaseService(DatabaseService):
         return int(self.session.scalar(stmt) or 0)
 
     def get_messages_since_cursor(self, session_id: int, summary_cursor_id: int) -> list[ChatMessage]:
-        """Lấy TẤT CẢ tin nhắn sau cursor ID (chưa được tóm tắt), sắp theo thứ tự cũ → mới."""
+        """Get all messages after the cursor, ordered oldest to newest."""
         stmt = (
             select(ChatMessage)
             .where(
@@ -96,7 +96,17 @@ class ChatDatabaseService(DatabaseService):
         )
         return list(self.session.scalars(stmt).all())
 
-    def update_summary(self, chat_session: ChatSession, summary_text: str) -> ChatSession:
+    def get_last_message_in_session(self, session_id: int) -> ChatMessage | None:
+        """Lấy tin nhắn mới nhất trong session."""
+        stmt = (
+            select(ChatMessage)
+            .where(ChatMessage.session_id == session_id)
+            .order_by(ChatMessage.id.desc())
+            .limit(1)
+        )
+        return self.session.scalars(stmt).first()
+
+    def update_summary(self, chat_session: ChatSession, summary_text: str | None) -> ChatSession:
         chat_session.summary_text = summary_text
         self.flush()
         return chat_session

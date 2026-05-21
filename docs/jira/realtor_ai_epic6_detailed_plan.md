@@ -31,7 +31,8 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 - Router mỏng, business logic nằm ở service/orchestrator layer, truy cập dữ liệu đi qua repository.
 - Bắt buộc tôn trọng auth, RBAC và tenant isolation đã có ở Epic 2.
 - Dùng đúng các bảng / model hiện có trong repo: `chat_sessions`, `chat_messages`, `search_queries`, `clients`, `listings`.
-- Memory nên ưu tiên cơ chế summary + context JSON của `ChatSession`, không thêm layer memory quá nặng ngay từ đầu.
+- Memory ngắn hạn nên ưu tiên cơ chế summary + context JSON của `ChatSession`.
+- Mem0 là lớp long-term memory chính của Epic 6, dùng để lưu trí nhớ dài hạn theo `session_id` + `client_id`.
 - Prompt registry phải có versioning và trace được, nhưng chưa cần hạ tầng template engine phức tạp.
 - LangGraph entrypoint phải đóng vai trò agent/orchestrator facade giống `LegalAgent` trong code mẫu; graph/node/state chỉ giữ workflow.
 - Context manager cần hỗ trợ history window, token budget, truncation, summarize memory, và packing context để prompt không phình quá mức.
@@ -43,7 +44,7 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 
 - [x] TASK 6.1 — Tạo chat service và chat session lifecycle
 - [x] TASK 6.2 — Implement orchestrator graph cho chat
-- [ ] TASK 6.3 — Thiết kế memory summary và long-term memory flow
+- [x] TASK 6.3 — Thiết kế memory summary và long-term memory flow
 - [ ] TASK 6.4 — Thiết lập prompt registry và versioning
 - [ ] TASK 6.5 — Ghi audit/telemetry cho chat requests
 
@@ -285,35 +286,36 @@ Tách logic điều phối chat thành một orchestrator/service layer riêng �
 
 ### Mục tiêu
 
-Cài đặt cơ chế summary hội thoại ngắn hạn và memory dài hạn tách biệt để chat giữ được bối cảnh tốt mà không phải nhét toàn bộ lịch sử vào mỗi lần gọi.
+Cài đặt cơ chế summary hội thoại ngắn hạn và long-term memory gắn theo `session_id` + `client_id` để chat giữ được bối cảnh tốt mà không phải nhét toàn bộ lịch sử vào mỗi lần gọi.
 
 ### Phạm vi công việc
 
 - Tận dụng đúng schema hiện có của `ChatSession`:
   - `summary_text` cho tóm tắt hội thoại gần đây
-  - `context_json` cho metadata / memory nhẹ / state bổ sung
-- Xác định long-term memory tối thiểu cho MVP:
-  - client preference summary
-  - search intent gần nhất
-  - listing shortlist gần nhất
-  - note nghiệp vụ quan trọng nếu có
+  - `context_json` cho checkpoint / metadata / memory nhẹ / state bổ sung
+- Xác định long-term memory tối thiểu cho MVP theo scope session:
+  - memory gắn với `session_id`
+  - memory có thể gắn thêm `client_id` nếu session có khách hàng cụ thể
+  - `client_id` có thể `null` cho session không gắn khách hàng
+  - Mem0 là store chính cho long-term memory; broker user id không phải key memory chính vì broker chỉ là actor tạo hội thoại
 - Thiết kế summary update flow:
   - định kỳ cập nhật summary sau một số message nhất định
-  - khi summary được cập nhật, lưu lại cursor / checkpoint nếu cần trong `context_json`
+  - khi summary được cập nhật, lưu cursor / checkpoint nhỏ gọn trong `context_json`
   - giữ recent messages ngắn gọn để prompt không phình quá mức
 - Quy định cách merge memory:
-  - memory đến từ client context
-  - memory đến từ search history
-  - memory do chat chính nó sinh ra
+  - summary_text là nguồn chuẩn cho short-term memory
+  - `context_json` chỉ giữ checkpoint, flags, và metadata nhỏ
+  - memory từ client context và search context được đọc vào lúc render prompt, không nhân bản vào state dài hạn một cách dư thừa
 - Chuẩn hóa rule reset/sync:
-  - khi session đổi ngữ cảnh lớn thì summary có thể reset hoặc refresh
-  - khi client/session bị đổi, phải tránh dùng summary cũ sai ngữ cảnh
-- Chuẩn bị contract để sau này nếu cần memory store riêng thì chỉ việc thay implementation phía sau.
+  - khi session đổi client hoặc đổi ngữ cảnh lớn thì summary có thể reset hoặc refresh
+  - khi `client_id` thay đổi hoặc trở thành `null`, long-term memory phải được đánh giá lại theo session mới
+- Mem0 là store chính cho long-term memory; `summary_text` vẫn là short-term memory chuẩn của session.
 
 ### Rà soát hiện trạng repo trước khi triển khai
 
 - `ChatSession.summary_text` và `ChatSession.context_json` đã đủ làm lớp memory nhẹ cho MVP.
 - `ChatDatabaseService.count_messages_since_summary(...)` và `update_summary(...)` đã cho thấy repo đang nghiêng về flow summarize theo chu kỳ.
+- Với long-term memory, nên ưu tiên scope theo `session_id` + `client_id` trong contract hiện tại thay vì theo broker user id.
 - Epic 6 nên tận dụng các field này thay vì tạo bảng memory mới ngay.
 
 ### Output mong đợi
@@ -332,17 +334,19 @@ Cài đặt cơ chế summary hội thoại ngắn hạn và memory dài hạn t
 
 ### Checklist theo dõi
 
-- [ ] Chốt rule summary update theo số message hoặc trạng thái session
-- [ ] Implement helper generate/update summary
-- [ ] Chuẩn hóa context_json cho long-term memory nhẹ
-- [ ] Gắn checkpoint/cursor nếu cần cho summarize flow
-- [ ] Đảm bảo recent messages và summary không trùng lặp quá mức
-- [ ] Kiểm tra behavior khi session đổi client hoặc đổi ngữ cảnh
+- [x] Chốt rule summary update theo số message hoặc trạng thái session
+- [x] Implement helper generate/update summary
+- [x] Chuẩn hóa context_json cho long-term memory nhẹ
+- [x] Gắn checkpoint/cursor nếu cần cho summarize flow
+- [x] Đảm bảo recent messages và summary không trùng lặp quá mức
+- [x] Kiểm tra behavior khi session đổi client hoặc đổi ngữ cảnh
+- [x] Ghi rõ Mem0 là store chính cho long-term memory theo `session_id` + `client_id`
 
 ### Implementation notes
 
 - Ưu tiên độ ổn định hơn là tự động hóa quá mức.
 - Không cần memory graph nhiều tầng trong MVP.
+- Summary vẫn là lớp short-term memory của session; Mem0 là lớp long-term memory chính.
 - Nếu summary fail, session vẫn phải chat tiếp được bằng recent messages.
 - `context_json` nên giữ dữ liệu nhỏ, có cấu trúc, và dễ debug.
 

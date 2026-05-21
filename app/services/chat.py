@@ -1,6 +1,8 @@
 """Chat business logic service."""
 from __future__ import annotations
 
+import logging
+import threading
 from fastapi import Depends
 
 from app.models.chat import ChatMessage, ChatSession
@@ -12,6 +14,10 @@ from app.schemas.chat import ChatMessageCreate, ChatSessionCreate
 from app.security.exceptions import ChatForbiddenError, ChatNotFoundError, ChatValidationError
 from app.services.client import ClientService, get_client_service
 from app.services.search import SearchService, get_search_service
+
+logger = logging.getLogger(__name__)
+
+SUMMARIZING_SESSIONS: set[int] = set()
 
 
 class ChatService:
@@ -91,7 +97,168 @@ class ChatService:
         )
         self.db.commit()
         self.db.refresh(assistant_message)
+
+        # Trigger background memory/summary update after parent transaction is committed
+        self.trigger_background_memory_updates(
+            broker_user_id=current_user.id,
+            session_id=session.id,
+            user_message_id=user_message.id,
+            message_text=user_message.content,
+            response_text=assistant_message.content,
+        )
+
         return assistant_message
+
+    def trigger_background_memory_updates(
+        self,
+        broker_user_id: int,
+        session_id: int,
+        user_message_id: int | None,
+        message_text: str,
+        response_text: str,
+    ) -> None:
+        """Trigger background thread to handle memory candidate extraction and rolling conversation summaries."""
+        llm = self.orchestrator.provider
+
+        def run_background_updates():
+            import time
+            from app.database.session import SessionLocal
+            from app.repositories.chat_repository import ChatDatabaseService
+            from app.orchestrator.memory.mem0_service import Mem0Service
+            from app.orchestrator.memory.memory_policy import MemoryPolicy
+
+            db_session = SessionLocal()
+            try:
+                db_service = ChatDatabaseService(db_session)
+                session = db_service.find_session_by_id(session_id)
+                if not session:
+                    logger.warning("[bg-update] Session %d not found for background updates.", session_id)
+                    return
+
+                mem0_service = Mem0Service()
+                memory_policy = MemoryPolicy(llm)
+
+                # 1. Process context switch / scope shift if client_id changed
+                from app.orchestrator.memory_summary import (
+                    is_large_context_shift,
+                    build_memory_scope_key,
+                    select_summary_turn_count,
+                    select_summary_chunk,
+                    build_summary_text,
+                    update_session_checkpoint,
+                )
+
+                current_scope = build_memory_scope_key(session)
+                summary_cursor_id = (session.context_json or {}).get("summary_cursor_id", 0)
+
+                if is_large_context_shift(session):
+                    logger.info(
+                        "[bg-update] Memory scope changed for session %d, resetting summary and checkpoint (scope=%s).",
+                        session_id,
+                        current_scope,
+                    )
+                    mem0_service.refresh_scope(current_scope)
+
+                    # Update DB summary & cursor: clear previous summary since topic changes completely
+                    db_service.update_summary(session, None)
+
+                    context_json = dict(session.context_json or {})
+                    context_json["summary_cursor_id"] = 0
+                    context_json["memory_scope_key"] = current_scope
+                    context_json["memory_client_id"] = session.client_id
+                    context_json["memory_version"] = 1
+                    session.context_json = context_json
+                    db_service.flush()
+                    db_session.commit()
+                    summary_cursor_id = 0
+
+                # 2. Extract and save memory candidates to Mem0
+                if response_text:
+                    t_mem_start = time.perf_counter()
+                    candidates = memory_policy.extract_candidates(message_text, response_text)
+                    logger.info(
+                        "[bg-update] Extracted %d memory candidates in %.3fs",
+                        len(candidates),
+                        time.perf_counter() - t_mem_start,
+                    )
+                    if candidates:
+                        t_mem_add = time.perf_counter()
+                        mem0_service.add(
+                            content=candidates,
+                            session_id=session_id,
+                            client_id=session.client_id,
+                            broker_user_id=broker_user_id,
+                        )
+                        logger.info(
+                            "[bg-update] Saved candidates to Mem0 in %.3fs (scope=%s)",
+                            time.perf_counter() - t_mem_add,
+                            current_scope,
+                        )
+
+                # 3. Handle rolling summary update
+                db_session.commit()
+                db_session.refresh(session)
+                summary_cursor_id = (session.context_json or {}).get("summary_cursor_id", 0)
+
+                summary_turns = select_summary_turn_count(
+                    db_service.get_messages_since_cursor(session_id, summary_cursor_id),
+                    summary_cursor_id
+                )
+                pending_count = db_service.count_messages_since_summary(session_id, summary_cursor_id)
+                logger.info(
+                    "[bg-update] Messages since last summary: %d (%d user turns, threshold is 5 turns)",
+                    pending_count,
+                    summary_turns,
+                )
+
+                if summary_turns < 5:
+                    logger.info("[bg-update] Not enough unsummarized turns yet (%d/5).", summary_turns)
+                    return
+
+                unsummarized_msgs = db_service.get_messages_since_cursor(session_id, summary_cursor_id)
+                chunk = select_summary_chunk(unsummarized_msgs, summary_cursor_id)
+                if chunk is None:
+                    logger.info("[bg-update] select_summary_chunk returned None, not enough unsummarized messages.")
+                    return
+
+                if session_id in SUMMARIZING_SESSIONS:
+                    logger.info("[bg-update] Summary update already in progress for session %d, skipping.", session_id)
+                    return
+
+                SUMMARIZING_SESSIONS.add(session_id)
+                try:
+                    t_sum_start = time.perf_counter()
+                    logger.info("[bg-update] Triggering conversation summary update...")
+
+                    summary_prompt = build_summary_text(session, chunk.messages)
+                    new_summary = llm.invoke(summary_prompt)
+                    db_service.update_summary(session, new_summary)
+                    update_session_checkpoint(session, chunk.last_message_id)
+                    db_service.flush()
+                    db_session.commit()
+
+                    logger.info(
+                        "[bg-update] Summary done in %.3fs. Cursor moved: %d → %d. Snippet: '%s'",
+                        time.perf_counter() - t_sum_start,
+                        summary_cursor_id,
+                        chunk.last_message_id,
+                        new_summary[:100].replace('\n', ' '),
+                    )
+                except Exception as e:
+                    logger.error("[bg-update] Error updating conversation summary: %s", e)
+                finally:
+                    SUMMARIZING_SESSIONS.discard(session_id)
+
+            except Exception as e:
+                logger.error("[bg-update] General exception in background update thread: %s", e)
+            finally:
+                db_session.close()
+
+        bg_thread = threading.Thread(
+            target=run_background_updates,
+            daemon=True,
+        )
+        bg_thread.start()
 
     def _create_user_message(self, current_user: User, session_id: int, payload: ChatMessageCreate) -> ChatMessage:
         return self.db.create(

@@ -1,10 +1,67 @@
 """Mem0 Service wrapper for long-term memory management using Qdrant vector database."""
 from __future__ import annotations
 
-import os
+import logging
+import uuid
+import sys
+from contextlib import contextmanager
 from typing import Any
-from mem0 import Memory
+
 from app.core.config import get_settings
+from mem0 import Memory
+
+logger = logging.getLogger(__name__)
+
+# Base UUID namespace for generating deterministic memory IDs (UUID v5)
+NAMESPACE_MEM0 = uuid.UUID("1089698e-6064-49ef-9c4c-0d45515fea7b")
+
+
+@contextmanager
+def deterministic_uuid_context(session_id: int, client_id: int | None, broker_user_id: int | None):
+    """Context manager to temporarily override uuid.uuid4 with uuid.uuid5 for deterministic memory IDs."""
+    original_uuid4 = uuid.uuid4
+
+    def patched_uuid4():
+        import inspect
+        stack = inspect.stack()
+        is_mem0_memory_creation = False
+
+        for frame_info in stack:
+            filename = frame_info.filename
+            if "storage.py" in filename or "sqlite" in filename:
+                is_mem0_memory_creation = False
+                break
+            if "mem0" in filename and "main.py" in filename:
+                if frame_info.function in ("_add_to_vector_store", "_create_memory", "_create_procedural_memory", "add", "add_memory"):
+                    is_mem0_memory_creation = True
+
+        if is_mem0_memory_creation:
+            # Inspect local variables up the stack to find the memory text/data being processed
+            frame = sys._getframe(1)
+            text = None
+            while frame:
+                locals_dict = frame.f_locals
+                if "data" in locals_dict and isinstance(locals_dict["data"], str):
+                    text = locals_dict["data"]
+                    break
+                if "text" in locals_dict and isinstance(locals_dict["text"], str):
+                    text = locals_dict["text"]
+                    break
+                frame = frame.f_back
+
+            if text:
+                client_part = str(client_id) if client_id is not None else "none"
+                broker_part = str(broker_user_id) if broker_user_id is not None else "none"
+                name = f"session:{session_id}:client:{client_part}:broker:{broker_part}:text:{text}"
+                return uuid.uuid5(NAMESPACE_MEM0, name)
+
+        return original_uuid4()
+
+    uuid.uuid4 = patched_uuid4
+    try:
+        yield
+    finally:
+        uuid.uuid4 = original_uuid4
 
 
 class Mem0Service:
@@ -16,14 +73,18 @@ class Mem0Service:
             cls._instance._initialized = False
         return cls._instance
 
+    @staticmethod
+    def build_scope_key(session_id: int, client_id: int | None) -> str:
+        """Build a stable long-term memory scope for a session/client pair."""
+        client_part = str(client_id) if client_id is not None else "none"
+        return f"session:{session_id}:client:{client_part}"
+
     def __init__(self) -> None:
         if self._initialized:
             return
         settings = get_settings()
 
-        # Use gemini_api_key from settings directly
         api_key = settings.gemini_api_key
-
         qdrant_url = settings.qdrant_url or "http://localhost:6333"
         qdrant_api_key = settings.qdrant_api_key or None
         collection_name = settings.qdrant_collection or "memories"
@@ -58,11 +119,31 @@ class Mem0Service:
         self.memory = Memory.from_config(config)
         self._initialized = True
 
-    def search(self, query: str, user_id: str) -> list[str]:
-        """Search relevant memories for a user and return list of strings."""
+        # Initialize Qdrant payload index for custom metadata fields to optimize querying
         try:
-            memories = self.memory.search(query, filters={"user_id": user_id})
-            memory_texts = []
+            from qdrant_client import QdrantClient
+            from qdrant_client.http.models import PayloadSchemaType
+
+            q_client = QdrantClient(url=qdrant_url, api_key=qdrant_api_key)
+            for field in ["session_id", "client_id", "user_id"]:
+                try:
+                    q_client.create_payload_index(
+                        collection_name=collection_name,
+                        field_name=f"metadata.{field}",
+                        field_schema=PayloadSchemaType.KEYWORD,
+                    )
+                    logger.info("Successfully created payload index on metadata.%s in Qdrant", field)
+                except Exception as index_err:
+                    # Ignore if the index already exists or fail silently with debug log
+                    logger.debug("Qdrant index create check for metadata.%s: %s", field, index_err)
+        except Exception as q_err:
+            logger.warning("Failed to connect to Qdrant to create indices: %s", q_err)
+
+    def search(self, query: str, scope_key: str) -> list[str]:
+        """Search relevant memories within a session/client scope."""
+        try:
+            memories = self.memory.search(query, filters={"user_id": scope_key})
+            memory_texts: list[str] = []
             results = memories.get("results", []) if isinstance(memories, dict) else memories
             for item in results:
                 if isinstance(item, dict):
@@ -70,15 +151,34 @@ class Mem0Service:
                 else:
                     memory_texts.append(str(item))
             return [x for x in memory_texts if x]
-        except Exception as e:
-            # Safe fallback if search fails
-            print(f"Error searching memories: {e}")
+        except Exception as exc:
+            logger.warning("Mem0 search failed for scope %s: %s", scope_key, exc)
             return []
 
-    def add(self, content: str | list[dict], user_id: str, infer: bool = False) -> Any:
-        """Add memories for a user."""
+    def add(
+        self,
+        content: str | list[dict],
+        session_id: int,
+        client_id: int | None,
+        broker_user_id: int | None,
+        infer: bool = False,
+    ) -> Any:
+        """Add memories within a session/client scope using deterministic IDs and structured metadata."""
+        scope_key = self.build_scope_key(session_id, client_id)
+
+        metadata = {
+            "session_id": str(session_id),
+            "client_id": str(client_id) if client_id is not None else "none",
+            "user_id": str(broker_user_id) if broker_user_id is not None else "none",
+        }
+
         try:
-            return self.memory.add(content, user_id=user_id, infer=infer)
-        except Exception as e:
-            print(f"Error adding memories: {e}")
+            with deterministic_uuid_context(session_id, client_id, broker_user_id):
+                return self.memory.add(content, user_id=scope_key, metadata=metadata, infer=infer)
+        except Exception as exc:
+            logger.warning("Mem0 add failed for scope %s: %s", scope_key, exc)
             return None
+
+    def refresh_scope(self, scope_key: str) -> None:
+        """Best-effort hook for a changed session/client memory scope."""
+        logger.info("Mem0 scope refreshed: %s", scope_key)
