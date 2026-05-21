@@ -129,6 +129,19 @@ CHAT_PRICE_CHECK = ChatPromptTemplate.from_messages([
 ])
 
 
+# ────────────────────────────────────────────────────
+# Summary prompt — used for rolling short-term memory
+# ────────────────────────────────────────────────────
+CHAT_SUMMARY = ChatPromptTemplate.from_messages([
+    ("system", (
+        "Hãy tạo tóm tắt mới từ tóm tắt cũ và đoạn hội thoại mới. "
+        "Giữ ngắn gọn, rõ ràng, chỉ giữ thông tin quan trọng: tên, sở thích, mục tiêu, ràng buộc của người dùng.\n"
+        "=== TÓM TẮT CŨ ===\n{old_summary}\n\n"
+        "=== ĐOẠN HỘI THOẠI MỚI CHƯA TÓM TẮT ===\n{conversation}"
+    )),
+])
+
+
 class PromptManager:
     """Versioned prompt registry backed by LangChain ChatPromptTemplate."""
 
@@ -163,6 +176,11 @@ class PromptManager:
                 key="chat_price_check", version="v1",
                 template=CHAT_PRICE_CHECK,
                 description="Price analysis — search context for comparison",
+            ),
+            ("chat_summary", "v1"): PromptEntry(
+                key="chat_summary", version="v1",
+                template=CHAT_SUMMARY,
+                description="Rolling summary generator prompt",
             ),
         }
 

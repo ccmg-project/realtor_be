@@ -48,17 +48,10 @@ def build_summary_messages(messages: list[ChatMessage]) -> list[dict[str, str]]:
     return summary_messages
 
 
-def build_summary_text(session: ChatSession, messages: list[ChatMessage]) -> str:
-    """Build the prompt text used to refresh rolling summary state."""
+def get_summary_conversation_text(messages: list[ChatMessage]) -> str:
+    """Format recent messages for the summary prompt."""
     summary_lines = build_summary_messages(messages)
-    conversation_text = "\n".join([f"{item['role']}: {item['content']}" for item in summary_lines])
-    old_summary = session.summary_text or ""
-    return (
-        "Hãy tạo tóm tắt mới từ tóm tắt cũ và đoạn hội thoại mới. "
-        "Giữ ngắn gọn, rõ ràng, chỉ giữ thông tin quan trọng: tên, sở thích, mục tiêu, ràng buộc của người dùng.\n"
-        f"Tóm tắt cũ: {old_summary or 'trống'}\n"
-        f"Đoạn hội thoại mới (chưa tóm tắt):\n{conversation_text}"
-    )
+    return "\n".join([f"{item['role']}: {item['content']}" for item in summary_lines])
 
 
 def select_summary_chunk(messages: list[ChatMessage], summary_cursor_id: int) -> SummaryChunk | None:

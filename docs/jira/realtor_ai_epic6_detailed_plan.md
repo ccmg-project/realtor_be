@@ -45,7 +45,7 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 - [x] TASK 6.1 — Tạo chat service và chat session lifecycle
 - [x] TASK 6.2 — Implement orchestrator graph cho chat
 - [x] TASK 6.3 — Thiết kế memory summary và long-term memory flow
-- [ ] TASK 6.4 — Thiết lập prompt registry và versioning
+- [x] TASK 6.4 — Thiết lập prompt registry và versioning
 - [ ] TASK 6.5 — Ghi audit/telemetry cho chat requests
 
 ---
@@ -411,12 +411,12 @@ Tổ chức prompt theo version, không hardcode trong service, và chuẩn bị
 
 ### Checklist theo dõi
 
-- [ ] Chọn hình thức lưu prompt registry phù hợp với MVP
-- [ ] Định nghĩa prompt key/version metadata
-- [ ] Implement helper render prompt với context variables
-- [ ] Gắn prompt version vào trace/meta của chat
-- [ ] Kiểm tra rollback/disable version khi cần
-- [ ] Đảm bảo prompt nhận context đã chuẩn hóa từ orchestrator
+- [x] Chọn hình thức lưu prompt registry phù hợp với MVP
+- [x] Định nghĩa prompt key/version metadata
+- [x] Implement helper render prompt với context variables
+- [x] Gắn prompt version vào trace/meta của chat
+- [x] Kiểm tra rollback/disable version khi cần
+- [x] Đảm bảo prompt nhận context đã chuẩn hóa từ orchestrator
 
 ### Implementation notes
 

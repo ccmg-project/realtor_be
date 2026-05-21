@@ -175,7 +175,7 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
             state.response_text = llm.invoke_messages(messages)
         else:
             state.response_text = "Xin chào! Tôi là AI Copilot hỗ trợ broker bất động sản."
-        state.append_trace("llm.greeting")
+        state.append_trace("llm.greeting", prompt_version="v1")
         logger.info(
             "[llm_greeting_node] Completed in %.3fs. Response snippet: '%s'",
             time.perf_counter() - t_start,
@@ -205,7 +205,7 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
             state.response_text = llm.invoke_messages(messages)
         else:
             state.response_text = "Đã nhận yêu cầu, nhưng chưa có LLM provider cấu hình."
-        state.append_trace("llm.generate", intent=state.intent, prompt_key=prompt_key)
+        state.append_trace("llm.generate", intent=state.intent, prompt_key=prompt_key, prompt_version="v1")
         logger.info(
             "[llm_with_context_node] Completed in %.3fs. Response snippet: '%s'",
             time.perf_counter() - t_start,

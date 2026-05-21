@@ -144,9 +144,10 @@ class ChatService:
                     build_memory_scope_key,
                     select_summary_turn_count,
                     select_summary_chunk,
-                    build_summary_text,
+                    get_summary_conversation_text,
                     update_session_checkpoint,
                 )
+                from app.orchestrator.prompt_manager import PromptManager
 
                 current_scope = build_memory_scope_key(session)
                 summary_cursor_id = (session.context_json or {}).get("summary_cursor_id", 0)
@@ -228,8 +229,14 @@ class ChatService:
                     t_sum_start = time.perf_counter()
                     logger.info("[bg-update] Triggering conversation summary update...")
 
-                    summary_prompt = build_summary_text(session, chunk.messages)
-                    new_summary = llm.invoke(summary_prompt)
+                    prompt_manager = PromptManager()
+                    context = {
+                        "old_summary": session.summary_text or "trống",
+                        "conversation": get_summary_conversation_text(chunk.messages)
+                    }
+                    summary_messages = prompt_manager.render_messages("chat_summary", context)
+                    new_summary = llm.invoke_messages(summary_messages)
+
                     db_service.update_summary(session, new_summary)
                     update_session_checkpoint(session, chunk.last_message_id)
                     db_service.flush()
