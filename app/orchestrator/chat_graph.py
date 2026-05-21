@@ -7,6 +7,7 @@ from typing import Any
 
 from langgraph.graph import END, StateGraph
 
+from app.core.config import get_settings
 from app.core.logger import logger
 from app.orchestrator.chat_state import ChatOrchestrationState
 from app.orchestrator.memory.mem0_service import Mem0Service
@@ -216,19 +217,34 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
     def build_trace_node(state: ChatOrchestrationState) -> ChatOrchestrationState:
         t_start = time.perf_counter()
         logger.info("[build_trace_node] Starting trace builder...")
+        
+        prompt_key = None
+        prompt_version = None
+        for step_info in state.trace_meta.get("steps", []):
+            if step_info.get("step") in ("llm.generate", "llm.greeting"):
+                prompt_key = step_info.get("prompt_key", "chat_greeting")
+                prompt_version = step_info.get("prompt_version")
+
         trace_data = {
             "orchestrator": "chat.langgraph.v2",
             "session_id": state.session_id,
             "tenant_id": state.tenant_id,
+            "broker_user_id": state.broker_user_id,
             "client_id": state.client_id,
             "intent": state.intent,
             "intent_confidence": state.intent_confidence,
             "history_count": len(state.history),
+            "prompt_key": prompt_key,
+            "prompt_version": prompt_version,
+            "model_name": get_settings().llm_model,
+            "latency_ms": round((time.perf_counter() - state.start_time) * 1000),
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
         
-        if state.search_context and "items" in state.search_context:
-            trace_data["context_listings"] = state.search_context["items"]
+        if state.search_context:
+            trace_data["search_query_id"] = state.search_context.get("query_id")
+            if "items" in state.search_context:
+                trace_data["context_listings"] = state.search_context["items"]
 
         state.trace_meta.update(trace_data)
         state.append_trace("trace_builder.done")

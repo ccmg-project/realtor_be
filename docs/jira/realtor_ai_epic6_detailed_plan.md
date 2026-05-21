@@ -46,7 +46,7 @@ Tài liệu này mở rộng `docs/jira/realtor_ai_2_week_jira_plan.md` cho riê
 - [x] TASK 6.2 — Implement orchestrator graph cho chat
 - [x] TASK 6.3 — Thiết kế memory summary và long-term memory flow
 - [x] TASK 6.4 — Thiết lập prompt registry và versioning
-- [ ] TASK 6.5 — Ghi audit/telemetry cho chat requests
+- [x] TASK 6.5 — Ghi audit/telemetry cho chat requests
 
 ---
 
@@ -485,12 +485,12 @@ Lưu metadata quan trọng của chat để theo dõi chất lượng, debug pro
 
 ### Checklist theo dõi
 
-- [ ] Xác định tập metadata tối thiểu cần ghi
-- [ ] Implement trace meta cho chat request/response
-- [ ] Gắn prompt version và retrieval source vào message/session metadata
-- [ ] Chuẩn hóa handling khi logging thất bại
-- [ ] Kiểm tra history / debug query theo session hoặc broker
-- [ ] Đảm bảo tenant context được ghi đúng
+- [x] Xác định tập metadata tối thiểu cần ghi
+- [x] Implement trace meta cho chat request/response
+- [x] Gắn prompt version và retrieval source vào message/session metadata
+- [x] Chuẩn hóa handling khi logging thất bại
+- [x] Kiểm tra history / debug query theo session hoặc broker
+- [x] Đảm bảo tenant context được ghi đúng
 
 ### Implementation notes
 

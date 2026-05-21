@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import time
 from datetime import datetime
 from typing import Any
 
@@ -24,6 +25,7 @@ class ChatOrchestrationState:
     session_context: dict[str, Any] = field(default_factory=dict)
     client_context: dict[str, Any] = field(default_factory=dict)
     search_context: dict[str, Any] = field(default_factory=dict)
+    start_time: float = field(default_factory=time.perf_counter)
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
