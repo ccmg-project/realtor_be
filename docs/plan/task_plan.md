@@ -146,12 +146,14 @@ Rút gọn HLR của dự án Realtor AI Copilot thành bản MVP clean hơn, sa
 
 - Phase 1: hoàn tất
 - Phase 2: hoàn tất (schema MVP đã có)
-- Phase 3: đang thực hiện (đã có use case + activity chính)
-- Phase 4: chưa bắt đầu
+- Phase 3: hoàn tất (đã có Use Case và Activity diagram chi tiết)
+- Phase 4 (Epic 4 - CRM Client): hoàn tất
 - Phase 5: hoàn tất (kiến trúc FastAPI + plan cấu trúc thư mục)
 - Phase 6: hoàn tất (refactor models, openapi, xóa file cũ, fix jwt)
 - Phase 7: hoàn tất (tách nhỏ DatabaseService theo domain)
 - Phase 8: hoàn tất (research auth/RBAC/tenant cho TASK 2.2)
+- Phase 9 (Epic 5 - Search & Retrieval): hoàn tất
+- Phase 10 (Epic 6 - Chat & Memory): hoàn tất
 
 ## Bổ sung sau yêu cầu mới
 
@@ -374,3 +376,26 @@ Bản làm việc hiện tại đang nằm trong `docs/` để dễ tiếp tục
 - Epic 3 listings domain đã xong ở mức MVP, gồm repository/service, CRUD API, import skeleton và audit trail.
 - Nếu có listing work mới, hãy mở task mới thay vì tiếp tục coi Epic 3 là đang dở.
 - Những mục còn để mở rộng sau MVP: audit cho row-level import và audit query surface riêng.
+
+---
+
+## TASK 5 - Search & Retrieval Epic 5
+
+### Trạng thái tổng hợp
+
+- TASK 5.1: hoàn tất (xây dựng SearchService & query schema)
+- TASK 5.2: hoàn tất (triển khai API `POST /search` tìm kiếm listings theo filter và query)
+- TASK 5.3: hoàn tất (lưu trữ lịch sử query vào `search_queries` và feedback click vào `search_feedback`)
+- TASK 5.4: hoàn tất (chuẩn hóa data access thông qua `ListingDatabaseService`)
+
+---
+
+## TASK 6 - Chat Orchestration & Memory Epic 6
+
+### Trạng thái tổng hợp
+
+- TASK 6.1: hoàn tất (tạo chat service, quản lý vòng đời session/message)
+- TASK 6.2: hoàn tất (triển khai LangGraph-based Orchestrator để điều phối luồng chatbot)
+- TASK 6.3: hoàn tất (tích hợp Mem0 Service với Qdrant Vector DB cho long-term memory và rolling summary)
+- TASK 6.4: hoàn tất (xây dựng PromptManager quản lý các prompt versioned)
+- TASK 6.5: hoàn tất (ghi nhận audit/telemetry của chat request vào meta_data tin nhắn assistant)

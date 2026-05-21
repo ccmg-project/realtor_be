@@ -149,7 +149,7 @@ Thiết kế tầng search/retrieval để chuẩn hóa input query, bộ lọc,
 - [x] Chuẩn bị hook lưu `SearchQuery` khi search được thực thi
 - [x] Chuẩn bị contract cho listing search result trả về UI/chat
 - [x] Kiểm tra tenant scoping và soft-delete handling
-- [ ] Thiết kế LLM parser để tách `query_text` sang filter theo `Listing`
+- [x] Thiết kế LLM parser để tách `query_text` sang filter theo `Listing`
 
 ### Status
 
@@ -418,12 +418,12 @@ Làm rõ cách search đọc dữ liệu từ repositories hoặc read-model đ�
 
 ### Checklist theo dõi
 
-- [ ] Chốt nguồn dữ liệu chính cho search MVP
-- [ ] Chuẩn hóa read-model / DTO cho search result
-- [ ] Implement helper map listing -> search result
-- [ ] Đảm bảo soft-delete và tenant scope ở tầng data access
-- [ ] Chuẩn hóa contract để chat có thể tái sử dụng
-- [ ] Review các điểm coupling cần tránh
+- [x] Chốt nguồn dữ liệu chính cho search MVP
+- [x] Chuẩn hóa read-model / DTO cho search result
+- [x] Implement helper map listing -> search result
+- [x] Đảm bảo soft-delete và tenant scope ở tầng data access
+- [x] Chuẩn hóa contract để chat có thể tái sử dụng
+- [x] Review các điểm coupling cần tránh
 
 ### Implementation notes
 

@@ -55,3 +55,5 @@ That is enough context to understand the project and begin implementation.
 - Epic 3 listings domain is complete for MVP, including repository/service, CRUD API, import skeleton, and audit trail.
 - Prefer treating Epic 3 as done unless a new Jira task explicitly reopens a listing sub-scope.
 - For new listing work, consult `docs/jira/realtor_ai_epic3_detailed_plan.md` and the latest `docs/plan/task_plan.md` / `docs/plan/findings.md` before changing code.
+- Epic 5 (Search & Retrieval flow) is complete for MVP, including database-level search service, search query and feedback logs, and structured search filters.
+- Epic 6 (Chat Orchestration, Memory & Prompt Registry) is complete for MVP, featuring a LangGraph-based orchestrator, Mem0 service (Qdrant storage integration), PromptManager with version control, chat CRUD APIs, and telemetry/latency audit logs.

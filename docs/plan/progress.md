@@ -19,3 +19,18 @@
   - exposed `POST /clients/{client_id}/interactions` and `GET /clients/{client_id}/timeline`
   - fixed `AuditDatabaseService.log_activity(...)` to write `meta_data`
 - Verified changed Python files compile with `py_compile`.
+
+## 2026-05-21
+- Completed Epic 5 (Search & Retrieval flow) implementation:
+  - Designed and implemented `SearchFilters` and `SearchRequest`/`SearchResult` schemas in `app/schemas/search.py`.
+  - Built `SearchService` in `app/services/search.py` to coordinate query parsing, `ListingDatabaseService` query execution, tenant scoping, and best-effort `SearchQuery`/`SearchFeedback` log ingestion.
+  - Exposed structured search routes `/search` and `/search/feedback` under `/api/v1/search`.
+  - Configured test router suites verifying secure cross-tenant listing isolation and search results persistence.
+- Completed Epic 6 (Chat Orchestrator, Mem0 integration, PromptManager registry, telemetry) implementation:
+  - Constructed a LangGraph orchestrator graph (`build_chat_graph`) in `app/orchestrator/chat_graph.py` with intent classification and modular routing nodes (`load_session`, `classify_intent`, context assemblers, `llm_greeting`, `llm_with_context`, and `build_trace`).
+  - Integrated `Mem0Service` in `app/orchestrator/memory/mem0_service.py` leveraging Qdrant vector database for long-term semantic memory storage under a tenant/session scope.
+  - Designed and implemented `PromptManager` in `app/orchestrator/prompt_manager.py` with localized YAML files supporting structured system instruction rendering, version history, and hot-swapping prompt configs.
+  - Built `ChatDatabaseService` and exposed chat routing APIs under `/api/v1/chat` including session list/retrieve/create, messages append/history, and memory CRUD (`GET /chat/sessions/{session_id}/memories`, `POST /chat/sessions/{session_id}/memories/refresh`, etc.).
+  - Configured rolling session summary updates triggered at `SUMMARY_TURN_LIMIT = 5` and telemetry tracing (latency, prompt version, input/output tokens, and model details) embedded in `ChatMessage.meta_data`.
+  - Fully updated all documentation files (`docs/Realtor_AI_HLR_MVP.md`, `docs/api/test_chat_api_guide.md`, `docs/plan/api_inventory.md`, `docs/plan/task_plan.md`, `docs/plan/docs_guide.md`, `docs/jira/realtor_ai_epic5_detailed_plan.md`) to represent the exact implementation specifications.
+

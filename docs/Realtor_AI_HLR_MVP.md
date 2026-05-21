@@ -100,12 +100,15 @@ Broker có thể hỏi tiếp kiểu hội thoại mà không phải nhập lạ
 
 **Ý tưởng triển khai**
 
-- Lưu lịch sử chat vào Postgres để không mất ngữ cảnh khi refresh hay restart
-- Tạo summary hội thoại theo cụm khoảng 10 lượt chat, không tóm tắt mỗi câu
-- Sau khi tóm tắt xong thì reset bộ đếm, chờ đủ 10 lượt mới tóm tắt tiếp
-- Dùng summary ngắn cho ngữ cảnh ngắn hạn, còn memory dài hạn để Mem0 quản lý qua LangGraph
-- Khi user hỏi, hệ thống lấy summary + vài tin gần nhất + memory liên quan rồi mới sinh câu trả lời
-- Chỉ lưu lại các fact thật sự đáng nhớ như sở thích, ràng buộc, khu vực quan tâm, kiểu BĐS thích
+- Lưu lịch sử chat vào Postgres để không mất ngữ cảnh khi refresh hay restart.
+- Tạo summary hội thoại theo cụm khoảng **5 lượt chat (turns)** (5 câu hỏi của user + 5 phản hồi của assistant), không tóm tắt mỗi câu. Sau khi tóm tắt xong thì di chuyển cursor/checkpoint và chỉ đếm số tin nhắn mới để tóm tắt tiếp.
+- Sử dụng LangGraph làm hạt nhân điều phối (Orchestrator), quản lý các node/state chuyển tiếp: nhận input -> phân loại ý định (intent) -> tải thông tin ngữ cảnh (Client Profile, Search Context) -> tìm kiếm memory liên quan -> LLM sinh câu trả lời -> ghi nhận audit/telemetry.
+- Quản lý bộ nhớ ngắn hạn bằng `summary_text` lưu ở `ChatSession`.
+- Quản lý bộ nhớ dài hạn bằng **Mem0 Service** tích hợp với **Qdrant Vector Database**.
+- Khi assistant phản hồi xong, một tiến trình chạy ngầm (background thread) sẽ tự động kích hoạt để:
+  - Trích xuất và cập nhật các facts đáng nhớ (sở thích, khu vực quan tâm, tầm giá, loại hình BĐS) vào Mem0/Qdrant với tham số `infer=True` để tránh tạo mới trùng lặp và tự động cập nhật/xóa các thông tin cũ đã thay đổi.
+  - Cập nhật rolling summary nếu vượt quá ngưỡng 5 lượt chat chưa tóm tắt.
+- Khi user gửi câu hỏi, hệ thống sẽ tự động truy vấn tìm kiếm memories liên quan từ Qdrant theo scope `session_id` + `client_id` để đưa vào prompt context.
 
 ### 4.6 Price Intelligence
 

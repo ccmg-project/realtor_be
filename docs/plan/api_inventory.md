@@ -727,45 +727,33 @@ Các route dưới đây đang được liệt kê theo nghiệp vụ tương la
 
 ## 9. Chat / Conversation / Memory
 
-> Router hiện tại trong `app/api/routers/chat.py` đã có service thật cho chat session/message MVP.
->
-> FE nên coi đây là nguồn sự thật cho phần chat session lifecycle ở giai đoạn hiện tại.
+> Router hiện tại trong `app/api/routers/chat.py` đã được tích hợp đầy đủ tính năng AI Orchestrator (LangGraph + Gemini), quản lý bộ nhớ ngắn hạn (summary) và bộ nhớ dài hạn (Mem0/Qdrant).
 
 ### 9.1 Endpoint hiện có trong router
 
 #### API đã có
 
-- `GET /chat/sessions`
-- `POST /chat/sessions`
-- `GET /chat/sessions/{sessionId}`
-- `GET /chat/sessions/{sessionId}/messages`
-- `POST /chat/messages`
+- `GET /chat/sessions` — Lấy danh sách session của broker hiện tại.
+- `POST /chat/sessions` — Tạo session mới.
+- `GET /chat/sessions/{session_id}` — Lấy chi tiết session.
+- `PATCH /chat/sessions/{session_id}` — Cập nhật thông tin session (title, client_id).
+- `DELETE /chat/sessions/{session_id}` — Xóa mềm session và toàn bộ tin nhắn liên quan.
+- `GET /chat/sessions/{session_id}/messages` — Lấy lịch sử tin nhắn của session.
+- `POST /chat/messages/ai` — Gửi tin nhắn chạy AI Orchestrator để nhận phản hồi từ AI Assistant.
+- `GET /chat/sessions/{session_id}/memories` — Lấy toàn bộ bộ nhớ dài hạn (facts) của session.
+- `DELETE /chat/memories/{memory_id}` — Xóa một memory fact cụ thể theo ID.
+- `POST /chat/sessions/{session_id}/reset-memory` — Reset short-term summary và checkpoint đếm lượt chat.
 
 #### Chức năng thực tế hiện tại
 
-- `GET /chat/sessions` trả danh sách session theo broker trong tenant hiện tại
-- `POST /chat/sessions` tạo session mới với `title`, `client_id`, `context_json`
-- `GET /chat/sessions/{sessionId}` trả chi tiết session
-- `GET /chat/sessions/{sessionId}/messages` trả recent messages của session
-- `POST /chat/messages` thêm một message user vào session
+- **AI Orchestration**: Luồng `POST /chat/messages/ai` là cổng giao tiếp chính với AI. Nó chạy qua graph LangGraph để thu thập ngữ cảnh (Client Profile, Search queries/listings), đối chiếu long-term memory từ Qdrant, sau đó gọi Gemini sinh câu trả lời. Phản hồi trả về kèm telemetry metadata của request (`latency_ms`, `prompt_key`, `prompt_version`, `model_name`, `search_query_id` nếu có).
+- **Background Memory Extraction**: Sau mỗi tin nhắn assistant được lưu, một background thread được khởi chạy tự động trích xuất các facts từ cuộc hội thoại và đẩy vào Mem0/Qdrant thông qua `infer=True`, đồng thời cập nhật summary ngắn hạn nếu đủ 5 lượt chat (turns).
+- **Memory CRUD**: Hỗ trợ xem các memories của session (`GET /sessions/{session_id}/memories`) và xóa bỏ các memory bị sai (`DELETE /memories/{memory_id}`).
 
 #### Ghi chú cho FE
 
-- Đây đã là luồng session/message thật, không còn là placeholder RBAC nữa
-- Chat vẫn chưa phải orchestrator/LLM engine hoàn chỉnh, nên chưa có endpoint AI response tự động
-- FE có thể dựng UI session list + message thread dựa trên các route này
-
-### 9.2 Các endpoint chat trong inventory cũ
-
-Các route dưới đây vẫn là backlog hoặc chưa thấy trong router hiện tại:
-
-- session management mở rộng: `PATCH /chat/sessions/{sessionId}`, `DELETE /chat/sessions/{sessionId}`
-- message mở rộng: `POST /chat/sessions/{sessionId}/messages`, `POST /chat/sessions/{sessionId}/messages/ai`
-- summary: `POST /chat/sessions/{sessionId}/summarize`, `GET /chat/sessions/{sessionId}/summary`, `PATCH /chat/sessions/{sessionId}/summary`
-- memory: `GET /memories`, `GET /memories/{id}`, `POST /memories`, `PATCH /memories/{id}`, `DELETE /memories/{id}`, `POST /memories/search`, `POST /memories/sync`
-- link context: `PATCH /chat/sessions/{sessionId}/client`, `PATCH /chat/sessions/{sessionId}/context`
-
-> Nếu FE cần các hành vi mở rộng này, hãy xem chúng là backlog của Epic 6 sau TASK 6.1 và confirm lại với backend trước khi integrate.
+- FE sử dụng `POST /chat/messages/ai` làm endpoint chat chính để chat với AI.
+- Sử dụng `GET /chat/sessions/{session_id}/memories` để hiển thị các facts mà AI đã nhớ về khách hàng này, và cung cấp nút xóa gọi tới `DELETE /chat/memories/{memory_id}` nếu broker muốn dọn dẹp các facts không chuẩn xác.
 
 ---
 
@@ -963,7 +951,7 @@ Các route dưới đây vẫn là backlog hoặc chưa thấy trong router hi�
 - [x] Listing CRUD (DONE)
 - [x] Client CRUD (DONE)
 - [x] Search filter / AI search (DONE - `POST /search` is live)
-- [x] Chat session / message / summary (PARTIAL - TASK 6.1 DONE, orchestration/memory/prompt registry still pending)
+- [x] Chat session / message / summary (DONE - Epic 6 LangGraph orchestrator, memory & prompt registry live)
 - [x] Healthcheck (DONE)
 
 ### Nên làm ngay sau đó
@@ -976,7 +964,7 @@ Các route dưới đây vẫn là backlog hoặc chưa thấy trong router hi�
 
 ### Có thể để cuối MVP
 
-- Memory layer đầy đủ
+- [x] Memory layer đầy đủ (DONE - Mem0 Service + Qdrant integrated)
 - File gallery nâng cao
 - Job retry/cancel mở rộng
 
