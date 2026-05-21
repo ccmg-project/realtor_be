@@ -43,6 +43,13 @@ class ListingDatabaseService(DatabaseService):
         stmt = scope_to_tenant(stmt, Listing, tenant_id)
         return self.session.scalars(stmt.limit(1)).first()
 
+    def find_by_ids(self, listing_ids: list[int], tenant_id: int) -> list[Listing]:
+        if not listing_ids:
+            return []
+        stmt = select(Listing).where(Listing.id.in_(listing_ids), Listing.deleted_at.is_(None))
+        stmt = scope_to_tenant(stmt, Listing, tenant_id)
+        return list(self.session.scalars(stmt).all())
+
     def find_by_source_ref(self, tenant_id: int, source_type: str, source_ref: str | int | None) -> Listing | None:
         if source_ref is None:
             return None

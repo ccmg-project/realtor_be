@@ -1,7 +1,7 @@
-"""BGE-M3 embedding service for semantic search and similarity.
+"""Gemini-based embedding service for semantic search and similarity.
 
-Uses BAAI/bge-m3 from HuggingFace via sentence-transformers.
-Singleton pattern ensures the model is loaded once and reused.
+Uses google-genai library to call Gemini's embedding model.
+Singleton pattern ensures the client is loaded once and reused.
 """
 from __future__ import annotations
 
@@ -9,7 +9,8 @@ import logging
 from threading import Lock
 from typing import ClassVar
 
-from sentence_transformers import SentenceTransformer
+from google import genai
+from google.genai import types
 
 from app.core.config import get_settings
 
@@ -17,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 class EmbeddingService:
-    """Singleton wrapper around BGE-M3 for generating text embeddings.
+    """Singleton wrapper around Gemini for generating text embeddings.
 
     Usage::
 
@@ -42,14 +43,16 @@ class EmbeddingService:
         return cls._instance
 
     def _init_model(self) -> None:
-        model_name = get_settings().embedding_model
-        logger.info("Loading embedding model: %s", model_name)
-        self._model = SentenceTransformer(model_name)
-        logger.info("Embedding model loaded. Dimension: %d", self.dimension)
+        settings = get_settings()
+        self.model_name = settings.embedding_model
+        logger.info("Initializing Gemini embedding client for model: %s", self.model_name)
+        self.client = genai.Client(api_key=settings.gemini_api_key)
+        self._dimension = 768
+        logger.info("Embedding client initialized. Dimension: %d", self.dimension)
 
     @property
     def dimension(self) -> int:
-        return self._model.get_sentence_embedding_dimension()
+        return self._dimension
 
     def encode(self, texts: list[str], batch_size: int = 32, normalize: bool = True) -> list[list[float]]:
         """Encode a list of texts into embedding vectors.
@@ -57,20 +60,33 @@ class EmbeddingService:
         Args:
             texts: List of strings to encode.
             batch_size: Batch size for encoding.
-            normalize: Whether to L2-normalize the embeddings (recommended for cosine similarity).
+            normalize: Whether to L2-normalize the embeddings.
 
         Returns:
             List of embedding vectors, each a list of floats.
         """
         if not texts:
             return []
-        embeddings = self._model.encode(
-            texts,
-            batch_size=batch_size,
-            normalize_embeddings=normalize,
-            show_progress_bar=False,
-        )
-        return embeddings.tolist()
+        
+        results = []
+        for i in range(0, len(texts), batch_size):
+            batch = texts[i : i + batch_size]
+            batch = [text.replace("\n", " ") for text in batch]
+            
+            try:
+                response = self.client.models.embed_content(
+                    model=self.model_name,
+                    contents=batch,
+                    config=types.EmbedContentConfig(output_dimensionality=self._dimension)
+                )
+                for emb in response.embeddings:
+                    results.append(emb.values)
+            except Exception as e:
+                logger.error("Failed to generate embedding for batch: %s", e)
+                for _ in batch:
+                    results.append([0.0] * self._dimension)
+                    
+        return results
 
     def encode_single(self, text: str, normalize: bool = True) -> list[float]:
         """Encode a single text into an embedding vector."""

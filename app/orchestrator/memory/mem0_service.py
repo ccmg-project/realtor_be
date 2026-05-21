@@ -119,41 +119,76 @@ class Mem0Service:
         self.memory = Memory.from_config(config)
         self._initialized = True
 
+        # Keep client reference for fast direct querying
+        from qdrant_client import QdrantClient
+        self.collection_name = collection_name
+        self.q_client = QdrantClient(url=qdrant_url, api_key=qdrant_api_key)
+
         # Initialize Qdrant payload index for custom metadata fields to optimize querying
         try:
-            from qdrant_client import QdrantClient
             from qdrant_client.http.models import PayloadSchemaType
-
-            q_client = QdrantClient(url=qdrant_url, api_key=qdrant_api_key)
-            for field in ["session_id", "client_id", "user_id"]:
+            for field in ["session_id", "client_id", "user_id", "broker_user_id"]:
                 try:
-                    q_client.create_payload_index(
+                    self.q_client.create_payload_index(
                         collection_name=collection_name,
-                        field_name=f"metadata.{field}",
+                        field_name=field,
                         field_schema=PayloadSchemaType.KEYWORD,
                     )
-                    logger.info("Successfully created payload index on metadata.%s in Qdrant", field)
+                    logger.info("Successfully created payload index on %s in Qdrant", field)
                 except Exception as index_err:
                     # Ignore if the index already exists or fail silently with debug log
-                    logger.debug("Qdrant index create check for metadata.%s: %s", field, index_err)
+                    logger.debug("Qdrant index create check for %s: %s", field, index_err)
         except Exception as q_err:
             logger.warning("Failed to connect to Qdrant to create indices: %s", q_err)
 
     def search(self, query: str, scope_key: str) -> list[str]:
-        """Search relevant memories within a session/client scope."""
+        """Search relevant memories within a session/client scope directly from Qdrant to bypass spaCy NLP overhead."""
         try:
-            memories = self.memory.search(query, filters={"user_id": scope_key})
+            from qdrant_client.http import models as q_models
+            from app.orchestrator.embedding import EmbeddingService
+            
+            # 1. Generate query embedding using Gemini EmbeddingService
+            embed_service = EmbeddingService.get_instance()
+            query_vector = embed_service.encode_single(query)
+            
+            # 2. Query Qdrant memories directly
+            results = self.q_client.query_points(
+                collection_name=self.collection_name,
+                query=query_vector,
+                query_filter=q_models.Filter(
+                    must=[
+                        q_models.FieldCondition(
+                            key="user_id",
+                            match=q_models.MatchValue(value=scope_key)
+                        )
+                    ]
+                ),
+                limit=10
+            )
+            
             memory_texts: list[str] = []
-            results = memories.get("results", []) if isinstance(memories, dict) else memories
-            for item in results:
-                if isinstance(item, dict):
-                    memory_texts.append(str(item.get("memory") or item.get("text") or item.get("content") or ""))
-                else:
-                    memory_texts.append(str(item))
+            for res in results.points:
+                payload = res.payload or {}
+                text = payload.get("data") or payload.get("text") or payload.get("content")
+                if text:
+                    memory_texts.append(str(text))
             return [x for x in memory_texts if x]
+            
         except Exception as exc:
-            logger.warning("Mem0 search failed for scope %s: %s", scope_key, exc)
-            return []
+            logger.warning("Direct memories search failed for scope %s: %s. Falling back to mem0 library search.", scope_key, exc)
+            try:
+                memories = self.memory.search(query, filters={"user_id": scope_key})
+                memory_texts = []
+                results = memories.get("results", []) if isinstance(memories, dict) else memories
+                for item in results:
+                    if isinstance(item, dict):
+                        memory_texts.append(str(item.get("memory") or item.get("text") or item.get("content") or ""))
+                    else:
+                        memory_texts.append(str(item))
+                return [x for x in memory_texts if x]
+            except Exception as fallback_exc:
+                logger.error("Fallback Mem0 search also failed: %s", fallback_exc)
+                return []
 
     def add(
         self,
@@ -169,7 +204,7 @@ class Mem0Service:
         metadata = {
             "session_id": str(session_id),
             "client_id": str(client_id) if client_id is not None else "none",
-            "user_id": str(broker_user_id) if broker_user_id is not None else "none",
+            "broker_user_id": str(broker_user_id) if broker_user_id is not None else "none",
         }
 
         try:
@@ -187,7 +222,10 @@ class Mem0Service:
         """Get all memories within a session/client scope."""
         scope_key = self.build_scope_key(session_id, client_id)
         try:
-            return self.memory.get_all(user_id=scope_key)
+            res = self.memory.get_all(filters={"user_id": scope_key})
+            if isinstance(res, dict) and "results" in res:
+                return res["results"]
+            return res or []
         except Exception as exc:
             logger.warning("Mem0 get_all failed for scope %s: %s", scope_key, exc)
             return []

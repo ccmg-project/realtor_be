@@ -1,59 +1,15 @@
-# API & Function Inventory - Realtor AI Copilot MVP
+# API & Function Inventory - Realtor AI Copilot MVP (Thực Tế Dự Án)
 
-Tài liệu này là danh sách chức năng và API cần có cho MVP.
-Mục tiêu là viết theo kiểu dễ đọc, dễ hiểu, và đủ rõ để đồng đội có thể dùng ngay khi code.
-
-Nếu một chức năng không phục vụ trực tiếp MVP thì không đưa vào đây.
+Tài liệu này cung cấp danh sách đầy đủ, chi tiết và chính xác nhất về các API hiện có trong dự án backend Realtor AI Copilot (`app/api/routers`). Tài liệu được thiết kế nhằm giúp đội ngũ phát triển Frontend (FE) nắm rõ cấu trúc request, response, phương thức xác thực và phân quyền truy cập (RBAC) để tích hợp một cách chuẩn xác nhất.
 
 ---
 
-## 1. Phạm vi của tài liệu
+## 1. Cấu trúc Response chuẩn (API Wrapper)
 
-Tài liệu này chỉ giữ những phần sau:
+Tất cả các API trong hệ thống (ngoại trừ các endpoint phục vụ tĩnh hoặc luồng đặc biệt) đều sử dụng một cấu trúc phản hồi JSON nhất quán.
 
-- Auth / session / password reset
-- User / profile / broker settings
-- Role / permission cho RBAC
-- Tenant guard để chặn truy cập ngoài phạm vi
-- Listing CRUD
-- Client CRM CRUD
-- Search filter + AI search
-- Chat session / message / summary / memory
-- Activity log tối thiểu
-- Import listing
-- Dashboard tổng quan tối thiểu
-- Sync listing sang search index
-- File upload / media
-- Healthcheck
-
----
-
-## 2. Nguyên tắc đặt API
-
-### 2.1 Cách đặt tên
-
-- Auth dùng prefix `/auth`
-- Resource chính dùng số nhiều, ví dụ: `/users`, `/listings`, `/clients`
-- API thống kê nên dùng `/dashboard` hoặc `/stats`
-- API search và chat nên tách riêng để dễ mở rộng sau này
-
-### 2.2 Cách cắt scope
-
-- Mỗi chức năng chỉ giữ endpoint thật sự cần cho MVP
-- Không tạo thêm route chỉ để “đủ đẹp” nếu chưa có nhu cầu thật
-- Nếu một hành vi có thể làm trong cùng một endpoint thì không tách ra quá sớm
-
-### 2.3 Cách hiểu quyền
-
-- Router có thể gắn `permission_guard(...)` để check RBAC
-- Tenant guard và ownership check được dùng khi tài nguyên thuộc một tenant hoặc một user cụ thể
-- Những rule này nên dùng lại, không copy-paste trong từng router
-
-### 2.4 Cấu trúc Response chuẩn (BaseResponse)
-
-Toàn bộ các API (ngoại trừ error responses) đều được bọc trong một cấu trúc JSON nhất quán để Frontend dễ dàng xử lý.
-
-**Cấu trúc chung:**
+### 1.1 Phản hồi thành công (BaseResponse)
+Khi API xử lý thành công (Status code `2xx`), kết quả trả về luôn có dạng:
 
 ```json
 {
@@ -63,93 +19,210 @@ Toàn bộ các API (ngoại trừ error responses) đều được bọc trong 
   "data": { ... }
 }
 ```
+*   `success`: Luôn là `true`.
+*   `status_code`: Mã HTTP status tương ứng (200, 201, v.v.).
+*   `message`: Thông điệp tóm tắt (Mặc định: `"Success"`).
+*   `data`: Dữ liệu phản hồi thực tế từ API. Trường này có thể là Object, Array, hoặc `null` nếu không có dữ liệu trả về.
 
-- **success**: `true` cho mọi phản hồi thành công.
-- **status_code**: HTTP status code tương ứng (200, 201, ...).
-- **message**: Thông báo tóm tắt (mặc định là "Success").
-- **data**: Chứa dữ liệu thực tế của phản hồi. Nếu không có dữ liệu, trường này sẽ là `null`.
-
-**Cấu trúc Error (JSONResponse):**
-Khi có lỗi (4xx, 5xx), backend sẽ trả về:
+### 1.2 Phản hồi lỗi (JSONResponse)
+Khi có lỗi xảy ra (Status code `4xx`, `5xx`), hệ thống trả về cấu trúc lỗi tiêu chuẩn:
 
 ```json
 {
   "success": false,
   "status_code": 400,
-  "message": "Mô tả lỗi chi tiết",
+  "message": "Thông tin mô tả lỗi chi tiết cho client",
   "details": { ... }
 }
 ```
+*   `success`: Luôn là `false`.
+*   `status_code`: Mã HTTP status lỗi (400, 401, 403, 404, 500, v.v.).
+*   `message`: Mô tả ngắn gọn về lỗi.
+*   `details`: Chi tiết lỗi kỹ thuật (Ví dụ: danh sách các trường validation thất bại từ Pydantic).
 
 ---
 
-## 3. Hệ thống auth / session / password
+## 2. Phương thức xác thực & Cơ chế Tenant Isolation (RBAC)
 
-### 3.1 Đăng nhập, làm mới token, đăng xuất
+### 2.1 Cơ chế xác thực (Authentication)
+*   Hệ thống sử dụng cơ chế **Bearer Token JWT** làm phương thức xác thực chính.
+*   FE cần truyền Header `Authorization: Bearer <access_token>` trong mọi request yêu cầu quyền đăng nhập.
+*   Đối với các endpoint như làm mới token (`/auth/refresh`) và đăng xuất (`/auth/logout`), hệ thống sẽ đọc trực tiếp `refresh_token` từ **HTTP-Only Cookie**.
 
-Đây là nhóm API bắt buộc đầu tiên. Người dùng phải đăng nhập trước thì mới dùng được các API khác.
+### 2.2 Cơ chế cô lập Tenant (Tenant Isolation)
+*   Hầu hết các tài nguyên nghiệp vụ (Listing, Client, Chat, Search) đều yêu cầu ngữ cảnh Tenant để cô lập dữ liệu.
+*   Các router này được cấu hình dependency `get_tenant_context` ở cấp độ Router.
+*   Hệ thống sẽ kiểm tra trạng thái hoạt động của User và tự động lấy `tenant_id` từ đối tượng User đang đăng nhập để lọc dữ liệu tương ứng. User thuộc tenant nào chỉ có thể xem/thao tác dữ liệu của tenant đó.
 
-#### Chức năng
+### 2.3 Phân quyền dựa trên vai trò (RBAC Guard & Ownership)
+Hệ thống kết hợp 2 lớp bảo vệ quyền truy cập:
+1.  **RBAC Guard**: Kiểm tra xem vai trò của User có chứa quyền hạn cụ thể cho resource đó không thông qua dependency `permission_guard(resource, action)`.
+    *   Ví dụ: `@listing_router.post("", dependencies=[Depends(permission_guard("listing", "create"))])`
+2.  **Ownership Check (Kiểm tra quyền sở hữu)**: Đối với vai trò `BROKER`, ngoài kiểm tra RBAC, hệ thống còn xác thực xem Broker đó có phải là người tạo hoặc quản lý trực tiếp tài nguyên đó hay không (ở tầng Service).
+    *   `SUPER_ADMIN` và `TENANT_ADMIN` có quyền xem và thao tác trên mọi tài nguyên thuộc Tenant (hoặc toàn hệ thống).
+    *   `BROKER` chỉ thao tác được trên các Client, Listing hoặc Chat Session do chính mình tạo ra (`owner_user_id` hoặc `broker_user_id` trùng với ID của Broker).
 
-- Đăng nhập bằng email + mật khẩu
-- Tạo access token và refresh token
-- Làm mới access token khi hết hạn
-- Đăng xuất một phiên đăng nhập
-- Lấy thông tin user hiện tại để FE dựng state
+---
 
-#### API
+## 3. Danh sách API Router đang hoạt động thực tế
 
-- `POST /auth/login`
-- `POST /auth/refresh`
-- `POST /auth/logout`
-- `GET /auth/me`
+### 3.1 Hệ thống Health check (`/health`)
+Endpoint công khai dùng để giám sát trạng thái hoạt động của dịch vụ (Health check & DevOps).
 
-#### Request / response đơn giản
-
-- `POST /auth/login`
-  - body:
-    - `email`
-    - `password`
-  - response (BaseResponse):
+#### [GET] `/health`
+*   **Mô tả**: Kiểm tra xem dịch vụ Backend còn hoạt động hay không.
+*   **Quyền truy cập**: **Public** (Không cần Token).
+*   **Request**: Không có parameters.
+*   **Response (BaseResponse)**:
     ```json
     {
       "success": true,
       "status_code": 200,
       "message": "Success",
       "data": {
-        "user": { ... },
+        "status": "ok"
+      }
+    }
+    ```
+
+---
+
+### 3.2 Nhóm Xác thực & Tài khoản (`/auth`)
+
+Các chức năng đăng ký, đăng nhập, cấp lại token, quên mật khẩu và xem thông tin cá nhân.
+
+#### [POST] `/auth/register`
+*   **Mô tả**: Đăng ký tài khoản người dùng mới (chưa gắn tenant mặc định).
+*   **Quyền truy cập**: **Public**.
+*   **Request Body (`RegisterRequest`)**:
+    *   `email` (String - EmailStr, Bắt buộc): Email đăng ký.
+    *   `password` (String, Bắt buộc, Độ dài tối thiểu: 8): Mật khẩu plain-text.
+    *   `full_name` (String, Bắt buộc, Độ dài tối thiểu: 2): Tên đầy đủ hiển thị.
+*   **Response (`BaseResponse[RegisterResponse]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "user": {
+          "id": 1,
+          "tenant_id": null,
+          "email": "user@example.com",
+          "full_name": "Nguyễn Văn A",
+          "role_code": null,
+          "status": "active",
+          "permissions": []
+        },
+        "message": "Account created successfully."
+      }
+    }
+    ```
+
+#### [POST] `/auth/login`
+*   **Mô tả**: Đăng nhập bằng Email và Mật khẩu. Khi thành công, backend trả về Access Token trong data đồng thời thiết lập **HTTP-Only Cookie** chứa `refresh_token` để tăng tính bảo mật.
+*   **Quyền truy cập**: **Public**.
+*   **Request Body (`LoginRequest`)**:
+    *   `email` (String - EmailStr, Bắt buộc)
+    *   `password` (String, Bắt buộc, Độ dài tối thiểu: 8)
+*   **Response (`BaseResponse[LoginResponse]`)**:
+    *   *Set-Cookie*: `refresh_token=<token>; HttpOnly; Secure=False; SameSite=Lax; Path=/; Max-Age=<expires_in>`
+    *   *Body JSON*:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "user": {
+          "id": 1,
+          "tenant_id": 1,
+          "email": "user@example.com",
+          "full_name": "Nguyễn Văn A",
+          "role_code": "BROKER",
+          "status": "active",
+          "permissions": [
+            {
+              "code": "listing:read",
+              "resource": "listing",
+              "action": "read"
+            }
+          ]
+        },
         "tokens": {
-          "access_token": "...",
-          "refresh_token": "...",
+          "access_token": "eyJhbGciOi...",
+          "refresh_token": "refresh_token_string...",
+          "token_type": "bearer",
           "expires_in": 3600
         }
       }
     }
     ```
 
-- `POST /auth/refresh`
-  - header:
-    - `X-Refresh-Token: <refresh_token>`
-  - response:
-    - giống login, nhưng chỉ để cấp token mới
+#### [POST] `/auth/refresh`
+*   **Mô tả**: Làm mới Access Token khi hết hạn mà không bắt người dùng đăng nhập lại. Backend tự động lấy `refresh_token` từ Cookie gửi lên.
+*   **Quyền truy cập**: **Public** (Đọc cookie `refresh_token`).
+*   **Request Headers**: Cookie chứa `refresh_token`.
+*   **Response (`BaseResponse[LoginResponse]`)**: Cấp cặp token mới tương tự như response `/auth/login`.
 
-- `POST /auth/logout`
-  - header:
-    - `X-Refresh-Token: <refresh_token>`
-  - response:
+#### [POST] `/auth/logout`
+*   **Mô tả**: Đăng xuất tài khoản, hủy bỏ session hiện tại và xóa cookie `refresh_token`.
+*   **Quyền truy cập**: **Public** (Đọc cookie `refresh_token`).
+*   **Request Headers**: Cookie chứa `refresh_token`.
+*   **Response (`BaseResponse[dict[str, str]]`)**:
+    *   *Set-Cookie*: Xóa cookie `refresh_token` (`Max-Age=0`).
+    *   *Body JSON*:
     ```json
     {
       "success": true,
       "status_code": 200,
       "message": "Success",
-      "data": { "message": "logged out" }
+      "data": {
+        "message": "logged out"
+      }
     }
     ```
 
-- `GET /auth/me`
-  - header:
-    - `Authorization: Bearer <access_token>`
-  - response:
+#### [POST] `/auth/forgot-password`
+*   **Mô tả**: Yêu cầu link đặt lại mật khẩu gửi về email đăng ký.
+*   **Quyền truy cập**: **Public**.
+*   **Request Body (`ForgotPasswordRequest`)**:
+    *   `email` (String - EmailStr, Bắt buộc)
+*   **Response (`BaseResponse[ForgotPasswordResponse]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "message": "If the account exists, a password reset email has been sent."
+      }
+    }
+    ```
+
+#### [POST] `/auth/reset-password`
+*   **Mô tả**: Đặt lại mật khẩu mới sử dụng token được cung cấp từ email link.
+*   **Quyền truy cập**: **Public**.
+*   **Request Body (`ResetPasswordRequest`)**:
+    *   `token` (String, Bắt buộc, Độ dài tối thiểu: 16)
+    *   `new_password` (String, Bắt buộc, Độ dài tối thiểu: 8, dạng mật khẩu bảo mật)
+*   **Response (`BaseResponse[ResetPasswordResponse]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "message": "Password has been reset successfully."
+      }
+    }
+    ```
+
+#### [GET] `/auth/me`
+*   **Mô tả**: Lấy thông tin chi tiết của người dùng hiện tại đang đăng nhập.
+*   **Quyền truy cập**: **Authenticated User** (Yêu cầu Header Bearer Token).
+*   **Request Headers**: `Authorization: Bearer <access_token>`
+*   **Response (`BaseResponse[UserPublic]`)**:
     ```json
     {
       "success": true,
@@ -158,821 +231,886 @@ Khi có lỗi (4xx, 5xx), backend sẽ trả về:
       "data": {
         "id": 1,
         "email": "user@example.com",
-        "full_name": "...",
+        "full_name": "Nguyễn Văn A",
         "tenant_id": 1,
-        "role_code": "BROKER",
-        "status": "active"
+        "status": "active",
+        "role_id": 2,
+        "role_code": "BROKER"
       }
     }
     ```
 
-#### Schema liên quan
-
-- `users`
-- `user_sessions`
-
-#### Role sử dụng
-
-- `super_admin`: đăng nhập bình thường, có thể vào các màn hình quản trị hệ thống
-- `tenant_admin`: đăng nhập bình thường, quản lý trong tenant của mình
-- `broker`: đăng nhập bình thường, chỉ dùng dữ liệu nghiệp vụ của mình hoặc tenant mình
-
-#### Gợi ý cho FE
-
-- Sau login, FE lưu access token và refresh token theo chiến lược bảo mật của dự án
-- FE gắn `Authorization: Bearer <access_token>` cho các API cần auth
-- Khi access token hết hạn, FE gọi `/auth/refresh`
-- Khi logout, FE gọi `/auth/logout` rồi xóa token local
-- `GET /auth/me` nên gọi lúc app vừa mở để biết user đang là ai
-
----
-
-### 3.2 Quên mật khẩu / reset mật khẩu
-
-#### Chức năng
-
-- User nhập email để yêu cầu đặt lại mật khẩu
-- Hệ thống gửi link reset qua email
-- User dùng token để đặt mật khẩu mới
-
-#### API
-
-- `POST /auth/forgot-password`
-- `POST /auth/reset-password`
-
-#### Request / response đơn giản
-
-- `POST /auth/forgot-password`
-  - body:
-    - `email`
-  - response:
-    - message trung tính kiểu: “Nếu email tồn tại, hệ thống đã gửi link đặt lại mật khẩu”
-
-- `POST /auth/reset-password`
-  - body:
-    - `token`
-    - `new_password`
-  - response:
-    - message thành công khi đổi mật khẩu xong
-
-#### Schema liên quan
-
-- `password_reset_tokens`
-- `users`
-- `user_sessions` để revoke session cũ nếu cần
-
-#### Role sử dụng
-
-- Không cần role đặc biệt. Đây là endpoint public.
-
-#### Gợi ý cho FE
-
-- Màn hình quên mật khẩu chỉ cần một input email
-- Link email nên trỏ về FE route như `/reset-password?token=...`
-- Sau khi reset thành công, redirect người dùng về trang login
-
----
-
-### 3.3 Đổi mật khẩu khi đang đăng nhập
-
-#### Chức năng
-
-- User đang đăng nhập đổi mật khẩu của chính mình
-
-#### API
-
-- `POST /auth/change-password`
-
-#### Ghi chú
-
-- Endpoint này chỉ dành cho user đã login
-- Nên check mật khẩu cũ trước khi cho đổi
-- Sau khi đổi, nên revoke session cũ nếu rule bảo mật yêu cầu
-
----
-
-### 3.4 Session management
-
-#### Chức năng
-
-- Xem các session đang hoạt động
-- Thu hồi một session cụ thể
-- Thu hồi toàn bộ session của user
-
-#### API
-
-- `GET /users/me/sessions`
-- `DELETE /users/me/sessions/{sessionId}`
-- `DELETE /users/me/sessions`
-
----
-
-## 4. User / Broker / Profile
-
-### 4.1 Hồ sơ cá nhân
-
-#### Chức năng
-
-- Xem profile của chính mình
-- Cập nhật tên, số điện thoại, avatar, broker settings
-
-#### API
-
-- `GET /users/me`
-- `PATCH /users/me`
-- `PATCH /users/me/broker-settings`
-
-#### Schema liên quan
-
-- `users.broker_settings`
-
----
-
-### 4.2 Quản lý user trong tenant
-
-#### Chức năng
-
-- Xem danh sách user trong tenant
-- Tạo user mới
-- Cập nhật user
-- Đổi trạng thái user
-- Gán role cho user
-- Xoá user nếu product cho phép
-
-#### API
-
-- `GET /users`
-- `POST /users`
-- `GET /users/{id}`
-- `PATCH /users/{id}`
-- `PATCH /users/{id}/status`
-- `PATCH /users/{id}/role`
-- `DELETE /users/{id}`
-
-#### Giải thích rõ trạng thái user
-
-Chỉ dùng 3 trạng thái sau:
-
-- `active`:
-  - user đang sử dụng được
-  - có thể đăng nhập và dùng API bình thường
-
-- `inactive`:
-  - user tạm thời chưa được phép dùng hệ thống
-  - thường dùng khi mới tạo nhưng chưa muốn cho đăng nhập ngay, hoặc tạm thời chưa kích hoạt
-  - user ở trạng thái này không nên đăng nhập được
-
-- `locked`:
-  - user bị khoá
-  - thường dùng khi có vấn đề bảo mật, ví dụ nhập sai mật khẩu quá nhiều lần, hoặc admin khoá thủ công
-  - user ở trạng thái này không được đăng nhập cho tới khi được mở khoá
-
-#### Khi nào dùng `POST /users` và khi nào đổi status?
-
-- `POST /users` dùng để tạo user mới
-- Khi tạo user mới, hệ thống phải set sẵn một trạng thái ban đầu
-- Nếu team muốn cho user dùng ngay thì trạng thái ban đầu là `active`
-- Nếu team muốn tạo trước rồi kích hoạt sau thì trạng thái ban đầu là `inactive`
-- `locked` không phải trạng thái tạo mới thông thường, mà là trạng thái phát sinh sau khi bị khoá
-- `PATCH /users/{id}/status` chỉ dùng để đổi trạng thái sau khi user đã tồn tại
-
-#### Role sử dụng
-
-- `super_admin`: xem/quản trị toàn hệ thống nếu product cho phép
-- `tenant_admin`: quản lý user trong tenant của mình
-- `broker`: thường chỉ xem/sửa hồ sơ của chính mình
-
-#### Ghi chú
-
-- `DELETE` có thể là soft delete bằng `deleted_at`
-- Nếu business cần đơn giản, có thể không xoá thật user mà chỉ đổi trạng thái sang `inactive` hoặc `locked`
-
----
-
-## 5. Role / Permission / RBAC guard
-
-> Phần này hiện tại **chủ yếu là nền tảng guard**, chưa phải full CRUD role/permission như inventory cũ.
-> Tài liệu dưới đây chỉ giữ lại các API đã thấy thật trong code.
-
-### 5.1 API role hiện có
-
-#### API đã có
-
-- `GET /roles`
-- `GET /roles/me`
-- `GET /roles/users/{userId}`
-- `GET /roles/{roleId}`
-
-#### Chức năng thực tế hiện tại
-
-- Xem danh sách role trong hệ thống
-- Xem role của chính mình
-- Xem role của một user cụ thể
-- Xem chi tiết một role
-
-#### Ghi chú cho FE
-
-- Đây là các route role hiện có thật trong backend
-- Các API CRUD role/permission đầy đủ sẽ được cập nhật sau nếu team cần
-
----
-
-### 5.2 RBAC guard và tenant isolation
-
-#### Chức năng
-
-- Chặn user truy cập dữ liệu ngoài tenant
-- Chặn user truy cập tài nguyên ngoài scope role/permission
-- Kiểm tra ownership khi làm việc với resource cá nhân
-- Dùng chung cho listing, client, chat, search
-
-#### API / dependency gợi ý
-
-- Không cần endpoint riêng cho guard
-- Dùng dependency như `permission_guard(...)`, `get_tenant_context`, và các helper ownership rule
-- Các endpoint nghiệp vụ sẽ gắn guard theo ngữ cảnh riêng
-
-#### Role sử dụng
-
-- `super_admin`: truy cập rộng hơn nếu policy cho phép
-- `tenant_admin`: truy cập toàn bộ dữ liệu trong tenant của mình
-- `broker`: chỉ truy cập dữ liệu được gán hoặc do mình tạo
-
----
-
-### 5.3 Các API RBAC/permission còn thiếu
-
-Các route dưới đây là backlog và **chưa thấy implement trong code hiện tại**:
-
-- `GET /permissions`
-- `POST /permissions`
-- `GET /permissions/{id}`
-- `PATCH /permissions/{id}`
-- `DELETE /permissions/{id}`
-- `POST /roles`
-- `PATCH /roles/{id}`
-- `DELETE /roles/{id}`
-- `GET /roles/{id}/users`
-- `POST /roles/{id}/users`
-- `DELETE /roles/{id}/users/{userId}`
-- `GET /roles/{id}/permissions`
-- `POST /roles/{id}/permissions`
-- `DELETE /roles/{id}/permissions/{permissionId}`
-- `GET /audit-logs`
-- `GET /audit-logs/{id}`
-
----
-
-## 6. Listing
-
-> Các endpoint trong nhóm này đã có trong router `app/api/routers/listing.py` và được mount dưới prefix `/listings`.
->
-> FE nên ưu tiên dùng đúng các route bên dưới, vì hiện tại đây là những API thực sự có trong backend.
-
-### 6.1 CRUD listing
-
-#### Chức năng
-
-- Tạo listing
-- Xem danh sách listing
-- Xem chi tiết listing
-- Cập nhật listing
-- Xoá listing mềm
-- Đổi trạng thái listing
-
-#### API đã có
-
-- `GET /listings`
-  - hỗ trợ query params từ `ListingListFilters`
-  - hiện tại tài liệu cần hiểu theo kiểu filter/paginate của backend, ví dụ các nhóm tham số thường có: `q`, `status`, `min_price`, `max_price`, `min_area`, `max_area`, `property_type`, `listing_type`, `limit`, `offset`
-- `POST /listings`
-- `GET /listings/{listingId}`
-- `PATCH /listings/{listingId}`
-- `DELETE /listings/{listingId}`
-- `PATCH /listings/{listingId}/status`
-
-#### Response list để FE map
-
-Backend đang trả theo wrapper `BaseResponse`, bên trong `data` là object phân trang:
-
-```json
-{
-  "success": true,
-  "status_code": 200,
-  "message": "Success",
-  "data": {
-    "items": [
-      {
-        "id": 1,
-        "title": "Nhà phố Lê Văn Quới",
-        "price": 6850000000
+#### [GET] `/auth/me/permission-check`
+*   **Mô tả**: Endpoint chạy thử để kiểm tra cơ chế kiểm soát quyền (RBAC Guard).
+*   **Quyền truy cập**: **Authenticated User** + Vai trò phải được gán quyền `read` trên tài nguyên `user`.
+*   **Response (BaseResponse)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "message": "permission granted for user@example.com"
       }
-    ],
-    "total": 100,
-    "limit": 10,
-    "offset": 0
-  }
-}
-```
+    }
+    ```
 
-#### Ghi chú cho FE
-
-- `GET /listings` là endpoint chính cho màn danh sách
-- `GET /listings/{listingId}` lấy chi tiết để mở drawer / detail page
-- `PATCH /listings/{listingId}/status` chỉ đổi trạng thái, không dùng để cập nhật các field khác
-- Tất cả endpoint listing đều nằm trong tenant context và được guard bằng RBAC ở backend
-
-#### Role sử dụng
-
-- `super_admin`: toàn quyền nếu scope toàn hệ thống
-- `tenant_admin`: quản lý listing trong tenant
-- `broker`: chỉ CRUD trên listing do mình tạo, backend sẽ tự kiểm tra ownership theo rule của service
-
-#### Schema liên quan
-
-- `listings`
-- `activity_logs`
-- `daily_stats`
-
-### 6.2 Import listing
-
-#### Chức năng
-
-- Import listing từ JSON hoặc Excel
-- Theo dõi job import
-
-#### API đã có
-
-- `POST /listings/import-json`
-  - nhập body theo schema `ListingImportRequest`
-- `POST /listings/import-excel`
-  - upload file `multipart/form-data`
-  - query params:
-    - `source_type` (mặc định: `crawl`)
-    - `replace_existing` (mặc định: `false`
-    - `sheet_name` (tuỳ chọn)
-- `GET /listings/import-jobs`
-- `GET /listings/import-jobs/{jobId}`
-
-#### Ghi chú cho FE
-
-- Hiện backend **không** dùng route `/listings/import` nữa, mà tách rõ thành:
-  - `/listings/import-json`
-  - `/listings/import-excel`
-- Nếu FE cần import từ file Excel, phải gửi đúng `multipart/form-data`
-- Nếu FE cần import từ JSON, gửi body theo schema import tương ứng
-
-#### Schema liên quan
-
-- `import_jobs`
-
-### 6.3 Các endpoint chưa thấy trong router hiện tại
-
-Các API dưới đây **đang được inventory theo hướng tương lai**, nhưng chưa thấy implement trong router hiện tại:
-
-- media listing: `POST /listings/{id}/media`, `GET /listings/{id}/media`, `DELETE /listings/{id}/media/{mediaId}`, `PATCH /listings/{id}/media/reorder`
-- metadata listing: `PATCH /listings/{id}/tags`, `PATCH /listings/{id}/attributes`, `PATCH /listings/{id}/geo`, `PATCH /listings/{id}/source`
-- analytics listing: `GET /listings/{id}/stats`, `GET /listings/popular`, `GET /listings/trending`
-
-> FE chỉ nên tích hợp các route đã có ở trên. Các route chưa implement nên xem như backlog.
+#### [GET] `/auth/me/owner-check`
+*   **Mô tả**: Endpoint chạy thử để kiểm tra cơ chế kiểm tra quyền sở hữu (Ownership Guard). Chỉ cho phép nếu user hiện tại là chủ sở hữu của tài nguyên (`owner_user_id`) hoặc có quyền quản trị như `TENANT_ADMIN`, `SUPER_ADMIN`.
+*   **Quyền truy cập**: **Authenticated User** + Kiểm tra quyền sở hữu.
+*   **Query Parameters**:
+    *   `owner_user_id` (Integer, Bắt buộc): ID của user chủ sở hữu tài nguyên để đối chiếu.
+*   **Response (BaseResponse)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "message": "ownership granted for user@example.com"
+      }
+    }
+    ```
 
 ---
 
-## 7. CRM / Client
+### 3.3 Nhóm Quản lý Vai trò (`/roles`)
 
-> Nhóm này đã có router thực tế trong `app/api/routers/client.py` với prefix `/clients`.
->
-> FE nên coi đây là nguồn sự thật cho phần client CRM, vì hiện tại backend chỉ expose một phần nhỏ hơn so với inventory mong muốn ban đầu.
+Xem thông tin về các vai trò (roles) và danh sách quyền hạn đi kèm của người dùng.
 
-### 7.1 CRUD client
+#### [GET] `/roles`
+*   **Mô tả**: Lấy danh sách toàn bộ vai trò hiện có trong Tenant, ưu tiên xếp vai trò hệ thống (`is_system`) lên trước.
+*   **Quyền truy cập**: **Authenticated User** + Quyền truy cập `role:read`.
+*   **Response (`BaseResponse[list[RolePublic]]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": [
+        {
+          "id": 1,
+          "tenant_id": 1,
+          "code": "BROKER",
+          "name": "Môi giới",
+          "description": "Nhân viên môi giới bất động sản",
+          "is_system": true,
+          "created_at": "2026-05-21T10:00:00Z",
+          "updated_at": "2026-05-21T10:00:00Z"
+        }
+      ]
+    }
+    ```
 
-#### Chức năng
+#### [GET] `/roles/me`
+*   **Mô tả**: Xem thông tin vai trò và danh sách toàn bộ quyền hạn (permissions) chi tiết của chính người dùng đang đăng nhập.
+*   **Quyền truy cập**: **Authenticated User** (Mọi user đều gọi được).
+*   **Response (`BaseResponse[dict]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "id": 1,
+        "email": "user@example.com",
+        "full_name": "Nguyễn Văn A",
+        "tenant_id": 1,
+        "status": "active",
+        "role_id": 2,
+        "role_code": "BROKER",
+        "permissions": [
+          {
+            "code": "listing:read",
+            "resource": "listing",
+            "action": "read"
+          },
+          {
+            "code": "listing:create",
+            "resource": "listing",
+            "action": "create"
+          }
+        ]
+      }
+    }
+    ```
 
-- Tạo client
-- Xem danh sách client
-- Xem chi tiết client
-- Cập nhật client
-- Xoá client mềm
-- Lọc theo trạng thái, nhu cầu, ngân sách
+#### [GET] `/roles/users/{user_id}`
+*   **Mô tả**: Xem chi tiết vai trò và quyền hạn của một người dùng bất kỳ trong cùng Tenant.
+*   **Quyền truy cập**: **Authenticated User**. Người gọi phải là admin (`TENANT_ADMIN`, `SUPER_ADMIN`) hoặc chính người dùng sở hữu `user_id` đó.
+*   **Path Parameters**:
+    *   `user_id` (Integer, Bắt buộc): ID của người dùng cần kiểm tra.
+*   **Response (`BaseResponse[dict]`)**: Cấu trúc dữ liệu tương tự `/roles/me` của đối tượng được truy vấn.
 
-#### API đã có
-
-- `GET /clients`
-- `POST /clients`
-- `GET /clients/{clientId}`
-- `PATCH /clients/{clientId}`
-- `DELETE /clients/{clientId}`
-
-#### Response list để FE map
-
-- `GET /clients` trả về `BaseResponse` chứa `ClientListResponse`
-- `ClientListResponse` có `items`, `total`, `limit`, `offset`
-
-#### Ghi chú cho FE
-
-- Đây là endpoint chính cho danh sách client
-- Khi mở chi tiết client, dùng `GET /clients/{clientId}`
-- `DELETE /clients/{clientId}` đang là soft delete ở backend
-- Các màn hình filter nên bám theo `ClientListFilters`
-
-#### Role sử dụng
-
-- `super_admin`: toàn quyền nếu cần
-- `tenant_admin`: xem/quản lý client trong tenant
-- `broker`: quản lý client của chính mình
-
-#### Schema liên quan
-
-- `clients`
-- `activity_logs`
-
-### 7.2 Listing đã gửi cho client
-
-#### Chức năng
-
-- Xem danh sách listing đã gửi cho client
-- Kiểm tra một listing đã từng được gửi hay chưa
-- Gắn / bỏ listing khỏi client
-- Lấy client context để reuse cho search/chat
-
-#### API đã có
-
-- `GET /clients/{clientId}/listings`
-  - query params:
-    - `limit` mặc định `50`
-    - `offset` mặc định `0`
-- `GET /clients/{clientId}/listings/{listingId}`
-  - trả về object boolean `already_sent`
-- `POST /clients/{clientId}/listings/{listingId}`
-  - query params:
-    - `message` tuỳ chọn để lưu lời nhắn kèm listing
-  - trả về `client_listing_id` và trạng thái `already_linked`
-- `DELETE /clients/{clientId}/listings/{listingId}`
-  - xoá quan hệ sent/shared listing khỏi client
-- `GET /clients/{clientId}/context`
-  - trả về `summary`, `preference_json`, `interaction_json`, `recent_listings`
-
-#### Ví dụ response cho check đã gửi
-
-```json
-{
-  "success": true,
-  "status_code": 200,
-  "message": "Success",
-  "data": {
-    "already_sent": true
-  }
-}
-```
-
-#### Ví dụ response cho link listing
-
-```json
-{
-  "success": true,
-  "status_code": 200,
-  "message": "Success",
-  "data": {
-    "already_linked": true,
-    "client_listing_id": 77
-  }
-}
-```
-
-#### Ví dụ response cho client context
-
-```json
-{
-  "success": true,
-  "status_code": 200,
-  "message": "Success",
-  "data": {
-    "summary": "Client summary",
-    "preference_json": {
-      "district": "Thu Duc"
-    },
-    "interaction_json": {
-      "events": []
-    },
-    "recent_listings": []
-  }
-}
-```
-
-#### Ghi chú cho FE
-
-- Đây là phần rất hữu ích khi build màn “gửi listing cho khách”
-- FE có thể gọi `GET /clients/{clientId}/listings/{listingId}` để disable nút gửi lại nếu đã gửi trước đó
-- Dùng `POST /clients/{clientId}/listings/{listingId}` để tạo quan hệ gửi/chia sẻ listing cho client
-- Dùng `DELETE /clients/{clientId}/listings/{listingId}` để gỡ quan hệ nếu người dùng xoá nhầm
-- `GET /clients/{clientId}/context` nên dùng khi search/chat cần client profile + preference + interaction + recent listings trong một lần gọi
-- Danh sách listing đã gửi nên dùng `GET /clients/{clientId}/listings`
-
-### 7.3 Các endpoint chưa thấy trong router hiện tại
-
-Các API dưới đây vẫn đang nằm trong inventory nghiệp vụ, nhưng **chưa thấy implement trong router hiện tại**:
-
-- summary client riêng: `GET /clients/{id}/summary`
-- notes CRUD riêng: `GET /clients/{id}/notes`, `POST /clients/{id}/notes`, `PATCH /clients/{id}/notes/{noteId}`, `DELETE /clients/{id}/notes/{noteId}`
-- activities feed riêng: `GET /clients/{id}/activities`
-- preference CRUD riêng: `GET /clients/{id}/preferences`, `PATCH /clients/{id}/preferences`, `POST /clients/{id}/preferences/tags`, `DELETE /clients/{id}/preferences/tags/{tag}`
-- status riêng: `PATCH /clients/{id}/status`
-- thao tác gửi listing theo CRUD đầy đủ: `PATCH /clients/{id}/listings/{clientListingId}`
-
-> FE chỉ nên tích hợp các route đã có bên trên. Các route chưa implement nên xem như backlog hoặc cần xác nhận lại với backend.
+#### [GET] `/roles/{role_id}`
+*   **Mô tả**: Xem thông tin chi tiết của một vai trò cụ thể theo ID (phải nằm trong cùng Tenant).
+*   **Quyền truy cập**: **Authenticated User** + Quyền truy cập `role:read`.
+*   **Path Parameters**:
+    *   `role_id` (Integer, Bắt buộc): ID của vai trò.
+*   **Response (`BaseResponse[RolePublic]`)**: Trả về object vai trò.
 
 ---
 
-## 8. Search / AI Search
+### 3.4 Nhóm Quản lý Tin đăng BDS (`/listings`)
 
-> Router hiện tại trong `app/api/routers/search.py` đã có endpoint search listings thật cho MVP.
->
-> FE nên coi `POST /search` là API chính để tìm listings theo query/filter chuẩn hóa.
+Tất cả các endpoint trong nhóm này đều yêu cầu cô lập dữ liệu theo Tenant.
 
-### 8.1 Endpoint hiện có trong router
+#### [GET] `/listings`
+*   **Mô tả**: Lấy danh sách tin đăng bất động sản theo bộ lọc và phân trang.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `listing:read`.
+*   **Query Parameters (Bộ lọc `ListingListFilters`)**:
+    *   `status` (String: `active`, `draft`, `inactive`, Tùy chọn)
+    *   `keyword` (String, Tùy chọn): Từ khóa tìm kiếm tự do.
+    *   `min_price` / `max_price` (Float, Tùy chọn): Giới hạn khoảng giá.
+    *   `min_area` / `max_area` (Float, Tùy chọn): Giới hạn khoảng diện tích.
+    *   `property_type` (String, Tùy chọn): Loại tài sản (ví dụ: `apartment`, `house`, `land`).
+    *   `listing_type` (String, Tùy chọn): Hình thức giao dịch (ví dụ: `sell`, `rent`).
+    *   `limit` (Integer, Mặc định: 20, Giới hạn: 1 - 100): Số lượng bản ghi trên một trang.
+    *   `offset` (Integer, Mặc định: 0): Số lượng bản ghi bỏ qua từ đầu.
+*   **Response (`BaseResponse[ListingListResponse]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "items": [
+          {
+            "id": 1,
+            "tenant_id": 1,
+            "title": "Nhà phố Lê Văn Quới, Bình Tân",
+            "description": "Nhà phố 1 trệt 2 lầu đúc bê tông...",
+            "price": 6850000000.0,
+            "area": 80.0,
+            "listing_type": "sell",
+            "property_type": "house",
+            "status": "active",
+            "address_text": "Lê Văn Quới, Bình Tân, TP.HCM",
+            "location_json": {},
+            "geo": {},
+            "tags": ["nhà phố", "mới xây"],
+            "attributes": {
+              "floors": 3,
+              "rooms": 4,
+              "toilets": 4
+            },
+            "media": [
+              {
+                "url": "https://example.com/images/listing1.jpg",
+                "type": "image"
+              }
+            ],
+            "source_type": "manual",
+            "source_ref": null,
+            "view_count": 0,
+            "created_by": 1,
+            "updated_by": 1,
+            "owner_user_id": 1,
+            "created_at": "2026-05-21T10:00:00Z",
+            "updated_at": "2026-05-21T10:00:00Z",
+            "deleted_at": null
+          }
+        ],
+        "total": 120,
+        "limit": 20,
+        "offset": 0
+      }
+    }
+    ```
 
-#### API đã có
+#### [POST] `/listings`
+*   **Mô tả**: Tạo một tin đăng bất động sản mới.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `listing:create`.
+*   **Request Body (`ListingCreate`)**:
+    *   `title` (String, Bắt buộc, Tối đa 255 ký tự): Tiêu đề tin đăng.
+    *   `description` (String, Tùy chọn): Mô tả chi tiết.
+    *   `price` (Float, Mặc định: 0.0, `>= 0`): Giá niêm yết (VND).
+    *   `area` (Float, Mặc định: 0.0, `>= 0`): Diện tích ($m^2$).
+    *   `listing_type` (String, Bắt buộc, Tối đa 50 ký tự): Loại giao dịch (`sell`, `rent`).
+    *   `property_type` (String, Bắt buộc, Tối đa 100 ký tự): Phân loại tài sản (`house`, `apartment`, v.v.).
+    *   `status` (String: `active`, `draft`, `inactive`, Mặc định: `draft`)
+    *   `address_text` (String, Tùy chọn): Địa chỉ hiển thị.
+    *   `location_json` (Object, Tùy chọn): Thông tin khu vực (quận, huyện, tỉnh).
+    *   `geo` (Object, Tùy chọn): Tọa độ địa lý (kinh độ, vĩ độ).
+    *   `tags` (Array of Strings, Tùy chọn): Nhãn phân loại nhanh.
+    *   `attributes` (Object, Tùy chọn): Các thông số đặc trưng (phòng ngủ, nhà vệ sinh, số tầng).
+    *   `media` (Array of Objects, Tùy chọn): Danh sách ảnh, video đi kèm.
+*   **Response (`BaseResponse[ListingResponse]`)**: Trả về dữ liệu chi tiết của tin đăng vừa tạo (giống như object trong danh sách `items`).
 
-- `POST /search`
-- `POST /search/feedback`
+#### [POST] `/listings/import-json`
+*   **Mô tả**: Đẩy hàng loạt tin đăng bằng dữ liệu định dạng JSON (thường dùng khi sync dữ liệu hoặc import từ crawl tool).
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `listing:create`.
+*   **Request Body (`ListingImportRequest`)**:
+    *   `source_type` (String, Mặc định: `"crawl"`): Nguồn dữ liệu.
+    *   `replace_existing` (Boolean, Mặc định: `false`): Có ghi đè tin cũ trùng mã tham chiếu (`source_ref`) hay không.
+    *   `items` (Array of Objects, Tùy chọn): Danh sách tin đăng định dạng `ListingImportItem`.
+    *   `raw_items` (Array of Objects, Tùy chọn): Dữ liệu thô chưa qua lọc (Phải truyền tối thiểu `items` hoặc `raw_items`).
+*   **Response (`BaseResponse[ListingImportResponse]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "job": {
+          "id": 1,
+          "tenant_id": 1,
+          "created_by": 1,
+          "source_type": "crawl",
+          "file_url": null,
+          "status": "completed",
+          "total_rows": 2,
+          "success_rows": 2,
+          "failed_rows": 0,
+          "result_json": {},
+          "error_message": null,
+          "created_at": "2026-05-21T10:05:00Z",
+          "updated_at": "2026-05-21T10:05:05Z"
+        },
+        "total_rows": 2,
+        "success_rows": 2,
+        "failed_rows": 0,
+        "skipped_rows": 0,
+        "results": [
+          {
+            "index": 0,
+            "source_ref": "crawler_web_01",
+            "status": "created",
+            "listing_id": 5,
+            "message": "Imported successfully"
+          }
+        ]
+      }
+    }
+    ```
 
-#### Chức năng thực tế hiện tại
+#### [POST] `/listings/import-excel`
+*   **Mô tả**: Tải tệp tin Excel lên để xử lý import bất động sản bằng background job.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `listing:create`.
+*   **Request Format**: **`multipart/form-data`**
+    *   `file` (UploadFile, Bắt buộc): File Excel chứa danh sách tin đăng.
+    *   `source_type` (Query Param, String, Mặc định: `"crawl"`)
+    *   `replace_existing` (Query Param, Boolean, Mặc định: `false`)
+    *   `sheet_name` (Query Param, String, Tùy chọn)
+*   **Response (`BaseResponse[ListingImportResponse]`)**: Trả về thông tin tiến trình Import Job (tương tự như response import json).
 
-- `POST /search` nhận `SearchRequest` gồm `query_text` + filter và trả về danh sách listing đã phân trang
-- `POST /search/feedback` ghi nhận feedback cơ bản cho một search query
+#### [GET] `/listings/{listing_id}`
+*   **Mô tả**: Xem thông tin chi tiết một tin đăng bất động sản.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `listing:read`.
+*   **Path Parameters**:
+    *   `listing_id` (Integer, Bắt buộc)
+*   **Response (`BaseResponse[ListingResponse]`)**: Thông tin chi tiết của tin đăng được truy vấn.
 
-#### Ghi chú cho FE
+#### [PATCH] `/listings/{listing_id}`
+*   **Mô tả**: Cập nhật thông tin chi tiết của tin đăng. Broker chỉ cập nhật được tin đăng do mình quản lý.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `listing:update` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `listing_id` (Integer, Bắt buộc)
+*   **Request Body (`ListingUpdate`)**: Tất cả các trường tương tự `ListingCreate` nhưng là tùy chọn (chỉ truyền trường cần sửa).
+*   **Response (`BaseResponse[ListingResponse]`)**: Dữ liệu tin đăng sau khi cập nhật.
 
-- `POST /search` là endpoint search listing thật trong MVP
-- Response đã có `items`, `total`, `limit`, `offset`, `query_text`, `applied_filters`
-- `POST /search/feedback` hiện là phần phụ trợ, có thể dùng sau khi có search query id
-- Chưa có `GET /search` như endpoint chính; không nên phụ thuộc vào route này cho UI search thật
+#### [PATCH] `/listings/{listing_id}/status`
+*   **Mô tả**: Đổi trạng thái hiển thị của tin đăng. Broker chỉ đổi được tin đăng của mình.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `listing:update` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `listing_id` (Integer, Bắt buộc)
+*   **Request Body (`ListingStatusUpdate`)**:
+    *   `status` (String, Bắt buộc): `active`, `draft`, hoặc `inactive`.
+*   **Response (`BaseResponse[ListingResponse]`)**: Dữ liệu tin đăng sau khi đổi trạng thái.
 
-### 8.2 Các endpoint search trong inventory cũ
+#### [DELETE] `/listings/{listing_id}`
+*   **Mô tả**: Xóa mềm tin đăng (Ghi nhận thời gian xóa vào trường `deleted_at`, không xóa vật lý khỏi Database).
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `listing:delete` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `listing_id` (Integer, Bắt buộc)
+*   **Response (`BaseResponse[ListingResponse]`)**: Trả về thông tin tin đăng vừa bị xóa mềm.
 
-Các route dưới đây đang được liệt kê theo nghiệp vụ tương lai, nhưng **không thấy trong router hiện tại**:
+#### [GET] `/listings/import-jobs`
+*   **Mô tả**: Xem danh sách lịch sử các lượt import dữ liệu trong Tenant.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `listing:read`.
+*   **Query Parameters**:
+    *   `limit` (Integer, Mặc định: 20)
+    *   `offset` (Integer, Mặc định: 0)
+*   **Response (`BaseResponse[list[ImportJobResponse]]`)**: Danh sách các lượt Import Job.
 
-- `GET /search/listings`
-- `POST /search/ai`
-- `GET /search/history`
-- `GET /search/history/{id}`
-- `POST /search/history/{id}/feedback`
-- `GET /search/history/{id}/feedback`
-- `GET /search/suggestions`
-- `GET /search/autocomplete`
-
-> Nếu FE cần search thật, cần xác nhận lại với backend trước khi integrate.
+#### [GET] `/listings/import-jobs/{job_id}`
+*   **Mô tả**: Xem thông tin chi tiết và tiến trình xử lý của một lượt Import Job theo ID.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `listing:read`.
+*   **Path Parameters**:
+    *   `job_id` (Integer, Bắt buộc)
+*   **Response (`BaseResponse[ImportJobResponse]`)**: Chi tiết trạng thái của Job (`completed`, `processing`, `failed`, v.v.).
 
 ---
 
-## 9. Chat / Conversation / Memory
+### 3.5 Nhóm Quản lý Khách hàng (`/clients`)
 
-> Router hiện tại trong `app/api/routers/chat.py` đã được tích hợp đầy đủ tính năng AI Orchestrator (LangGraph + Gemini), quản lý bộ nhớ ngắn hạn (summary) và bộ nhớ dài hạn (Mem0/Qdrant).
+Tập hợp các API phục vụ cho tính năng CRM của Broker, lưu giữ tương tác và thông tin nhu cầu khách hàng.
 
-### 9.1 Endpoint hiện có trong router
+#### [GET] `/clients`
+*   **Mô tả**: Lấy danh sách khách hàng trong Tenant kèm bộ lọc nâng cao và phân trang.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `client:read`. Broker thông thường chỉ xem được khách hàng do mình quản lý.
+*   **Query Parameters (Bộ lọc `ClientListFilters`)**:
+    *   `status` (String: `new`, `qualified`, `contacted`, `closed`, `archived`, Tùy chọn)
+    *   `keyword` (String, Tùy chọn): Tìm kiếm theo tên khách hàng.
+    *   `phone` / `email` (String, Tùy chọn): Tìm kiếm chính xác số điện thoại / email.
+    *   `limit` (Integer, Mặc định: 20)
+    *   `offset` (Integer, Mặc định: 0)
+    *   `sort_by` (String: `created_at`, `updated_at`, `full_name`, Mặc định: `"created_at"`)
+    *   `sort_order` (String: `asc`, `desc`, Mặc định: `"desc"`)
+*   **Response (`BaseResponse[ClientListResponse]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "items": [
+          {
+            "id": 1,
+            "tenant_id": 1,
+            "broker_user_id": 1,
+            "full_name": "Nguyễn Khách Hàng",
+            "phone": "0901234567",
+            "email": "khachhang@example.com",
+            "customer_type": "buyer",
+            "goal_type": "buy",
+            "budget_min": 5000000000.0,
+            "budget_max": 7000000000.0,
+            "status": "new",
+            "summary": "Tìm nhà mặt phố kinh doanh khu vực Bình Thạnh",
+            "preference_json": {
+              "districts": ["Bình Thạnh", "Phú Nhuận"],
+              "min_bedrooms": 3
+            },
+            "interaction_json": {
+              "last_contact_date": "2026-05-21T09:00:00Z"
+            },
+            "created_at": "2026-05-21T09:00:00Z",
+            "updated_at": "2026-05-21T09:00:00Z",
+            "deleted_at": null
+          }
+        ],
+        "total": 15,
+        "limit": 20,
+        "offset": 0
+      }
+    }
+    ```
 
-#### API đã có
+#### [POST] `/clients`
+*   **Mô tả**: Tạo mới thông tin khách hàng.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `client:create`. Khi tạo mới, tài khoản của Broker hiện tại sẽ tự động được gán làm `broker_user_id` (người quản lý).
+*   **Request Body (`ClientCreate`)**:
+    *   `full_name` (String, Bắt buộc, Tối đa 255 ký tự)
+    *   `phone` (String, Tùy chọn, Tối đa 30 ký tự)
+    *   `email` (String - EmailStr, Tùy chọn)
+    *   `customer_type` (String, Mặc định: `"buyer"`, Tối đa 50 ký tự)
+    *   `goal_type` (String, Mặc định: `"buy"`, Tối đa 50 ký tự)
+    *   `budget_min` / `budget_max` (Float, Tùy chọn, `>= 0`): Ngân sách mong muốn của khách.
+    *   `status` (String: `new`, `qualified`, `contacted`, `closed`, `archived`, Mặc định: `"new"`)
+    *   `summary` (String, Tùy chọn): Tóm tắt nhu cầu.
+    *   `preference_json` (Object, Tùy chọn): Bộ lọc sở thích chi tiết (JSON).
+    *   `interaction_json` (Object, Tùy chọn): Nhật ký ghi chú tương tác dạng cấu trúc (JSON).
+*   **Response (`BaseResponse[ClientResponse]`)**: Chi tiết thông tin khách hàng vừa tạo.
 
-- `GET /chat/sessions` — Lấy danh sách session của broker hiện tại.
-- `POST /chat/sessions` — Tạo session mới.
-- `GET /chat/sessions/{session_id}` — Lấy chi tiết session.
-- `PATCH /chat/sessions/{session_id}` — Cập nhật thông tin session (title, client_id).
-- `DELETE /chat/sessions/{session_id}` — Xóa mềm session và toàn bộ tin nhắn liên quan.
-- `GET /chat/sessions/{session_id}/messages` — Lấy lịch sử tin nhắn của session.
-- `POST /chat/messages/ai` — Gửi tin nhắn chạy AI Orchestrator để nhận phản hồi từ AI Assistant.
-- `GET /chat/sessions/{session_id}/memories` — Lấy toàn bộ bộ nhớ dài hạn (facts) của session.
-- `DELETE /chat/memories/{memory_id}` — Xóa một memory fact cụ thể theo ID.
-- `POST /chat/sessions/{session_id}/reset-memory` — Reset short-term summary và checkpoint đếm lượt chat.
+#### [GET] `/clients/{client_id}`
+*   **Mô tả**: Lấy thông tin chi tiết một khách hàng.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `client:read` (Kiểm tra quyền sở hữu: Broker phải sở hữu khách này).
+*   **Path Parameters**:
+    *   `client_id` (Integer, Bắt buộc)
+*   **Response (`BaseResponse[ClientResponse]`)**: Chi tiết khách hàng được truy vấn.
 
-#### Chức năng thực tế hiện tại
+#### [GET] `/clients/{client_id}/listings`
+*   **Mô tả**: Lấy danh sách các tin đăng BDS đã từng được gợi ý hoặc gửi cho khách hàng này.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `client:read` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `client_id` (Integer, Bắt buộc)
+*   **Query Parameters**:
+    *   `limit` (Integer, Mặc định: 50)
+    *   `offset` (Integer, Mặc định: 0)
+*   **Response (`BaseResponse[list[ClientSentListingResponse]]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": [
+        {
+          "id": 1,
+          "tenant_id": 1,
+          "client_id": 1,
+          "listing_id": 10,
+          "broker_user_id": 1,
+          "message": "Căn này rất khớp với các tiêu chí phòng ngủ anh cần.",
+          "status": "sent",
+          "created_at": "2026-05-21T09:30:00Z"
+        }
+      ]
+    }
+    ```
 
-- **AI Orchestration**: Luồng `POST /chat/messages/ai` là cổng giao tiếp chính với AI. Nó chạy qua graph LangGraph để thu thập ngữ cảnh (Client Profile, Search queries/listings), đối chiếu long-term memory từ Qdrant, sau đó gọi Gemini sinh câu trả lời. Phản hồi trả về kèm telemetry metadata của request (`latency_ms`, `prompt_key`, `prompt_version`, `model_name`, `search_query_id` nếu có).
-- **Background Memory Extraction**: Sau mỗi tin nhắn assistant được lưu, một background thread được khởi chạy tự động trích xuất các facts từ cuộc hội thoại và đẩy vào Mem0/Qdrant thông qua `infer=True`, đồng thời cập nhật summary ngắn hạn nếu đủ 5 lượt chat (turns).
-- **Memory CRUD**: Hỗ trợ xem các memories của session (`GET /sessions/{session_id}/memories`) và xóa bỏ các memory bị sai (`DELETE /memories/{memory_id}`).
+#### [GET] `/clients/{client_id}/listings/{listing_id}`
+*   **Mô tả**: Kiểm tra xem một tin đăng cụ thể đã từng được gửi cho khách hàng này hay chưa để tránh gửi trùng lặp.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `client:read` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `client_id` (Integer, Bắt buộc)
+    *   `listing_id` (Integer, Bắt buộc)
+*   **Response (`BaseResponse[dict[str, bool]]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "already_sent": true
+      }
+    }
+    ```
 
-#### Ghi chú cho FE
+#### [POST] `/clients/{client_id}/listings/{listing_id}`
+*   **Mô tả**: Lưu thông tin liên kết khi Broker gửi/đề xuất tin đăng bất động sản cho khách hàng.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `client:update` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `client_id` / `listing_id` (Integer, Bắt buộc)
+*   **Query Parameters**:
+    *   `message` (String, Tùy chọn): Lời nhắn gửi đi cùng với tin đăng.
+*   **Response (`BaseResponse[ClientListingLinkResponse]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "already_linked": true,
+        "client_listing_id": 12
+      }
+    }
+    ```
 
-- FE sử dụng `POST /chat/messages/ai` làm endpoint chat chính để chat với AI.
-- Sử dụng `GET /chat/sessions/{session_id}/memories` để hiển thị các facts mà AI đã nhớ về khách hàng này, và cung cấp nút xóa gọi tới `DELETE /chat/memories/{memory_id}` nếu broker muốn dọn dẹp các facts không chuẩn xác.
+#### [DELETE] `/clients/{client_id}/listings/{listing_id}`
+*   **Mô tả**: Gỡ bỏ liên kết tin đăng đã gửi ra khỏi lịch sử của khách hàng.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `client:update` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `client_id` / `listing_id` (Integer, Bắt buộc)
+*   **Response (`BaseResponse[dict[str, bool]]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "deleted": true
+      }
+    }
+    ```
+
+#### [GET] `/clients/{client_id}/context`
+*   **Mô tả**: Trả về hồ sơ ngữ cảnh thu gọn của khách hàng (gồm tóm tắt nhu cầu, sở thích thô, tương tác thô và lịch sử gửi tin đăng gần đây). Endpoint này đặc biệt quan trọng để FE lấy ngữ cảnh đưa vào khung chat AI.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `client:read` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `client_id` (Integer, Bắt buộc)
+*   **Response (`BaseResponse[ClientContextResponse]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "summary": "Tìm nhà mặt phố kinh doanh khu vực Bình Thạnh",
+        "preference_json": {
+          "districts": ["Bình Thạnh"]
+        },
+        "interaction_json": {},
+        "recent_listings": [
+          {
+            "id": 1,
+            "tenant_id": 1,
+            "client_id": 1,
+            "listing_id": 10,
+            "broker_user_id": 1,
+            "message": "...",
+            "status": "sent",
+            "created_at": "2026-05-21T09:30:00Z"
+          }
+        ]
+      }
+    }
+    ```
+
+#### [GET] `/clients/{client_id}/timeline`
+*   **Mô tả**: Lấy dòng thời gian các sự kiện tương tác của khách hàng theo thứ tự thời gian.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `client:read` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `client_id` (Integer, Bắt buộc)
+*   **Response (`BaseResponse[ClientTimelineResponse]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "events": [
+          {
+            "type": "call",
+            "content": "Đã gọi điện tư vấn giới thiệu dự án, khách hứa xem vào cuối tuần",
+            "actor_user_id": 1,
+            "tenant_id": 1,
+            "client_id": 1,
+            "created_at": "2026-05-21T10:00:00Z",
+            "metadata": {
+              "call_duration_seconds": 120
+            }
+          }
+        ],
+        "total": 1
+      }
+    }
+    ```
+
+#### [POST] `/clients/{client_id}/interactions`
+*   **Mô tả**: Ghi nhận một hành động tương tác mới với khách hàng vào dòng lịch sử (Timeline).
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `client:update` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `client_id` (Integer, Bắt buộc)
+*   **Request Body (`ClientInteractionCreate`)**:
+    *   `type` (String, Bắt buộc): Phân loại tương tác (`note`, `call`, `email`, `message`, `follow_up`).
+    *   `content` (String, Bắt buộc, Độ dài: 1 - 5000 ký tự): Nội dung chi tiết cuộc trao đổi hoặc ghi chú.
+    *   `metadata` (Object, Tùy chọn): Thuộc tính tùy chọn đi kèm.
+*   **Response (`BaseResponse[ClientResponse]`)**: Trả về dữ liệu chi tiết khách hàng sau cập nhật tương tác.
+
+#### [PATCH] `/clients/{client_id}`
+*   **Mô tả**: Cập nhật thông tin chi tiết khách hàng.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `client:update` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `client_id` (Integer, Bắt buộc)
+*   **Request Body (`ClientUpdate`)**: Tương tự `ClientCreate` nhưng mọi trường đều là tùy chọn.
+*   **Response (`BaseResponse[ClientResponse]`)**: Dữ liệu khách hàng sau khi cập nhật.
+
+#### [DELETE] `/clients/{client_id}`
+*   **Mô tả**: Xóa mềm khách hàng (Đặt ngày xóa vào `deleted_at`).
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `client:delete` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `client_id` (Integer, Bắt buộc)
+*   **Response (`BaseResponse[ClientResponse]`)**: Trả về thông tin của khách hàng bị xóa mềm.
 
 ---
 
-## 10. Dashboard / Stats / Activity
+### 3.6 Nhóm Tìm kiếm & AI Search (`/search`)
 
-> Chưa thấy các router này trong code hiện tại. Giữ lại ở đây như backlog để team cập nhật sau.
+Các cổng API phục vụ tìm kiếm thông minh kết hợp giữa NLP (Natural Language Processing) và bộ lọc thuộc tính bất động sản truyền thống.
 
-### 10.1 Dashboard tổng quan
+#### [POST] `/search`
+*   **Mô tả**: Endpoint chính thực hiện tìm kiếm BDS. Hệ thống tiếp nhận yêu cầu dạng văn bản tự nhiên (`query_text`) cùng bộ lọc nâng cao từ FE, phân tích ý đồ tìm kiếm (Intent parsing) trên backend và trả về các tin đăng phù hợp kèm theo thông tin các bộ lọc đã được backend tự động áp dụng.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `search:read`.
+*   **Request Body (`SearchRequest`)**:
+    *   `query_text` (String, Mặc định: `""`, Tối đa 2000 ký tự): Câu tìm kiếm tự do (ví dụ: "cần mua căn hộ 2pn giá dưới 3 tỷ ở Bình Thạnh").
+    *   `client_id` (Integer, Tùy chọn): Gắn ID khách hàng để hệ thống tự động tải sở thích/ngân sách khách hàng làm ngữ cảnh gợi ý.
+    *   `session_id` (Integer, Tùy chọn): Gắn phiên chat hiện tại để liên đới kết quả.
+    *   `intent` (String, Tùy chọn, Tối đa 100 ký tự)
+    *   *Bộ lọc thuộc tính kế thừa từ `SearchFilters`* (Tất cả là Tùy chọn): `status`, `listing_type`, `property_type`, `min_price`, `max_price`, `min_area`, `max_area`, `location_json`, `tag`, `min_front`, `max_front`, `min_room`, `max_room`, `min_toilet`, `max_toilet`, `min_floor`, `max_floor`, `limit` (Mặc định 20), `offset` (Mặc định 0), `sort_by` (`created_at`, `updated_at`, `price`, `area`), `sort_order` (`asc`, `desc`).
+*   **Response (`BaseResponse[SearchResult]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "items": [
+          {
+            "id": 10,
+            "tenant_id": 1,
+            "title": "Căn hộ Vinhomes 2PN tầng cao",
+            "price": 2850000000.0,
+            "area": 65.0,
+            "listing_type": "sell",
+            "property_type": "apartment",
+            "status": "active",
+            "address_text": "Bình Thạnh, TP.HCM",
+            "created_at": "2026-05-21T09:00:00Z",
+            "updated_at": "2026-05-21T09:00:00Z",
+            "deleted_at": null
+          }
+        ],
+        "total": 1,
+        "limit": 20,
+        "offset": 0,
+        "query_text": "cần mua căn hộ 2pn giá dưới 3 tỷ ở Bình Thạnh",
+        "search_query_id": 102,
+        "applied_filters": {
+          "listing_type": "sell",
+          "property_type": "apartment",
+          "max_price": 3000000000.0,
+          "min_room": 2
+        }
+      }
+    }
+    ```
 
-#### Chức năng
-
-- Số search, số listing active, số client
-- Hoạt động gần đây
-
-#### API backlog
-
-- `GET /dashboard`
-- `GET /dashboard/summary`
-- `GET /dashboard/activity`
-
----
-
-### 10.2 Báo cáo theo ngày
-
-#### Chức năng
-
-- Lấy thống kê theo ngày
-- Theo metric key
-
-#### API backlog
-
-- `GET /stats/daily`
-- `GET /stats/daily/{date}`
-- `GET /stats/metrics`
-
-#### Schema liên quan
-
-- `daily_stats`
-
----
-
-### 10.3 Activity log chung
-
-#### Chức năng
-
-- Ghi lại thao tác quan trọng
-- Xem lịch sử theo user/resource
-
-#### API backlog
-
-- `GET /activity-logs`
-- `GET /activity-logs/{id}`
-- `POST /activity-logs`
-
----
-
-### 10.4 Tracking sự kiện nghiệp vụ
-
-#### Chức năng
-
-- Log khi search, gửi listing, tạo client
-
-#### API backlog
-
-- `POST /events`
-- `POST /events/batch`
-
-#### Ghi chú
-
-- Có thể map sang `activity_logs` hoặc `daily_stats` tùy loại event
-
----
-
-## 11. Sync / Index Job
-
-> Chưa thấy các router/job APIs này trong code hiện tại. Giữ như backlog.
-
-### 11.1 Sync listing sang search index
-
-#### Chức năng
-
-- Đồng bộ listing sang search index
-- Reindex theo lịch hoặc theo yêu cầu
-
-#### API backlog
-
-- `POST /sync/listings`
-- `POST /sync/listings/{id}`
-- `POST /sync/reindex`
-- `GET /sync/jobs`
-- `GET /sync/jobs/{id}`
-
-#### Schema liên quan
-
-- `sync_jobs`
+#### [POST] `/search/feedback`
+*   **Mô tả**: Lưu lại hành động phản hồi của người dùng đối với các kết quả tìm kiếm bất động sản (ví dụ: click mở xem, bấm lưu, ẩn tin, hoặc đánh dấu không liên quan). Đây là cơ sở dữ liệu huấn luyện để cải thiện thuật toán gợi ý AI.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `search:create`.
+*   **Request Body (`SearchFeedbackRequest`)**:
+    *   `search_query_id` (Integer, Bắt buộc, `>= 1`): ID của lượt tìm kiếm được trả về từ `/search`.
+    *   `listing_id` (Integer, Tùy chọn, `>= 1`): ID của tin đăng tương tác.
+    *   `feedback_type` (String, Bắt buộc): `click`, `save`, `dismiss`, hoặc `not_relevant`.
+*   **Response (`BaseResponse[SearchFeedbackResult]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "saved": 1
+      }
+    }
+    ```
 
 ---
 
-### 11.2 Job monitoring
+### 3.7 Nhóm AI Copilot Chat & Memory (`/chat`)
 
-#### Chức năng
+Tâm điểm AI của dự án, quản lý hội thoại thời gian thực tích hợp điều phối LangGraph + Gemini, kết hợp tự động trích xuất thông tin khách hàng đẩy vào bộ nhớ dài hạn (Mem0 + Qdrant Vector).
 
-- Xem tiến trình job
-- Xem lỗi job
+#### [GET] `/chat/sessions`
+*   **Mô tả**: Lấy danh sách toàn bộ các phiên hội thoại AI của Broker hiện tại trong Tenant.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `chat:read`.
+*   **Query Parameters**:
+    *   `limit` (Integer, Mặc định: 20)
+    *   `offset` (Integer, Mặc định: 0)
+*   **Response (`BaseResponse[ChatSessionListResponse]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "items": [
+          {
+            "id": 5,
+            "tenant_id": 1,
+            "broker_user_id": 1,
+            "client_id": 1,
+            "title": "Tư vấn nhu cầu anh Nguyễn Khách Hàng",
+            "status": "active",
+            "summary_text": "Khách hàng muốn tìm mua nhà tại quận Bình Thạnh tài chính 6 tỷ...",
+            "context_json": {
+              "initial_trigger": "user_ui"
+            },
+            "created_at": "2026-05-21T10:00:00Z",
+            "updated_at": "2026-05-21T10:10:00Z"
+          }
+        ],
+        "total": 1,
+        "limit": 20,
+        "offset": 0
+      }
+    }
+    ```
 
-#### API backlog
+#### [POST] `/chat/sessions`
+*   **Mô tả**: Khởi tạo một phiên hội thoại mới với AI. Có thể liên kết trước với một khách hàng (`client_id`) để AI tự động nạp hồ sơ của khách hàng đó vào trí nhớ hội thoại.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `chat:create`.
+*   **Request Body (`ChatSessionCreate`)**:
+    *   `title` (String, Tùy chọn, Tối đa 255 ký tự): Tiêu đề phiên chat (nếu trống, hệ thống sẽ tự sinh dựa trên câu chat đầu tiên).
+    *   `client_id` (Integer, Tùy chọn): ID khách hàng liên kết.
+    *   `context_json` (Object, Tùy chọn): Cấu hình bổ sung.
+*   **Response (`BaseResponse[ChatSessionResponse]`)**: Dữ liệu chi tiết phiên chat vừa tạo.
 
-- `GET /jobs`
-- `GET /jobs/{id}`
-- `PATCH /jobs/{id}/retry`
-- `PATCH /jobs/{id}/cancel`
+#### [GET] `/chat/sessions/{session_id}`
+*   **Mô tả**: Lấy thông tin cấu hình chi tiết của một phiên chat cụ thể.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `chat:read` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `session_id` (Integer, Bắt buộc)
+*   **Response (`BaseResponse[ChatSessionResponse]`)**: Chi tiết cấu hình phiên chat.
+
+#### [PATCH] `/chat/sessions/{session_id}`
+*   **Mô tả**: Thay đổi tiêu đề phiên chat hoặc đổi khách hàng đang liên kết.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `chat:update` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `session_id` (Integer, Bắt buộc)
+*   **Request Body (`ChatSessionUpdate`)**:
+    *   `title` (String, Tùy chọn, Tối đa 255 ký tự)
+    *   `client_id` (Integer, Tùy chọn)
+*   **Response (`BaseResponse[ChatSessionResponse]`)**: Trạng thái phiên chat sau sửa đổi.
+
+#### [DELETE] `/chat/sessions/{session_id}`
+*   **Mô tả**: Xóa phiên chat và toàn bộ các tin nhắn bên trong (Xóa mềm).
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `chat:delete` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `session_id` (Integer, Bắt buộc)
+*   **Response (`BaseResponse[bool]`)**: Trả về `{"data": true}` khi thành công.
+
+#### [GET] `/chat/sessions/{session_id}/messages`
+*   **Mô tả**: Tải lịch sử tin nhắn trong phiên chat phục vụ dựng khung chat phía FE.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `chat:read` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `session_id` (Integer, Bắt buộc)
+*   **Query Parameters**:
+    *   `limit` (Integer, Mặc định: 20): Số tin nhắn tải về.
+*   **Response (`BaseResponse[ChatMessageListResponse]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "items": [
+          {
+            "id": 12,
+            "session_id": 5,
+            "sender_type": "user",
+            "sender_user_id": 1,
+            "message_type": "text",
+            "content": "Khách thích căn nhà phố nào ở Bình Thạnh không em?",
+            "meta_data": {},
+            "created_at": "2026-05-21T10:05:00Z"
+          },
+          {
+            "id": 13,
+            "session_id": 5,
+            "sender_type": "assistant",
+            "sender_user_id": null,
+            "message_type": "text",
+            "content": "Dựa trên bộ nhớ, anh Nguyễn Khách Hàng thích căn nhà 3 phòng ngủ...",
+            "meta_data": {
+              "model_name": "gemini-1.5-pro",
+              "latency_ms": 1120
+            },
+            "created_at": "2026-05-21T10:05:02Z"
+          }
+        ],
+        "total": 2
+      }
+    }
+    ```
+
+#### [POST] `/chat/messages/ai`
+*   **Mô tả**: **Cổng gọi hội thoại với AI (Orchestrator).** Nhận tin nhắn từ Broker, kích hoạt luồng LangGraph tích hợp dịch vụ gọi Gemini. Hệ thống sẽ tự động tổng hợp thông tin dự án, chạy vector search tìm kiếm BDS, tra cứu bộ nhớ dài hạn, sinh câu trả lời đồng thời kích hoạt một tiến trình ngầm (Background Thread) phân tích văn bản để tự động trích xuất sở thích khách hàng đẩy ngược vào bộ nhớ dài hạn và cập nhật tóm tắt ngắn hạn.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `chat:create` (Kiểm tra quyền sở hữu trên Session).
+*   **Request Body (`ChatMessageCreate`)**:
+    *   `session_id` (Integer, Bắt buộc, `>= 1`)
+    *   `content` (String, Bắt buộc, Độ dài: 1 - 12000 ký tự): Câu hỏi/yêu cầu gửi đến AI Copilot.
+    *   `message_type` (String, Mặc định: `"text"`): Loại tin nhắn.
+    *   `meta_data` (Object, Tùy chọn): Thuộc tính tùy chọn gửi lên.
+*   **Response (`BaseResponse[ChatMessageResponse]`)**: Câu trả lời chính thức từ AI Assistant.
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": {
+        "id": 14,
+        "session_id": 5,
+        "sender_type": "assistant",
+        "sender_user_id": null,
+        "message_type": "text",
+        "content": "Dạ, em đã tìm thấy 2 căn nhà phố phù hợp tại Bình Thạnh có giá dưới 7 tỷ...",
+        "meta_data": {
+          "model_name": "gemini-1.5-pro",
+          "latency_ms": 1380,
+          "search_query_id": 105
+        },
+        "created_at": "2026-05-21T10:10:02Z"
+      }
+    }
+    ```
+
+#### [GET] `/chat/sessions/{session_id}/memories`
+*   **Mô tả**: Tải danh sách bộ nhớ dài hạn (Các sự thật - **Facts** về khách hàng) mà AI tự động trích xuất từ cuộc trò chuyện hiện tại hoặc các cuộc trò chuyện trước đó của khách hàng này từ Qdrant/Mem0.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `chat:read` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `session_id` (Integer, Bắt buộc)
+*   **Response (`BaseResponse[list[dict]]`)**:
+    ```json
+    {
+      "success": true,
+      "status_code": 200,
+      "message": "Success",
+      "data": [
+        {
+          "id": "mem_fac_11abc",
+          "text": "Khách hàng muốn có sân đỗ ô tô",
+          "created_at": "2026-05-21T10:05:30Z"
+        },
+        {
+          "id": "mem_fac_22def",
+          "text": "Khách không thích nhà hướng Tây",
+          "created_at": "2026-05-21T10:05:35Z"
+        }
+      ]
+    }
+    ```
+
+#### [DELETE] `/chat/memories/{memory_id}`
+*   **Mô tả**: Xóa bỏ một thông tin bộ nhớ dài hạn (Fact) của khách hàng bị AI trích xuất sai hoặc không còn phù hợp.
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `chat:delete`.
+*   **Path Parameters**:
+    *   `memory_id` (String, Bắt buộc): Mã bộ nhớ được lấy từ API danh sách memories.
+*   **Response (`BaseResponse[bool]`)**: Trả về `{"data": true}` khi xóa thành công.
+
+#### [POST] `/chat/sessions/{session_id}/reset-memory`
+*   **Mô tả**: Khôi phục lại trạng thái bộ nhớ ngắn hạn của phiên chat (Hủy thông tin summary hiện tại và reset biến đếm lượt hội thoại).
+*   **Quyền truy cập**: **Authenticated User** + Quyền hạn `chat:update` (Kiểm tra quyền sở hữu).
+*   **Path Parameters**:
+    *   `session_id` (Integer, Bắt buộc)
+*   **Response (`BaseResponse[ChatSessionResponse]`)**: Dữ liệu phiên chat sau khi reset bộ nhớ ngắn hạn.
 
 ---
 
-## 12. Upload / File / Media
+## 4. Backlog - Các Endpoint CHƯA PHÁT TRIỂN trong thực tế
 
-> Chưa thấy router file/media trong code hiện tại. Giữ như backlog.
+Để tránh hiểu nhầm cho đội ngũ phát triển Frontend, dưới đây là danh sách các API được liệt kê trong tài liệu thiết kế cũ nhưng **hiện chưa được phát triển hoặc chưa có route thật trên Backend**:
 
-### 12.1 Upload file chung
+### 4.1 Quản trị Người dùng (User CRUD)
+*Các chức năng này hiện tại được cấu hình gộp qua router auth hoặc quản lý cứng, chưa có API CRUD riêng biệt:*
+*   `POST /users` (Tạo mới User thủ công từ Admin)
+*   `GET /users` & `GET /users/{id}` (Xem danh sách/chi tiết user)
+*   `PATCH /users/{id}` & `PATCH /users/{id}/status` & `PATCH /users/{id}/role` (Cập nhật thông tin/trạng thái/vai trò)
+*   `DELETE /users/{id}` (Xóa user)
 
-#### Chức năng
+### 4.2 Quản trị Phiên làm việc (Session Management)
+*   `GET /users/me/sessions` (Xem danh sách các phiên đăng nhập đang hoạt động)
+*   `DELETE /users/me/sessions/{sessionId}` (Thu hồi một phiên đăng nhập)
+*   `DELETE /users/me/sessions` (Hủy toàn bộ phiên đăng nhập)
 
-- Upload ảnh, excel, tài liệu
-- Trả về URL file
+### 4.3 CRUD Quyền hạn nâng cao (Permissions & Custom Roles)
+*Hệ thống hiện dùng phân quyền tĩnh được seeding sẵn trong Database, chưa hỗ trợ CRUD động từ client:*
+*   `GET /permissions`, `POST /permissions`, `GET /permissions/{id}`, `PATCH /permissions/{id}`, `DELETE /permissions/{id}`
+*   `POST /roles`, `PATCH /roles/{id}`, `DELETE /roles/{id}`
+*   `GET /roles/{id}/users`, `POST /roles/{id}/users`, `DELETE /roles/{id}/users/{userId}`
+*   `GET /roles/{id}/permissions`, `POST /roles/{id}/permissions`, `DELETE /roles/{id}/permissions/{permissionId}`
 
-#### API backlog
+### 4.4 Thao tác tin đăng BDS nâng cao (Listing Media/Analytics)
+*   `POST /listings/{id}/media`, `GET /listings/{id}/media`, `DELETE /listings/{id}/media/{mediaId}` (Thao tác file media đơn lẻ)
+*   `PATCH /listings/{id}/tags`, `PATCH /listings/{id}/attributes`, `PATCH /listings/{id}/geo` (Cập nhật trường phân mảnh riêng lẻ)
+*   `GET /listings/{id}/stats`, `GET /listings/popular`, `GET /listings/trending` (API Thống kê tin đăng)
 
-- `POST /files/upload`
-- `POST /files/batch-upload`
-- `GET /files/{id}`
-- `DELETE /files/{id}`
+### 4.5 Thao tác khách hàng nâng cao (Client Notes/Preferences CRUD)
+*   `GET /clients/{id}/summary` (Tổng kết khách hàng riêng biệt)
+*   `GET /clients/{id}/notes`, `POST /clients/{id}/notes`, `PATCH /clients/{id}/notes/{noteId}`, `DELETE /clients/{id}/notes/{noteId}` (Ghi chú thô của khách hàng)
+*   `GET /clients/{id}/preferences`, `PATCH /clients/{id}/preferences`, `POST /clients/{id}/preferences/tags`, `DELETE /clients/{id}/preferences/tags/{tag}` (Cấu hình bộ lọc thô)
 
----
+### 4.6 Thống kê và Báo cáo hoạt động (Dashboard/Audit Logs)
+*   `GET /dashboard`, `GET /dashboard/summary`, `GET /dashboard/activity`
+*   `GET /stats/daily`, `GET /stats/daily/{date}`, `GET /stats/metrics`
+*   `GET /activity-logs`, `GET /activity-logs/{id}`, `POST /activity-logs`
+*   `POST /events`, `POST /events/batch`
 
-### 12.2 Media gallery
+### 4.7 Đồng bộ hóa & Sync Jobs (Elasticsearch/Search index Sync)
+*   `POST /sync/listings`, `POST /sync/listings/{id}`, `POST /sync/reindex`
+*   `GET /sync/jobs`, `GET /sync/jobs/{id}`
+*   `GET /jobs`, `GET /jobs/{id}`, `PATCH /jobs/{id}/retry`, `PATCH /jobs/{id}/cancel`
 
-#### Chức năng
-
-- Danh sách file theo listing / client / chat
-
-#### API backlog
-
-- `GET /media`
-- `GET /media/{id}`
-
----
-
-## 13. Health / System
-
-> Router health hiện có trong `app/api/routers/health.py`.
->
-> Đây là endpoint nhỏ nhưng FE / devops đều có thể dùng để kiểm tra app còn sống hay không.
-
-### 13.1 Healthcheck
-
-#### API đã có
-
-- `GET /health`
-
-#### Response
-
-```json
-{
-  "success": true,
-  "status_code": 200,
-  "message": "Success",
-  "data": {
-    "status": "ok"
-  }
-}
-```
-
-#### Ghi chú cho FE
-
-- Đây là endpoint đơn giản nhất để check backend up
-- Chưa thấy các route `/health/live` hay `/health/ready` trong router hiện tại
-
-### 13.2 Metadata hệ thống
-
-#### API hiện chưa thấy
-
-- `GET /meta`
-- `GET /version`
-
-> Nếu team cần version/build info cho FE, cần bổ sung router riêng sau.
+### 4.8 Upload File chung & Media Gallery
+*   `POST /files/upload`, `POST /files/batch-upload`, `GET /files/{id}`, `DELETE /files/{id}`
+*   `GET /media`, `GET /media/{id}`
 
 ---
 
-## 14. Checklist ưu tiên coding MVP
+## 5. Lưu ý đặc biệt dành cho Frontend khi gọi API
 
-### Bắt buộc trước
-
-- [x] Auth / session / password reset (DONE)
-- [x] User / profile (DONE)
-- [x] Listing CRUD (DONE)
-- [x] Client CRUD (DONE)
-- [x] Search filter / AI search (DONE - `POST /search` is live)
-- [x] Chat session / message / summary (DONE - Epic 6 LangGraph orchestrator, memory & prompt registry live)
-- [x] Healthcheck (DONE)
-
-### Nên làm ngay sau đó
-
-- [x] Role / permission / RBAC guard (PARTIAL - core guard exists, CRUD permission APIs still pending)
-- [ ] Import listing
-- [ ] Dashboard summary
-- [ ] Search history / feedback
-- [ ] Sync listing sang index
-
-### Có thể để cuối MVP
-
-- [x] Memory layer đầy đủ (DONE - Mem0 Service + Qdrant integrated)
-- File gallery nâng cao
-- Job retry/cancel mở rộng
-
----
-
-## 15. Ghi chú khi code
-
-- Endpoint nào có ảnh hưởng dữ liệu thì nên có service riêng để dễ test
-- Giữ API ngắn gọn và nhất quán
-- Nếu một chức năng chưa phục vụ trực tiếp MVP thì không đưa vào file này
-- Khi scope đổi, cập nhật lại inventory trước rồi mới code
+1.  **JWT Token**: Đừng quên gắn Header `Authorization: Bearer <access_token>` cho tất cả các API ngoại trừ nhóm `/auth` (đăng ký, login, refresh, logout, quên mật khẩu) và `/health`.
+2.  **Cookie**: API Login và Refresh tự động thiết lập Cookie `refresh_token`. Hãy đảm bảo cấu hình HTTP client ở FE có bật tính năng gửi cookie trong request (đối với Axios, hãy cấu hình `{ withCredentials: true }`).
+3.  **Tenant Context**: Đảm bảo tài khoản người dùng của bạn đã được gắn `tenant_id` hợp lệ trong cơ sở dữ liệu. Nếu không, các endpoint thuộc Listing, Client, Search và Chat sẽ báo lỗi không xác định được phạm vi Tenant (Tenant Mismatch).
+4.  **Bọc BaseResponse**: Mọi đối tượng dữ liệu trả về đều nằm bên dưới lớp bọc `.data`. FE cần truy cập vào `.data` trước khi đọc thông tin chi tiết (ví dụ: `response.data.items`).
+5.  **Cập nhật dữ liệu**: Đối với phương thức `PATCH` (như `/listings/{id}`, `/clients/{id}`), chỉ truyền lên các thuộc tính có thay đổi, giữ nguyên các thuộc tính khác.

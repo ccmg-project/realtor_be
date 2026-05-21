@@ -83,7 +83,7 @@ def normalize_data(input_file: str, output_file: str) -> None:
 
 
 def import_db(input_file: str, tenant_id: int) -> None:
-    """Import normalized data into the database."""
+    """Import normalized data into the database and sync to Qdrant."""
     input_path = Path(input_file)
     if not input_path.exists():
         print(f"Error: Input file {input_path} does not exist.")
@@ -132,8 +132,87 @@ def import_db(input_file: str, tenant_id: int) -> None:
                 session.flush()
 
         session.commit()
+        print(f"Import complete. Inserted: {inserted}, Skipped (already exists): {skipped}")
 
-    print(f"Import complete. Inserted: {inserted}, Skipped (already exists): {skipped}")
+        # Now, sync all listings for this tenant to Qdrant
+        print("Syncing listings to Qdrant for semantic search...")
+        try:
+            from qdrant_client import QdrantClient
+            from qdrant_client.http.models import Distance, VectorParams, PointStruct
+            from app.core.config import get_settings
+            from app.orchestrator.embedding import EmbeddingService
+
+            settings = get_settings()
+            qdrant_url = settings.qdrant_url or "http://localhost:6333"
+            qdrant_api_key = settings.qdrant_api_key or None
+            collection_name = "listings_semantic"
+
+            # 1. Initialize client and collection
+            q_client = QdrantClient(url=qdrant_url, api_key=qdrant_api_key)
+            embed_service = EmbeddingService.get_instance()
+            vector_size = embed_service.dimension
+
+            # Check and create collection
+            collections = [c.name for c in q_client.get_collections().collections]
+            if collection_name not in collections:
+                q_client.create_collection(
+                    collection_name=collection_name,
+                    vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE),
+                )
+                print(f"Created Qdrant collection '{collection_name}' with size {vector_size}")
+
+            # 2. Fetch all listings for this tenant to index/re-index
+            listings = session.query(Listing).filter_by(tenant_id=tenant_id, status="active").all()
+            print(f"Generating embeddings for {len(listings)} listings...")
+
+            points = []
+            for listing in listings:
+                # Construct semantic text representation
+                text_parts = [
+                    listing.title or "",
+                    listing.description or ""
+                ]
+                if listing.address_text:
+                    text_parts.append(f"Address: {listing.address_text}")
+                if listing.tags:
+                    tags_str = ", ".join(listing.tags)
+                    text_parts.append(f"Tags: {tags_str}")
+                
+                text_to_embed = "\n".join(text_parts)
+                
+                # Generate embedding
+                vector = embed_service.encode_single(text_to_embed)
+                
+                points.append(
+                    PointStruct(
+                        id=listing.id,
+                        vector=vector,
+                        payload={
+                            "listing_id": listing.id,
+                            "tenant_id": listing.tenant_id,
+                            "title": listing.title
+                        }
+                    )
+                )
+
+            # 3. Upsert to Qdrant
+            if points:
+                # Upsert in batches of 50 to be safe
+                batch_size = 50
+                for i in range(0, len(points), batch_size):
+                    batch = points[i:i+batch_size]
+                    q_client.upsert(
+                        collection_name=collection_name,
+                        points=batch
+                    )
+                print(f"Successfully synced {len(points)} listings to Qdrant collection '{collection_name}'")
+            else:
+                print("No listings found to sync.")
+
+        except Exception as e:
+            print(f"Error syncing to Qdrant: {e}")
+            import traceback
+            traceback.print_exc()
 
 
 def build_parser() -> argparse.ArgumentParser:
