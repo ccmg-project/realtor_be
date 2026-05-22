@@ -95,4 +95,7 @@ class EmbeddingService:
     def similarity(self, text_a: str, text_b: str) -> float:
         """Compute cosine similarity between two texts."""
         vecs = self.encode([text_a, text_b], normalize=True)
+        if len(vecs) < 2:
+            logger.warning("similarity() received fewer than 2 vectors from encode(); returning 0.0")
+            return 0.0
         return sum(a * b for a, b in zip(vecs[0], vecs[1]))
