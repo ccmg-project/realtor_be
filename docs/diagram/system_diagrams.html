@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Realtor AI Copilot - System Diagrams Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Theme: Slate Blue (Default) */
+            --bg-color: #0b0f19;
+            --sidebar-bg: rgba(15, 23, 42, 0.85);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(51, 65, 85, 0.6);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            --primary: #38bdf8;
+            --primary-glow: rgba(56, 189, 248, 0.15);
+            --accent: #a78bfa;
+            --accent-glow: rgba(167, 139, 250, 0.15);
+            --success: #34d399;
+            --success-glow: rgba(52, 211, 153, 0.15);
+            
+            --neon-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+            --glass-backdrop: blur(12px);
+            --transition-speed: 0.3s;
+        }
+
+        /* Alternate Theme: Cyber Neon */
+        [data-theme="cyber"] {
+            --bg-color: #030712;
+            --sidebar-bg: rgba(17, 24, 39, 0.9);
+            --card-bg: rgba(31, 41, 55, 0.65);
+            --border-color: rgba(244, 63, 94, 0.4);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary: #f43f5e;
+            --primary-glow: rgba(244, 63, 94, 0.2);
+            --accent: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.2);
+            --neon-shadow: 0 0 20px rgba(244, 63, 94, 0.35);
+        }
+
+        /* Alternate Theme: Emerald Forest */
+        [data-theme="forest"] {
+            --bg-color: #022c22;
+            --sidebar-bg: rgba(6, 78, 59, 0.85);
+            --card-bg: rgba(4, 120, 87, 0.35);
+            --border-color: rgba(16, 185, 129, 0.4);
+            --text-main: #f0fdf4;
+            --text-muted: #a7f3d0;
+            --primary: #34d399;
+            --primary-glow: rgba(52, 211, 153, 0.2);
+            --accent: #fbbf24;
+            --accent-glow: rgba(251, 191, 36, 0.2);
+            --neon-shadow: 0 0 15px rgba(52, 211, 153, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(167, 139, 250, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Sidebar Styling */
+        aside {
+            width: 320px;
+            background: var(--sidebar-bg);
+            backdrop-filter: var(--glass-backdrop);
+            border-right: 1px solid var(--border-color);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: all var(--transition-speed) ease;
+        }
+
+        .sidebar-header {
+            padding: 30px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .nav-sections {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 16px;
+        }
+
+        .nav-group {
+            margin-bottom: 24px;
+        }
+
+        .nav-group-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 12px;
+            padding-left: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+            padding-left: 16px;
+        }
+
+        .nav-item.active {
+            color: #ffffff;
+            background: var(--primary-glow);
+            border-color: rgba(56, 189, 248, 0.3);
+            font-weight: 600;
+            box-shadow: var(--neon-shadow);
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Controls Area */
+        .control-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .theme-selector {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 2px;
+            border: 1px solid var(--border-color);
+        }
+
+        .theme-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .theme-btn.active {
+            background: var(--primary);
+            color: #000000;
+        }
+
+        /* Main Workspace */
+        main {
+            margin-left: 320px;
+            flex: 1;
+            padding: 40px;
+            max-width: 1400px;
+        }
+
+        header {
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title p {
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-size: 1rem;
+        }
+
+        .tab-nav {
+            display: flex;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 4px;
+            border-radius: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px 24px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 20px;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+        }
+
+        /* Diagram Cards Grid */
+        .diagram-section {
+            opacity: 0;
+            height: 0;
+            overflow: hidden;
+            pointer-events: none;
+            position: absolute;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            width: 100%;
+        }
+
+        .diagram-section.active {
+            opacity: 1;
+            height: auto;
+            overflow: visible;
+            pointer-events: auto;
+            position: relative;
+            transform: translateY(0);
+        }
+
+        .diagram-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            backdrop-filter: var(--glass-backdrop);
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            position: relative;
+        }
+
+        .diagram-card:hover {
+            border-color: rgba(56, 189, 248, 0.4);
+            box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.5), var(--neon-shadow);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+        }
+
+        .card-title h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .badge {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Render Container */
+        .mermaid-container {
+            background: #0f172a;
+            border-radius: 12px;
+            padding: 24px;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: auto;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .mermaid-container svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Action Buttons */
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-glow);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        /* Code block toggle view */
+        .code-block {
+            display: none;
+            background: #090d16 !important;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--text-main);
+            margin-top: 15px;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .code-block.active {
+            display: block;
+        }
+
+        /* Fullscreen Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(7, 9, 15, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title h4 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .modal-close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 2rem;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .modal-close-btn:hover {
+            color: var(--primary);
+        }
+
+        .modal-body {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #090d16;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .zoom-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .zoom-container:active {
+            cursor: grabbing;
+        }
+
+        .zoom-content {
+            transition: transform 0.1s ease-out;
+            transform-origin: center center;
+        }
+
+        .zoom-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .zoom-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .zoom-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--primary);
+        }
+
+        .screenshot-guide {
+            background-color: var(--primary-glow);
+            border-left: 4px solid var(--primary);
+            padding: 16px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 35px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .screenshot-guide strong {
+            color: #ffffff;
+        }
+
+        /* custom styling overrides for Mermaid diagrams inside svg */
+        .mermaid svg {
+            font-family: 'Inter', sans-serif !important;
+        }
+        
+        .mermaid .actor {
+            fill: #818cf8 !important;
+            stroke: #312e81 !important;
+            stroke-width: 2px !important;
+        }
+
+        /* Styles specifically for flowchart elements */
+        .node rect, .node circle, .node polygon, .node path {
+            transition: all 0.3s ease;
+        }
+    </style>
+    <!-- Mermaid.js Setup -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            flowchart: {
+                useMaxWidth: false,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            themeVariables: {
+                background: '#0f172a',
+                primaryColor: '#1e293b',
+                primaryTextColor: '#e2e8f0',
+                lineColor: '#38bdf8',
+                textColor: '#94a3b8',
+                actorBorder: '#4f46e5',
+                actorBkg: '#312e81',
+                actorTextColor: '#ffffff',
+                signalColor: '#818cf8',
+                signalLineColor: '#818cf8',
+                labelBoxBkgColor: '#1e293b',
+                labelBoxBorderColor: '#334155',
+                labelTextColor: '#e2e8f0',
+                loopTextColor: '#e2e8f0',
+                noteBorderColor: '#334155',
+                noteBkgColor: '#1e293b',
+                noteTextColor: '#e2e8f0'
+            }
+        });
+    </script>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <aside>
+        <div class="sidebar-header">
+            <h1>🌐 Realtor AI Copilot</h1>
+            <p>Tài liệu & Sơ đồ Thiết kế Hệ thống</p>
+        </div>
+
+        <div class="nav-sections">
+            <!-- Use Case Section Links -->
+            <div class="nav-group" id="side-group-usecase">
+                <div class="nav-group-title">Sơ đồ Use Case</div>
+                <a href="#overall-usecase" class="nav-item active" onclick="switchTab('usecase'); selectNavItem(this);">Tổng quan hệ thống</a>
+                <a href="#auth-usecase" class="nav-item" onclick="switchTab('usecase'); selectNavItem(this);">Quản trị & Phân quyền</a>
+                <a href="#chat-usecase" class="nav-item" onclick="switchTab('usecase'); selectNavItem(this);">AI Chat & Memory</a>
+                <a href="#crm-usecase" class="nav-item" onclick="switchTab('usecase'); selectNavItem(this);">Quản lý Khách hàng</a>
+                <a href="#listing-usecase" class="nav-item" onclick="switchTab('usecase'); selectNavItem(this);">Quản lý Listing</a>
+                <a href="#search-usecase" class="nav-item" onclick="switchTab('usecase'); selectNavItem(this);">Bộ lọc & Tìm kiếm</a>
+                <a href="#tenant-usecase" class="nav-item" onclick="switchTab('usecase'); selectNavItem(this);">Đa thuê (Multi-tenant)</a>
+            </div>
+
+            <!-- Sequence Section Links -->
+            <div class="nav-group" id="side-group-sequence" style="display: none;">
+                <div class="nav-group-title">Sơ đồ Tuần tự</div>
+                <a href="#overall-sequence" class="nav-item" onclick="switchTab('sequence'); selectNavItem(this);">Vòng đời HTTP Chat Request</a>
+                <a href="#chat-sequence" class="nav-item" onclick="switchTab('sequence'); selectNavItem(this);">Hội thoại AI & Memory</a>
+                <a href="#crm-sequence" class="nav-item" onclick="switchTab('sequence'); selectNavItem(this);">CRM & Kiểm Tra Trùng</a>
+                <a href="#listing-share-sequence" class="nav-item" onclick="switchTab('sequence'); selectNavItem(this);">Gợi ý & Gửi Listing</a>
+                <a href="#search-sequence" class="nav-item" onclick="switchTab('sequence'); selectNavItem(this);">Xử lý Tìm kiếm BĐS</a>
+                <a href="#tenant-user-sequence" class="nav-item" onclick="switchTab('sequence'); selectNavItem(this);">Cấp phát User Tenant</a>
+            </div>
+
+            <!-- Class Section Links -->
+            <div class="nav-group" id="side-group-class" style="display: none;">
+                <div class="nav-group-title">Sơ đồ Lớp</div>
+                <a href="#class-diagram" class="nav-item" onclick="switchTab('class'); selectNavItem(this);">Cấu trúc Bảng & Quan hệ ORM</a>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="control-label">Giao diện Báo cáo (Backdrop)</div>
+            <div class="theme-selector">
+                <button class="theme-btn active" onclick="setTheme('default', this)">Slate</button>
+                <button class="theme-btn" onclick="setTheme('cyber', this)">Cyber</button>
+                <button class="theme-btn" onclick="setTheme('forest', this)">Forest</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main>
+        <header>
+            <div class="header-title">
+                <h2>Báo Cáo Sơ Đồ Thiết Kế Hệ Thống</h2>
+                <p>Tổng hợp các sơ đồ Use Case và sơ đồ Tuần tự trực quan phục vụ báo cáo tốt nghiệp</p>
+            </div>
+            
+            <div class="tab-nav">
+                <button class="tab-btn active" onclick="switchTab('usecase')">Sơ đồ Use Case</button>
+                <button class="tab-btn" onclick="switchTab('sequence')">Sơ đồ Tuần tự</button>
+                <button class="tab-btn" onclick="switchTab('class')">Sơ đồ Lớp</button>
+            </div>
+        </header>
+
+        <!-- Dynamic Tip Box -->
+        <div class="screenshot-guide">
+            💡 <strong>Mẹo chụp màn hình báo cáo:</strong> Click vào bất kỳ sơ đồ nào để mở chế độ <strong>Toàn màn hình (Fullscreen Mode)</strong>. Bạn có thể sử dụng chuột để kéo (drag) và cuộn bánh xe (wheel) để zoom sơ đồ đạt kích thước hoàn hảo nhất trước khi chụp màn hình. Nhấn nút <strong>Reset</strong> để đưa về tỉ lệ mặc định.
+        </div>
+
+        <!-- ==================== TAB 1: USE CASES ==================== -->
+        <div id="section-usecase" class="diagram-section active">
+            
+            <!-- Overall Use Case -->
+            <div class="diagram-card" id="overall-usecase">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Tổng Quan Use Case Hệ Thống (Overall Realtor AI Copilot)</h3>
+                        <p>Bản đồ tương tác của các vai trò chính: Broker (Môi giới) nằm bên trái, Tenant Admin (Quản trị chi nhánh) và Super Admin (Quản trị hệ thống) nằm bên phải</p>
+                    </div>
+                    <span class="badge">Tổng Quan</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('overall-usecase-code', 'Tổng Quan Use Case Hệ Thống')">
+                    <div class="mermaid" id="overall-usecase-code">
+graph LR
+    %% Actors
+    ov_Broker["Broker"]
+    ov_TenantAdmin["Tenant Admin"]
+    ov_SuperAdmin["Super Admin"]
+
+    subgraph ov_System ["Realtor AI Copilot - MVP Advanced System"]
+        subgraph ov_Auth ["Xác thực"]
+            ov_uc_login(["Đăng nhập / Xác thực"])
+        end
+        subgraph ov_Search ["Tìm kiếm & RAG"]
+            ov_uc_search(["Tìm kiếm Listing"])
+            ov_uc_rag(["Tìm kiếm Ngữ nghĩa RAG"])
+            ov_uc_nl_search(["Tìm kiếm Tự nhiên"])
+        end
+        subgraph ov_Chat ["Tư vấn AI & Bộ nhớ"]
+            ov_uc_chat(["Chat tư vấn AI"])
+            ov_uc_chat_summary(["Tóm tắt hội thoại"])
+            ov_uc_mem0(["Bộ nhớ dài hạn Mem0"])
+        end
+        subgraph ov_CRM ["CRM & Đặt lịch"]
+            ov_uc_crm(["Quản lý Khách hàng"])
+            ov_uc_pref(["Quản lý Sở thích"])
+            ov_uc_booking(["Đặt lịch Xem nhà"])
+            ov_uc_price_intel(["Định giá Thông minh"])
+        end
+        subgraph ov_Listing ["Listing & Môi giới"]
+            ov_uc_listing(["Nghiệp vụ Listing"])
+            ov_uc_import(["Import Dữ liệu"])
+            ov_uc_sync(["Đồng bộ Chỉ mục Search"])
+            ov_uc_manage_brokers(["Quản lý Broker"])
+            ov_uc_performance(["Theo dõi Hiệu suất"])
+        end
+        subgraph ov_Tenant ["Quản trị Tenant"]
+            ov_uc_tenants(["Quản lý Tenant"])
+            ov_uc_isolation(["Cô lập Dữ liệu"])
+            ov_uc_quota(["Giới hạn API & Quota"])
+        end
+    end
+
+    %% Relations
+    ov_Broker --> ov_uc_login
+    ov_Broker --> ov_uc_search
+    ov_Broker --> ov_uc_chat
+    ov_Broker --> ov_uc_crm
+    ov_Broker --> ov_uc_booking
+
+    %% Admin connections point to the actors to align them on the right
+    ov_uc_listing --> ov_TenantAdmin
+    ov_uc_manage_brokers --> ov_TenantAdmin
+    ov_uc_tenants --> ov_SuperAdmin
+
+    %% Includes & Extends
+    ov_uc_search -.->|includes| ov_uc_rag
+    ov_uc_nl_search -.->|extends| ov_uc_search
+    ov_uc_chat -.->|includes| ov_uc_chat_summary
+    ov_uc_chat -.->|includes| ov_uc_mem0
+    ov_uc_crm -.->|includes| ov_uc_pref
+    ov_uc_price_intel -.->|extends| ov_uc_booking
+    ov_uc_listing -.->|includes| ov_uc_import
+    ov_uc_listing -.->|includes| ov_uc_sync
+    ov_uc_manage_brokers -.->|includes| ov_uc_performance
+    ov_uc_tenants -.->|includes| ov_uc_isolation
+    ov_uc_tenants -.->|includes| ov_uc_quota
+
+    %% Core auth includes
+    ov_uc_search -.->|includes| ov_uc_login
+    ov_uc_listing -.->|includes| ov_uc_login
+    ov_uc_tenants -.->|includes| ov_uc_login
+
+    %% Invisible layout flow to spread subgraphs horizontally
+    ov_uc_login ~~~ ov_uc_search
+    ov_uc_search ~~~ ov_uc_chat
+    ov_uc_chat ~~~ ov_uc_crm
+    ov_uc_crm ~~~ ov_uc_listing
+    ov_uc_listing ~~~ ov_uc_tenants
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-overall')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-overall">graph LR ...</pre>
+            </div>
+
+            <!-- Admin & Permission Use Case -->
+            <div class="diagram-card" id="auth-usecase">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Use Case Quản Trị & Phân Quyền (Admin & Permission Module)</h3>
+                        <p>Luồng quản lý người dùng, vai trò (Roles) và các quyền truy cập (Permissions) của Super Admin</p>
+                    </div>
+                    <span class="badge">Phân Quyền</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('auth-usecase-code', 'Use Case Quản Trị & Phân Quyền')">
+                    <div class="mermaid" id="auth-usecase-code">
+graph LR
+    au_SuperAdmin["Super Admin"]
+
+    subgraph au_AdminBoundary ["Admin / Permission Module"]
+        au_uc_admin(["Admin Management"])
+        au_uc_user(["Manage Users"])
+        au_uc_role(["Manage Roles"])
+        au_uc_perm(["Manage Permissions"])
+        au_uc_log(["Audit / Access Logs"])
+    end
+
+    au_SuperAdmin --> au_uc_admin
+    au_uc_admin -.->|includes| au_uc_user
+    au_uc_admin -.->|includes| au_uc_role
+    au_uc_admin -.->|includes| au_uc_perm
+    au_uc_admin -.->|includes| au_uc_log
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-auth')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-auth">graph LR ...</pre>
+            </div>
+
+            <!-- Chat & Memory Use Case -->
+            <div class="diagram-card" id="chat-usecase">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Use Case Chat Tư Vấn & Bộ Nhớ AI (Chat & Memory Module)</h3>
+                        <p>Cách Broker chat với trợ lý ảo và cách hệ thống lưu facts, tóm tắt lịch sử qua Mem0</p>
+                    </div>
+                    <span class="badge">AI Copilot</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('chat-usecase-code', 'Use Case Chat Tư Vấn & Bộ Nhớ AI')">
+                    <div class="mermaid" id="chat-usecase-code">
+graph LR
+    ch_Broker["Broker"]
+
+    subgraph ch_ChatBoundary ["Chat / Memory Module"]
+        ch_uc_chat(["AI Advisory Chat"])
+        ch_uc_context(["Retrieve Recent Context"])
+        ch_uc_summary(["Conversation Summarization"])
+        ch_uc_memory(["Long-Term Memory Storage Mem0"])
+        ch_uc_remember(["Remember Key Facts"])
+    end
+
+    ch_Broker --> ch_uc_chat
+    ch_uc_chat -.->|includes| ch_uc_context
+    ch_uc_chat -.->|includes| ch_uc_summary
+    ch_uc_summary -.->|includes| ch_uc_memory
+    ch_uc_memory -.->|includes| ch_uc_remember
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-chat')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-chat">graph LR ...</pre>
+            </div>
+
+            <!-- CRM Use Case -->
+            <div class="diagram-card" id="crm-usecase">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Use Case Quản Lý Khách Hàng (CRM Module)</h3>
+                        <p>Các hoạt động chăm sóc khách hàng, quản lý sở thích (Preferences) và nhật ký tương tác</p>
+                    </div>
+                    <span class="badge">CRM</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('crm-usecase-code', 'Use Case Quản Lý Khách Hàng')">
+                    <div class="mermaid" id="crm-usecase-code">
+graph LR
+    crm_Broker["Broker"]
+
+    subgraph crm_CRMBoundary ["CRM / Customer Module"]
+        crm_uc_crm(["Customer Management"])
+        crm_uc_profile(["Customer Profile"])
+        crm_uc_notes(["Internal Notes"])
+        crm_uc_prefs(["Preference Management"])
+        crm_uc_interactions(["Interaction History"])
+        crm_uc_sent(["Sent Listings Log"])
+    end
+
+    crm_Broker --> crm_uc_crm
+    crm_uc_crm -.->|includes| crm_uc_profile
+    crm_uc_crm -.->|includes| crm_uc_notes
+    crm_uc_crm -.->|includes| crm_uc_prefs
+    crm_uc_crm -.->|includes| crm_uc_interactions
+    crm_uc_crm -.->|includes| crm_uc_sent
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-crm')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-crm">graph LR ...</pre>
+            </div>
+
+            <!-- Listing Use Case -->
+            <div class="diagram-card" id="listing-usecase">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Use Case Quản Lý Listing Bất Động Sản (Listing Module)</h3>
+                        <p>Các hành động của Tenant Admin để quản lý danh mục nhà đất, hình ảnh và đồng bộ ElasticSearch/Qdrant</p>
+                    </div>
+                    <span class="badge">Listing</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('listing-usecase-code', 'Use Case Quản Lý Listing Bất Động Sản')">
+                    <div class="mermaid" id="listing-usecase-code">
+graph LR
+    list_TenantAdmin["Tenant Admin"]
+
+    subgraph list_ListingBoundary ["Listing Module"]
+        list_uc_listing(["Listing Operations"])
+        list_uc_create(["Create / Update Listing"])
+        list_uc_delete(["Delete / Inactivate Listing"])
+        list_uc_import(["Data Import"])
+        list_uc_media(["Manage Media / Files"])
+        list_uc_sync(["Search Index Sync"])
+        list_uc_tags(["Tag / Area / Project Management"])
+    end
+
+    list_TenantAdmin --> list_uc_listing
+    list_uc_listing -.->|includes| list_uc_create
+    list_uc_listing -.->|includes| list_uc_delete
+    list_uc_listing -.->|includes| list_uc_import
+    list_uc_listing -.->|includes| list_uc_media
+    list_uc_listing -.->|includes| list_uc_sync
+    list_uc_listing -.->|includes| list_uc_tags
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-listing')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-listing">graph LR ...</pre>
+            </div>
+
+            <!-- Search Use Case -->
+            <div class="diagram-card" id="search-usecase">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Use Case Bộ Lọc & Tìm Kiếm (Search Module)</h3>
+                        <p>Luồng tìm kiếm cấu trúc kết hợp tìm kiếm ngữ nghĩa (RAG) và truy vấn tự nhiên (Natural Language Search)</p>
+                    </div>
+                    <span class="badge">Search Engine</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('search-usecase-code', 'Use Case Bộ Lọc & Tìm Kiếm')">
+                    <div class="mermaid" id="search-usecase-code">
+graph LR
+    se_Broker["Broker"]
+
+    subgraph se_SearchBoundary ["Search Module"]
+        se_uc_search(["Search Listings"])
+        se_uc_filters(["Structured Filters"])
+        se_uc_rag(["RAG Semantic Search"])
+        se_uc_nl(["Natural Language Search"])
+        se_uc_save(["Save Search"])
+        se_uc_history(["Search History"])
+    end
+
+    se_Broker --> se_uc_search
+    se_uc_search -.->|includes| se_uc_filters
+    se_uc_search -.->|includes| se_uc_rag
+    se_uc_nl -.->|extends| se_uc_search
+    se_uc_save -.->|includes| se_uc_search
+    se_uc_history -.->|includes| se_uc_search
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-search')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-search">graph LR ...</pre>
+            </div>
+
+            <!-- Tenant Use Case -->
+            <div class="diagram-card" id="tenant-usecase">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Use Case Quản Lý Đa Thuê (Tenant / Multi-tenancy Module)</h3>
+                        <p>Các tính năng bảo mật cách ly dữ liệu chi nhánh, giới hạn quota API và thiết lập thương hiệu riêng</p>
+                    </div>
+                    <span class="badge">Multi-tenancy</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('tenant-usecase-code', 'Use Case Quản Lý Đa Thuê')">
+                    <div class="mermaid" id="tenant-usecase-code">
+graph LR
+    ten_SuperAdmin["Super Admin"]
+
+    subgraph ten_TenantBoundary ["Tenant / Multi-tenancy Module"]
+        ten_uc_tenant(["Tenant Management"])
+        ten_uc_create(["Create / Update Tenant"])
+        ten_uc_isolation(["Data Isolation"])
+        ten_uc_policy(["Tenant Policy / Quota"])
+        ten_uc_branding(["Branding / Feature Flags"])
+        ten_uc_audit(["Tenant Audit / Access Log"])
+    end
+
+    ten_SuperAdmin --> ten_uc_tenant
+    ten_uc_tenant -.->|includes| ten_uc_create
+    ten_uc_tenant -.->|includes| ten_uc_isolation
+    ten_uc_tenant -.->|includes| ten_uc_policy
+    ten_uc_branding -.->|extends| ten_uc_tenant
+    ten_uc_tenant -.->|includes| ten_uc_audit
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-tenant')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-tenant">graph LR ...</pre>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: SEQUENCE DIAGRAMS ==================== -->
+        <div id="section-sequence" class="diagram-section">
+            
+            <!-- Overall Sequence Diagram -->
+            <div class="diagram-card" id="overall-sequence">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Sơ Đồ Tuần Tự: Luồng Hội Thoại & Xử Lý Ngầm Tổng Quát (Chat Request Lifecycle)</h3>
+                        <p>Luồng đồng bộ từ Client qua API Router, ChatService, ChatOrchestrator đến LangGraph và luồng xử lý bất đồng bộ trong Background Thread để lưu trữ Memory (Mem0) và cập nhật Summary định kỳ</p>
+                    </div>
+                    <span class="badge">Luồng Hệ Thống</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('overall-sequence-code', 'Sơ Đồ Tuần Tự: Vòng Đời Tin Nhắn')">
+                    <div class="mermaid" id="overall-sequence-code">
+sequenceDiagram
+    actor User
+    participant API as API Router (chat.py)
+    participant SVC as ChatService (chat.py)
+    participant ORC as ChatOrchestrator (llm_orchestrator.py)
+    participant GRAPH as LangGraph Graph (chat_graph.py)
+    participant DB as Postgres DB (SessionLocal)
+    participant Qdrant as Qdrant Cloud (Mem0)
+    participant LLM as Gemini API
+
+    User->>API: HTTP POST /api/v1/chat/messages/ai (payload, token)
+    activate API
+    Note over API: current_user = Depends(permission_guard("chat", "create"))
+    API->>SVC: orchestrate_message(current_user, payload)
+    activate SVC
+    
+    %% Service Layer
+    SVC->>DB: Lịch sử tin nhắn mới (sender_type='user')
+    activate DB
+    DB-->>SVC: user_message object
+    deactivate DB
+    
+    %% Orchestrator Layer
+    SVC->>ORC: process_message(session_id, broker_id, tenant_id, message_text, user_message_id)
+    activate ORC
+    Note over ORC: Khởi tạo ChatOrchestrationState
+    ORC->>GRAPH: graph.invoke(initial_state)
+    activate GRAPH
+    
+    %% Graph Execution
+    rect rgb(15, 23, 42)
+        Note over GRAPH, LLM: Thực thi các LangGraph Nodes (Đồng bộ)
+        
+        %% Load session node
+        GRAPH->>Qdrant: load_session_node() - Đọc Long-term Memories
+        activate Qdrant
+        Qdrant-->>GRAPH: memories (facts)
+        deactivate Qdrant
+        GRAPH->>DB: load_session_node() - Đọc lịch sử 5 turns & tóm tắt cũ
+        activate DB
+        DB-->>GRAPH: chat history, summary_text, summary_cursor_id
+        deactivate DB
+        
+        %% Intent classification
+        alt Regex Greeting check
+            Note over GRAPH: Khớp regex câu chào (greeting)
+            Note over GRAPH: Gán state.intent = 'greeting' (< 1ms)
+        else Fallback LLM Classifier
+            Note over GRAPH: Không khớp regex câu chào
+            GRAPH->>LLM: classify_intent_node() - Phân loại ý định qua LLM
+            activate LLM
+            LLM-->>GRAPH: intent, filters, target_clients (~2-4s)
+            deactivate LLM
+        end
+        
+        %% Context Assembly
+        alt Ý định là consult / search / price_check
+            GRAPH->>Qdrant: assemble_context_node() - Tìm kiếm danh sách BĐS (Semantic Search)
+            activate Qdrant
+            Qdrant-->>GRAPH: top matching listings
+            deactivate Qdrant
+            GRAPH->>DB: assemble_context_node() - Truy vấn thông tin chi tiết BĐS & hồ sơ khách hàng
+            activate DB
+            DB-->>GRAPH: listings metadata, client profiles, preferences
+            deactivate DB
+        end
+        
+        %% LLM Generation
+        GRAPH->>LLM: llm_generate_node() - Sinh câu trả lời dựa trên context & tóm tắt
+        activate LLM
+        LLM-->>GRAPH: response_text (~3-6s)
+        deactivate LLM
+        
+        %% Trigger background update
+        Note over GRAPH: update_memories_node() - Khởi chạy Thread ngầm
+    end
+    
+    GRAPH-->>ORC: Trả về ChatOrchestrationState (response_text, trace_meta)
+    deactivate GRAPH
+    ORC-->>SVC: response_state
+    deactivate ORC
+    
+    %% Wrap up
+    SVC->>DB: Lưu tin nhắn AI (sender_type='assistant', meta_data=trace_meta)
+    activate DB
+    DB-->>SVC: assistant_message object
+    deactivate DB
+    SVC-->>API: Trả về assistant_message
+    deactivate SVC
+    API-->>User: HTTP 200 OK (JSON ChatMessageResponse)
+    deactivate API
+
+    %% Background processing
+    rect rgb(30, 41, 59)
+        Note over GRAPH, Qdrant: [Background Thread] Cập nhật bộ nhớ dài hạn & Tóm tắt (Bất đồng bộ)
+        GRAPH->>LLM: MemoryPolicy.extract_candidates(message, response) - Trích xuất facts quan trọng
+        activate LLM
+        LLM-->>GRAPH: list of candidates (facts)
+        deactivate LLM
+        
+        alt Có candidate facts mới
+            GRAPH->>Qdrant: mem0_service.add(candidates, user_id=broker_id, infer=False) (Bypass LLM)
+            activate Qdrant
+            Qdrant-->>GRAPH: add success
+            deactivate Qdrant
+        end
+        
+        GRAPH->>DB: count(id > summary_cursor_id) - Đếm tin nhắn chưa tóm tắt trong session
+        activate DB
+        DB-->>GRAPH: pending_count
+        deactivate DB
+        
+        alt pending_count >= 10 (= 5 turns chat) và không bị khóa
+            GRAPH->>DB: get_messages_since_cursor() - Lấy tin nhắn chưa tóm tắt
+            activate DB
+            DB-->>GRAPH: unsummarized messages
+            deactivate DB
+            Note over GRAPH: Rút ngắn tin nhắn AI dài > 1000 ký tự để tối ưu token
+            GRAPH->>LLM: Gọi LLM tạo tóm tắt hội thoại mới cộng dồn
+            activate LLM
+            LLM-->>GRAPH: new_summary_text
+            deactivate LLM
+            GRAPH->>DB: Cập nhật summary_text & lưu summary_cursor_id = last_msg_id
+            activate DB
+            DB-->>GRAPH: save success
+            deactivate DB
+        end
+    end
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-overall-seq')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-overall-seq">sequenceDiagram ...</pre>
+            </div>
+
+            <!-- Chat Message & Memory Sequence Diagram -->
+            <div class="diagram-card" id="chat-sequence">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Sơ đồ Tuần tự: Vòng Đời Tin Nhắn & Bộ Nhớ AI (Chat Message & Memory Lifecycle)</h3>
+                        <p>Mô tả tương tác giữa Broker, Chat UI, Chat Service, Chat Orchestrator (LangGraph), Database, Memory Engine (Mem0) và LLM (Gemini)</p>
+                    </div>
+                    <span class="badge">Hội Thoại AI</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('chat-sequence-code', 'Sơ đồ Tuần tự: Vòng Đời Tin Nhắn & Bộ Nhớ AI')">
+                    <div class="mermaid" id="chat-sequence-code">
+sequenceDiagram
+    actor Broker
+    participant UI as Chat UI
+    participant SVC as Chat Service
+    participant ORC as Chat Orchestrator
+    participant DB as Postgres Database
+    participant MEM as Memory Engine (Mem0)
+    participant LLM as Gemini API
+
+    Broker->>UI: Nhập câu hỏi tiếp theo trong session
+    UI->>SVC: POST /api/v1/chat/messages/ai (session_id, message)
+    SVC->>DB: Lưu tin nhắn mới của User (sender_type='user')
+    DB-->>SVC: user_message
+    SVC->>ORC: process_message(session_id, message_text)
+    
+    %% Orchestration
+    ORC->>DB: Lấy lịch sử 5 turns & tóm tắt cũ
+    DB-->>ORC: chat history, summary_text
+    ORC->>MEM: Lấy memories liên quan (long-term facts)
+    MEM-->>ORC: memories list
+    ORC->>LLM: Ghép context và gọi LLM sinh câu trả lời
+    LLM-->>ORC: response_text
+    
+    ORC-->>SVC: response_text
+    SVC->>DB: Lưu tin nhắn của Assistant (sender_type='assistant')
+    DB-->>SVC: assistant_message
+    
+    SVC-->>UI: Trả về assistant_message
+    UI-->>Broker: Render câu trả lời trên Chat UI
+
+    %% Background Thread
+    Note over SVC, MEM: [Background Thread] Trích xuất Memory & Tóm tắt hội thoại
+    SVC->>DB: Đọc turn_count của session
+    DB-->>SVC: turn_count
+    alt Đủ 10 turns (5 turns chat)
+        SVC->>LLM: Gọi LLM tạo tóm tắt mới cộng dồn
+        LLM-->>SVC: new_summary_text
+        SVC->>DB: Cập nhật summary_text & reset counter
+        DB-->>SVC: Thành công
+        SVC->>LLM: Trích xuất facts quan trọng từ tin nhắn mới
+        LLM-->>SVC: list of facts
+        SVC->>MEM: Lưu facts quan trọng vào bộ nhớ dài hạn Mem0/Qdrant
+        MEM-->>SVC: Thành công
+    end
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-chat-seq')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-chat-seq">sequenceDiagram ...</pre>
+            </div>
+
+            <!-- CRM Sequence Diagram -->
+            <div class="diagram-card" id="crm-sequence">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Sơ đồ Tuần tự: CRM & Kiểm Tra Trùng Khách Hàng (CRM Client Checking)</h3>
+                        <p>Luồng kiểm tra thông tin liên hệ, so khớp trùng lặp theo cấu trúc Tenant và ghi nhận luồng sự kiện phân tích</p>
+                    </div>
+                    <span class="badge">CRM</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('crm-sequence-code', 'Sơ đồ Tuần tự: CRM & Kiểm Tra Trùng')">
+                    <div class="mermaid" id="crm-sequence-code">
+sequenceDiagram
+    actor Broker
+    participant UI as CRM UI
+    participant SVC as CRM Service
+    participant DB as Postgres Database
+    participant EVT as Event / Audit Store
+
+    Broker->>UI: Mở form, nhập thông tin liên hệ (Tên, SĐT, Email)
+    UI->>UI: Validate dữ liệu bắt buộc (SĐT, Email)
+    alt Dữ liệu không hợp lệ
+        UI-->>Broker: Yêu cầu nhập lại thông tin
+    else Dữ liệu hợp lệ
+        UI->>SVC: POST /api/v1/crm/clients/check-duplicate (phone, email)
+        SVC->>DB: Lọc trùng theo tenant_id + phone/email
+        DB-->>SVC: Kết quả kiểm tra (trùng/không trùng)
+        
+        alt Trùng lặp
+            SVC-->>UI: duplicate client details (HTTP 200)
+            UI-->>Broker: Cảnh báo "Khách hàng đã tồn tại", chuyển sang chế độ cập nhật
+        else Không trùng lặp
+            UI->>SVC: POST /api/v1/crm/clients (payload)
+            SVC->>DB: Upsert clients, preferences, client_notes
+            DB-->>SVC: Thành công
+            SVC->>EVT: Ghi nhận sự kiện tương tác CLIENT_CREATED
+            EVT-->>SVC: Thành công
+            SVC-->>UI: client object (HTTP 201 Created)
+            UI-->>Broker: Hiển thị hồ sơ khách & gợi ý bước chăm sóc tiếp theo (Gửi listing, Hẹn lịch)
+        end
+    end
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-crm-seq')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-crm-seq">sequenceDiagram ...</pre>
+            </div>
+
+            <!-- Listing Recommendation Sequence Diagram -->
+            <div class="diagram-card" id="listing-share-sequence">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Sơ đồ Tuần tự: Gợi Ý & Gửi Listing Bất Động Sản (Listing Recommendation Flow)</h3>
+                        <p>Quy trình gợi ý sản phẩm dựa trên sở thích của khách hàng, soạn thảo tin nhắn tư vấn và thiết lập nhiệm vụ follow-up tự động</p>
+                    </div>
+                    <span class="badge">Matching & Gợi Ý</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('listing-share-sequence-code', 'Sơ đồ Tuần tự: Gợi Ý & Gửi Listing Bất Động Sản')">
+                    <div class="mermaid" id="listing-share-sequence-code">
+sequenceDiagram
+    actor Broker
+    participant UI as Listing UI
+    participant REC as Recommendation Service
+    participant CRM as CRM Service
+    participant MSG as Message Service
+    participant DB as Postgres Database
+
+    Broker->>UI: Chọn khách hàng trong CRM & Mở danh sách Listings
+    UI->>REC: GET /api/v1/recommendations/listings?client_id=:id
+    REC->>CRM: Lấy sở thích (Preferences) của khách hàng
+    CRM->>DB: Truy vấn client_preferences
+    DB-->>CRM: Preferences data
+    CRM-->>REC: Preferences data
+    REC->>DB: Truy vấn listings theo Tenant ID
+    DB-->>REC: Listings list
+    Note over REC: Tính toán Match Score & lý do phù hợp
+    REC-->>UI: Danh sách Top Listings + Match Scores
+    UI-->>Broker: Hiển thị Top listings kèm lý do Match
+    
+    alt Broker điều chỉnh bộ lọc
+        Broker->>UI: Thay đổi bộ lọc (khoảng giá, khu vực)
+        UI->>REC: GET /api/v1/recommendations/listings (với bộ lọc mới)
+        REC-->>UI: Danh sách cập nhật
+        UI-->>Broker: Hiển thị lại listings
+    end
+    
+    Broker->>UI: Chọn listing & Soạn tin nhắn tư vấn
+    UI->>MSG: POST /api/v1/messages/send-listing (client_id, listing_id)
+    MSG->>DB: Ghi logs gửi tin (message_logs) & liên kết (client_listings)
+    DB-->>MSG: Thành công
+    
+    alt Gửi thành công
+        MSG-->>UI: Trả về thành công (gửi qua Zalo/SMS)
+        UI->>CRM: Yêu cầu cập nhật timeline khách hàng
+        CRM->>DB: UPDATE client_leads SET status = 'contacted'
+        DB-->>CRM: Thành công
+        CRM-->>UI: Cập nhật UI thành công
+        UI-->>Broker: Hiển thị trạng thái "Đã gửi" & cập nhật timeline
+    else Gửi thất bại
+        MSG-->>UI: Trả về thất bại (Lỗi cổng kết nối)
+        UI->>CRM: Yêu cầu tạo nhiệm vụ chăm sóc nhắc lại
+        CRM->>DB: INSERT INTO crm_tasks (title, due_date, client_id)
+        DB-->>CRM: Thành công
+        CRM-->>UI: Cập nhật UI thành công
+        UI-->>Broker: Hiển thị cảnh báo lỗi & tạo Task nhắc nhở follow-up
+    end
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-list-share-seq')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-list-share-seq">sequenceDiagram ...</pre>
+            </div>
+
+            <!-- Search Sequence Diagram -->
+            <div class="diagram-card" id="search-sequence">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Sơ đồ Tuần tự: Xử Lý Truy Vấn Tìm Kiếm BĐS (Search Query Processing)</h3>
+                        <p>Quy trình xử lý tách từ khóa truy vấn, truy vấn kết hợp và trả về tập kết quả được xếp hạng tối ưu</p>
+                    </div>
+                    <span class="badge">Tìm Kiếm Ngữ Nghĩa</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('search-sequence-code', 'Sơ đồ Tuần tự: Xử Lý Truy Vấn Tìm Kiếm BĐS')">
+                    <div class="mermaid" id="search-sequence-code">
+sequenceDiagram
+    actor Broker
+    participant UI as Search UI
+    participant SVC as Search Service
+    participant IDX as Search Index (ElasticSearch/Qdrant)
+    participant DB as Postgres Database
+
+    Broker->>UI: Nhập từ khóa tự nhiên hoặc bộ lọc có cấu trúc
+    UI->>UI: Kiểm tra dữ liệu đầu vào (Validation)
+    alt Không hợp lệ
+        UI-->>Broker: Yêu cầu nhập lại từ khóa / bộ lọc
+    else Hợp lệ
+        UI->>SVC: GET /api/v1/search?q=query&filters=filters
+        SVC->>SVC: Phân tích cú pháp NLP (tách intent, filter cứng, vector query)
+        SVC->>IDX: Tìm kiếm ngữ nghĩa & từ khóa (Multi-match query)
+        IDX-->>SVC: Trả về danh sách IDs + Relevance Scores
+        SVC->>DB: SELECT * FROM listings WHERE id IN (ids) (lấy thông tin chi tiết)
+        DB-->>SVC: listings metadata (tiêu đề, hình ảnh, giá, diện tích)
+        
+        alt Không tìm thấy kết quả
+            SVC-->>UI: Danh sách trống (HTTP 200)
+            UI-->>Broker: Hiển thị thông báo "Không tìm thấy kết quả phù hợp"
+        else Có kết quả phù hợp
+            SVC->>SVC: Sắp xếp kết quả theo độ khớp, lọc trùng theo Tenant ID
+            SVC->>DB: INSERT INTO search_history (user_id, query_text)
+            DB-->>SVC: Thành công
+            SVC-->>UI: Danh sách Listings đã sắp xếp (HTTP 200)
+            UI-->>Broker: Hiển thị danh sách kết quả trực quan & gợi ý hành động tiếp theo
+        end
+    end
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-search-seq')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-search-seq">sequenceDiagram ...</pre>
+            </div>
+
+            <!-- Tenant User Provisioning Sequence Diagram -->
+            <div class="diagram-card" id="tenant-user-sequence">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Sơ đồ Tuần tự: Quản Trị & Cấp Phát Tài Khoản Chi Nhánh (Tenant User Provisioning)</h3>
+                        <p>Quy trình xác thực quyền hạn Tenant Admin, gán vai trò và phạm vi chi nhánh (Tenant Scope), lưu nhật ký hệ thống</p>
+                    </div>
+                    <span class="badge">Bảo Mật Hệ Thống</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('tenant-user-sequence-code', 'Sơ đồ Tuần tự: Quản Trị & Cấp Phát Tài Khoản Chi Nhánh')">
+                    <div class="mermaid" id="tenant-user-sequence-code">
+sequenceDiagram
+    actor Admin as Tenant Admin
+    participant UI as Admin UI
+    participant AUTH as Auth Service (RBAC)
+    participant DB as Postgres Database
+    participant AUD as Audit Log Store
+
+    Admin->>UI: Chọn thao tác (Tạo mới / Khóa / Mở khóa User)
+    Admin->>UI: Nhập thông tin hồ sơ User & chọn Vai trò (Role)
+    UI->>AUTH: POST /api/v1/tenant/users (payload, auth_token)
+    AUTH->>AUTH: Xác thực token & kiểm tra quyền admin của người gửi (RBAC)
+    AUTH->>AUTH: Kiểm tra Tenant Scope (người gửi có quyền quản lý Tenant ID này không?)
+    
+    alt Quyền không hợp lệ (Forbidden)
+        AUTH->>AUD: Ghi nhận lỗi vi phạm quyền (PERMISSION_DENIED, Tenant_ID)
+        AUD-->>AUTH: Thành công
+        AUTH-->>UI: HTTP 403 Forbidden
+        UI-->>Admin: Hiển thị cảnh báo: "Bạn không có quyền quản lý chi nhánh này"
+    else Quyền hợp lệ
+        AUTH->>DB: INSERT/UPDATE users & gán user_roles, tenant_scopes
+        DB-->>AUTH: Thành công
+        AUTH->>AUD: Ghi nhận hoạt động cấp phát (USER_PROVISIONED, Target_User_ID)
+        AUD-->>AUTH: Thành công
+        AUTH-->>UI: HTTP 200/201 Success (User object)
+        UI-->>Admin: Hiển thị thông báo thành công & tải lại danh sách User mới nhất
+    end
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-tenant-act-seq')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-tenant-act-seq">sequenceDiagram ...</pre>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 3: CLASS DIAGRAM ==================== -->
+        <div id="section-class" class="diagram-section">
+            
+            <!-- Class Diagram -->
+            <div class="diagram-card" id="class-diagram">
+                <div class="card-header">
+                    <div class="card-title">
+                        <h3>Sơ Đồ Lớp Hệ Thống (Realtor AI Copilot Class Diagram)</h3>
+                        <p>Mô tả chi tiết các Class ORM, thuộc tính chính, kiểu dữ liệu và mối quan hệ (1-n, n-n) giữa các thực thể trong cơ sở dữ liệu</p>
+                    </div>
+                    <span class="badge">UML Class Diagram</span>
+                </div>
+                <div class="mermaid-container" onclick="openFullscreen('class-diagram-code', 'Sơ Đồ Lớp Hệ Thống')">
+                    <div class="mermaid" id="class-diagram-code">
+classDiagram
+    class Tenant {
+        +BigInteger id
+        +String name
+        +String slug
+        +String status
+        +Text logo_url
+        +JSONB settings
+        +DateTime created_at
+        +DateTime updated_at
+        +DateTime deleted_at
+    }
+    class Role {
+        +BigInteger id
+        +BigInteger tenant_id
+        +String code
+        +String name
+        +Text description
+        +Boolean is_system
+        +DateTime created_at
+        +DateTime updated_at
+    }
+    class User {
+        +BigInteger id
+        +BigInteger tenant_id
+        +String email
+        +String phone
+        +String full_name
+        +Text password_hash
+        +String status
+        +BigInteger role_id
+        +JSONB broker_settings
+        +DateTime created_at
+        +DateTime updated_at
+        +DateTime deleted_at
+    }
+    class UserSession {
+        +BigInteger id
+        +BigInteger user_id
+        +BigInteger tenant_id
+        +Text refresh_token_hash
+        +JSONB device_info
+        +String ip_address
+        +Text user_agent
+        +DateTime expires_at
+        +DateTime revoked_at
+        +DateTime created_at
+        +DateTime updated_at
+    }
+    class Permission {
+        +BigInteger id
+        +String code
+        +String resource
+        +String action
+        +Text description
+        +DateTime created_at
+        +DateTime updated_at
+    }
+    class RolePermission {
+        +BigInteger id
+        +BigInteger role_id
+        +BigInteger permission_id
+        +String effect
+        +DateTime created_at
+    }
+    class Listing {
+        +BigInteger id
+        +BigInteger tenant_id
+        +BigInteger created_by
+        +BigInteger updated_by
+        +BigInteger owner_user_id
+        +String title
+        +Text description
+        +Numeric price
+        +Numeric area
+        +String listing_type
+        +String property_type
+        +String status
+        +Text address_text
+        +JSONB location_json
+        +JSONB geo
+        +JSONB tags
+        +JSONB attributes
+        +JSONB media
+        +String source_type
+        +String source_ref
+        +Integer view_count
+        +DateTime created_at
+        +DateTime updated_at
+        +DateTime deleted_at
+    }
+    class ImportJob {
+        +BigInteger id
+        +BigInteger tenant_id
+        +BigInteger created_by
+        +String source_type
+        +Text file_url
+        +String status
+        +Integer total_rows
+        +Integer success_rows
+        +Integer failed_rows
+        +JSONB result_json
+        +Text error_message
+        +DateTime created_at
+        +DateTime updated_at
+    }
+    class Client {
+        +BigInteger id
+        +BigInteger tenant_id
+        +BigInteger broker_user_id
+        +String full_name
+        +String phone
+        +String email
+        +String customer_type
+        +String goal_type
+        +Numeric budget_min
+        +Numeric budget_max
+        +String status
+        +Text summary
+        +JSONB preference_json
+        +JSONB interaction_json
+        +DateTime created_at
+        +DateTime updated_at
+        +DateTime deleted_at
+    }
+    class ClientListing {
+        +BigInteger id
+        +BigInteger tenant_id
+        +BigInteger client_id
+        +BigInteger listing_id
+        +BigInteger broker_user_id
+        +Text message
+        +String status
+        +DateTime created_at
+    }
+    class ChatSession {
+        +BigInteger id
+        +BigInteger tenant_id
+        +BigInteger broker_user_id
+        +BigInteger client_id
+        +String title
+        +String status
+        +Text summary_text
+        +JSONB context_json
+        +DateTime created_at
+        +DateTime updated_at
+    }
+    class ChatMessage {
+        +BigInteger id
+        +BigInteger session_id
+        +String sender_type
+        +BigInteger sender_user_id
+        +String message_type
+        +Text content
+        +JSONB metadata
+        +DateTime created_at
+    }
+    class SearchQuery {
+        +BigInteger id
+        +BigInteger tenant_id
+        +BigInteger broker_user_id
+        +BigInteger client_id
+        +BigInteger session_id
+        +Text query_text
+        +JSONB parsed_filters
+        +String intent
+        +DateTime created_at
+    }
+    class SearchFeedback {
+        +BigInteger id
+        +BigInteger tenant_id
+        +BigInteger search_query_id
+        +BigInteger listing_id
+        +String feedback_type
+        +DateTime created_at
+    }
+    class AuditLog {
+        +BigInteger id
+        +BigInteger tenant_id
+        +BigInteger actor_user_id
+        +String action
+        +String resource_type
+        +BigInteger resource_id
+        +JSONB before_json
+        +JSONB after_json
+        +DateTime created_at
+    }
+    class ActivityLog {
+        +BigInteger id
+        +BigInteger tenant_id
+        +BigInteger user_id
+        +String action
+        +String resource_type
+        +BigInteger resource_id
+        +JSONB metadata
+        +DateTime created_at
+    }
+    class DailyStats {
+        +BigInteger id
+        +BigInteger tenant_id
+        +Date stat_date
+        +String metric_key
+        +Numeric metric_value
+        +JSONB dimension_json
+        +DateTime created_at
+        +DateTime updated_at
+    }
+    class SyncJob {
+        +BigInteger id
+        +BigInteger tenant_id
+        +String job_type
+        +String source_table
+        +String target_index
+        +String status
+        +Integer total_records
+        +Integer processed_records
+        +Integer failed_records
+        +Text error_message
+        +DateTime created_at
+        +DateTime updated_at
+    }
+    class PasswordResetToken {
+        +BigInteger id
+        +BigInteger user_id
+        +BigInteger tenant_id
+        +Text token_hash
+        +DateTime expires_at
+        +DateTime used_at
+        +DateTime requested_at
+        +DateTime created_at
+        +DateTime updated_at
+    }
+
+    Tenant "1" --> "*" Role
+    Tenant "1" --> "*" User
+    Tenant "1" --> "*" UserSession
+    Tenant "1" --> "*" Listing
+    Tenant "1" --> "*" ImportJob
+    Tenant "1" --> "*" Client
+    Tenant "1" --> "*" ClientListing
+    Tenant "1" --> "*" ChatSession
+    Tenant "1" --> "*" SearchQuery
+    Tenant "1" --> "*" SearchFeedback
+    Tenant "1" --> "*" AuditLog
+    Tenant "1" --> "*" ActivityLog
+    Tenant "1" --> "*" DailyStats
+    Tenant "1" --> "*" SyncJob
+    Tenant "1" --> "*" PasswordResetToken
+
+    Role "1" --> "*" User
+    Role "1" --> "*" RolePermission
+    Permission "1" --> "*" RolePermission
+
+    User "1" --> "*" UserSession
+    User "1" --> "*" PasswordResetToken
+    User "1" --> "*" Listing
+    User "1" --> "*" ImportJob
+    User "1" --> "*" Client
+    User "1" --> "*" ClientListing
+    User "1" --> "*" ChatSession
+    User "1" --> "*" ChatMessage
+    User "1" --> "*" SearchQuery
+    User "1" --> "*" AuditLog
+    User "1" --> "*" ActivityLog
+
+    Client "1" --> "*" ChatSession
+    Client "1" *-- "*" ClientListing
+    Client "1" --> "*" SearchQuery
+    
+    Listing "1" --> "*" ClientListing
+    Listing "1" --> "*" SearchFeedback
+
+    ChatSession "1" *-- "*" ChatMessage
+    ChatSession "1" --> "*" SearchQuery
+    SearchQuery "1" --> "*" SearchFeedback
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn" onclick="toggleCode('code-class')">📋 Xem Mã Mermaid</button>
+                </div>
+                <pre class="code-block" id="code-class">classDiagram ...</pre>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Fullscreen & Zoom Modal -->
+    <div class="modal" id="zoom-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h4 id="modal-diagram-title">Sơ đồ chi tiết</h4>
+                </div>
+                <button class="modal-close-btn" onclick="closeFullscreen()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="zoom-container" id="zoom-container" onmousedown="startDrag(event)" onmousemove="drag(event)" onmouseup="endDrag()" onmouseleave="endDrag()">
+                    <div class="zoom-content" id="zoom-content">
+                        <!-- Cloned SVG goes here -->
+                    </div>
+                </div>
+                <div class="zoom-controls">
+                    <button class="zoom-btn" onclick="adjustZoom(1.2)">➕</button>
+                    <button class="zoom-btn" onclick="adjustZoom(0.8)">➖</button>
+                    <button class="zoom-btn" onclick="resetZoom()">🔄 Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Logic -->
+    <script>
+        // Toggle Sidebar Nav sections based on active tab
+        function switchTab(tabName) {
+            // Update Tab Button Active State
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Find tab button by tabName and activate it
+            const targetBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => 
+                btn.getAttribute('onclick').includes(`'${tabName}'`)
+            );
+            if (targetBtn) targetBtn.classList.add('active');
+
+            // Toggle active section
+            document.querySelectorAll('.diagram-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            const activeSection = document.getElementById('section-' + tabName);
+            if (activeSection) activeSection.classList.add('active');
+
+            // Switch sidebar groups
+            const sideUcase = document.getElementById('side-group-usecase');
+            const sideSeq = document.getElementById('side-group-sequence');
+            const sideClass = document.getElementById('side-group-class');
+            
+            if (sideUcase) sideUcase.style.display = tabName === 'usecase' ? 'block' : 'none';
+            if (sideSeq) sideSeq.style.display = tabName === 'sequence' ? 'block' : 'none';
+            if (sideClass) sideClass.style.display = tabName === 'class' ? 'block' : 'none';
+
+            // Activate the first item in the current group automatically
+            const activeGroup = document.getElementById('side-group-' + tabName);
+            if (activeGroup) {
+                const firstItem = activeGroup.querySelector('.nav-item');
+                if (firstItem) {
+                    firstItem.click();
+                }
+            }
+        }
+
+        // Handle Active state of Sidebar Link Items
+        function selectNavItem(el) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            el.classList.add('active');
+        }
+
+        // Toggle code block visibility
+        function toggleCode(codeId) {
+            event.stopPropagation();
+            const el = document.getElementById(codeId);
+            el.classList.toggle('active');
+        }
+
+        // Fill raw codes in pre elements for copy-ability
+        document.addEventListener("DOMContentLoaded", function() {
+            // Extract raw mermaid codes and set them inside pre.code-block
+            const ids = [
+                { source: 'overall-usecase-code', target: 'code-overall' },
+                { source: 'auth-usecase-code', target: 'code-auth' },
+                { source: 'chat-usecase-code', target: 'code-chat' },
+                { source: 'crm-usecase-code', target: 'code-crm' },
+                { source: 'listing-usecase-code', target: 'code-listing' },
+                { source: 'search-usecase-code', target: 'code-search' },
+                { source: 'tenant-usecase-code', target: 'code-tenant' },
+                { source: 'overall-sequence-code', target: 'code-overall-seq' },
+                { source: 'chat-sequence-code', target: 'code-chat-seq' },
+                { source: 'crm-sequence-code', target: 'code-crm-seq' },
+                { source: 'listing-share-sequence-code', target: 'code-list-share-seq' },
+                { source: 'search-sequence-code', target: 'code-search-seq' },
+                { source: 'tenant-user-sequence-code', target: 'code-tenant-act-seq' },
+                { source: 'class-diagram-code', target: 'code-class' }
+            ];
+
+            ids.forEach(item => {
+                const sourceEl = document.getElementById(item.source);
+                const targetEl = document.getElementById(item.target);
+                if (sourceEl && targetEl) {
+                    // Extract inner text removing html comments or empty wrappers
+                    targetEl.textContent = sourceEl.textContent.trim();
+                }
+            });
+        });
+
+        // Interactive Pan & Zoom Modal Logic
+        let currentScale = 1;
+        let isDragging = false;
+        let startX, startY, translateX = 0, translateY = 0;
+        const zoomContent = document.getElementById('zoom-content');
+        const zoomContainer = document.getElementById('zoom-container');
+
+        function openFullscreen(sourceId, titleText) {
+            const modal = document.getElementById('zoom-modal');
+            const modalTitle = document.getElementById('modal-diagram-title');
+            
+            modalTitle.textContent = titleText;
+            
+            // Clone the rendered SVG inside the source
+            const sourceEl = document.getElementById(sourceId);
+            const svg = sourceEl.querySelector('svg');
+            
+            if (svg) {
+                zoomContent.innerHTML = '';
+                const clonedSvg = svg.cloneNode(true);
+                // Make sure cloned SVG is visible and doesn't constraint layout
+                clonedSvg.style.maxWidth = '90vw';
+                clonedSvg.style.maxHeight = '75vh';
+                clonedSvg.style.width = 'auto';
+                clonedSvg.style.height = 'auto';
+                zoomContent.appendChild(clonedSvg);
+                
+                modal.classList.add('active');
+                resetZoom();
+            }
+        }
+
+        function closeFullscreen() {
+            document.getElementById('zoom-modal').classList.remove('active');
+        }
+
+        function adjustZoom(factor) {
+            currentScale *= factor;
+            // Cap scale limits
+            currentScale = Math.min(Math.max(0.3, currentScale), 4);
+            updateTransform();
+        }
+
+        function resetZoom() {
+            currentScale = 1;
+            translateX = 0;
+            translateY = 0;
+            updateTransform();
+        }
+
+        function updateTransform() {
+            zoomContent.style.transform = `translate(${translateX}px, ${translateY}px) scale(${currentScale})`;
+        }
+
+        // Mouse Drag Panning Logic
+        function startDrag(e) {
+            isDragging = true;
+            startX = e.clientX - translateX;
+            startY = e.clientY - translateY;
+            zoomContainer.style.cursor = 'grabbing';
+        }
+
+        // Mouse Panning
+        function drag(e) {
+            if (!isDragging) return;
+            translateX = e.clientX - startX;
+            translateY = e.clientY - startY;
+            updateTransform();
+        }
+
+        function endDrag() {
+            isDragging = false;
+            zoomContainer.style.cursor = 'grab';
+        }
+
+        // Mouse Wheel Zoom
+        zoomContainer.addEventListener('wheel', function(e) {
+            e.preventDefault();
+            const factor = e.deltaY < 0 ? 1.1 : 0.9;
+            adjustZoom(factor);
+        });
+
+        // Theme management
+        function setTheme(themeName, btn) {
+            if (themeName === 'default') {
+                document.body.removeAttribute('data-theme');
+            } else {
+                document.body.setAttribute('data-theme', themeName);
+            }
+            
+            document.querySelectorAll('.theme-btn').forEach(b => {
+                b.classList.remove('active');
+            });
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>
