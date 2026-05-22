@@ -270,12 +270,12 @@ Tất cả các API (ngoại trừ `/health` và các endpoint luồng đặc bi
 
 ---
 
-### 3.5 Quản lý Tin đăng BDS (`/listings`)
+### 3.5 Quản lý Bất động sản (`/listings`)
 
 > Tất cả endpoint yêu cầu Tenant context.
 
 #### [GET] `/listings`
-- **Mô tả**: Liệt kê tin đăng theo bộ lọc và phân trang.
+- **Mô tả**: Liệt kê danh sách bất động sản theo bộ lọc và phân trang.
 - **Quyền truy cập**: **Authenticated** + quyền `listing:read`.
 - **Query Parameters** (`ListingListFilters`):
   - `status` (String: `active`, `draft`, `inactive`, Tùy chọn)
@@ -292,7 +292,7 @@ Tất cả các API (ngoại trừ `/health` và các endpoint luồng đặc bi
   ```
 
 #### [POST] `/listings`
-- **Mô tả**: Tạo tin đăng mới.
+- **Mô tả**: Thêm mới một bất động sản.
 - **Quyền truy cập**: **Authenticated** + quyền `listing:create`.
 - **Request Body** (`ListingCreate`):
   - `title` (String, max 255, Bắt buộc)
@@ -303,10 +303,10 @@ Tất cả các API (ngoại trừ `/health` và các endpoint luồng đặc bi
   - `status` (String: `active`/`draft`/`inactive`, mặc định `draft`)
   - `location_json`, `geo`, `attributes` (Object, Tùy chọn)
   - `tags`, `media` (Array, Tùy chọn)
-- **Response** (`BaseResponse[ListingResponse]`): Chi tiết tin đăng vừa tạo.
+- **Response** (`BaseResponse[ListingResponse]`): Chi tiết bất động sản vừa tạo.
 
 #### [POST] `/listings/import-json`
-- **Mô tả**: Import hàng loạt tin đăng từ payload JSON.
+- **Mô tả**: Import hàng loạt bất động sản từ payload JSON.
 - **Quyền truy cập**: **Authenticated** + quyền `listing:create`.
 - **Request Body** (`ListingImportRequest`):
   - `source_type` (String, mặc định `"crawl"`)
@@ -319,7 +319,7 @@ Tất cả các API (ngoại trừ `/health` và các endpoint luồng đặc bi
   ```
 
 #### [POST] `/listings/import-excel`
-- **Mô tả**: Upload file Excel để import tin đăng.
+- **Mô tả**: Upload file Excel để import danh sách bất động sản.
 - **Quyền truy cập**: **Authenticated** + quyền `listing:create`.
 - **Request**: `multipart/form-data`
   - `file` (UploadFile, Bắt buộc)
@@ -329,27 +329,27 @@ Tất cả các API (ngoại trừ `/health` và các endpoint luồng đặc bi
 - **Response** (`BaseResponse[ListingImportResponse]`): Tương tự import-json.
 
 #### [GET] `/listings/{listing_id}`
-- **Mô tả**: Xem chi tiết một tin đăng.
+- **Mô tả**: Xem chi tiết một bất động sản.
 - **Quyền truy cập**: **Authenticated** + quyền `listing:read`.
 - **Path Parameters**: `listing_id` (Integer, Bắt buộc).
 - **Response** (`BaseResponse[ListingResponse]`).
 
 #### [PATCH] `/listings/{listing_id}`
-- **Mô tả**: Cập nhật tin đăng. Broker chỉ cập nhật được tin đăng của mình.
+- **Mô tả**: Cập nhật thông tin bất động sản. Broker chỉ cập nhật được bất động sản của mình.
 - **Quyền truy cập**: **Authenticated** + quyền `listing:update` (Ownership check).
 - **Path Parameters**: `listing_id` (Integer, Bắt buộc).
 - **Request Body** (`ListingUpdate`): Tương tự `ListingCreate` nhưng tất cả tùy chọn.
 - **Response** (`BaseResponse[ListingResponse]`).
 
 #### [PATCH] `/listings/{listing_id}/status`
-- **Mô tả**: Cập nhật trạng thái tin đăng.
+- **Mô tả**: Cập nhật trạng thái bất động sản.
 - **Quyền truy cập**: **Authenticated** + quyền `listing:update` (Ownership check).
 - **Path Parameters**: `listing_id` (Integer, Bắt buộc).
 - **Request Body** (`ListingStatusUpdate`): `status` (String: `active`/`draft`/`inactive`, Bắt buộc).
 - **Response** (`BaseResponse[ListingResponse]`).
 
 #### [DELETE] `/listings/{listing_id}`
-- **Mô tả**: Xóa mềm tin đăng (ghi `deleted_at`).
+- **Mô tả**: Xóa mềm bất động sản (ghi `deleted_at`).
 - **Quyền truy cập**: **Authenticated** + quyền `listing:delete` (Ownership check).
 - **Path Parameters**: `listing_id` (Integer, Bắt buộc).
 - **Response** (`BaseResponse[ListingResponse]`).

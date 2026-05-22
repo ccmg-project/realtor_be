@@ -5,6 +5,7 @@ Tài liệu này định nghĩa các test case (Happy paths và Sad paths) quan 
 ## 1. Authentication & Tenant Isolation
 
 ### 1.1 Auth Flow
+
 - **Happy Path:**
   - POST `/auth/login` với email/password hợp lệ -> Nhận được `access_token` và cookie `refresh_token`, `tenant_id` chuẩn xác.
   - POST `/auth/refresh` bằng `refresh_token` cookie hợp lệ -> Cấp token mới thành công.
@@ -13,11 +14,12 @@ Tài liệu này định nghĩa các test case (Happy paths và Sad paths) quan 
   - POST `/auth/refresh` không gửi cookie `refresh_token` hoặc token hết hạn -> HTTP 401.
 
 ### 1.2 Tenant Isolation (Crucial)
+
 - **Happy Path:**
   - Broker thuộc Tenant A lấy danh sách Clients (`GET /clients`) -> Chỉ thấy clients của Tenant A.
 - **Sad Path / Edge Cases:**
   - User thuộc Tenant A cố tình gọi `GET /clients/{client_id}` với `client_id` thuộc Tenant B -> HTTP 404 (Not Found) hoặc 403 (Forbidden).
-  - Admin Tenant A tạo tin đăng (`POST /listings`) nhưng truyền `tenant_id` của Tenant B trong payload (nếu schema cho phép nhận tenant_id tự do) -> Hệ thống phải tự động đè/sử dụng `tenant_id` của Tenant A dựa trên token context.
+  - Admin Tenant A tạo Bất động sản (`POST /listings`) nhưng truyền `tenant_id` của Tenant B trong payload (nếu schema cho phép nhận tenant_id tự do) -> Hệ thống phải tự động đè/sử dụng `tenant_id` của Tenant A dựa trên token context.
 
 ## 2. Listings CRUD API
 
