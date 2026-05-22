@@ -7,7 +7,7 @@ from app.core.openapi import COMMON_ERROR_RESPONSES
 from app.core.responses import BaseResponse
 from app.models.user import User
 from app.schemas.auth import LoginRequest, LoginResponse, RegisterRequest, RegisterResponse
-from app.schemas.password_reset import ForgotPasswordRequest, ForgotPasswordResponse, ResetPasswordRequest, ResetPasswordResponse
+from app.schemas.password_reset import ChangePasswordRequest, ChangePasswordResponse, ForgotPasswordRequest, ForgotPasswordResponse, ResetPasswordRequest, ResetPasswordResponse
 from app.schemas.user import UserPublic
 from app.security.exceptions import AuthenticationError, PermissionDeniedError
 from app.services.auth import AuthService
@@ -174,3 +174,32 @@ def me_owner_check(current_user: CurrentUserDep, owner_user_id: int) -> BaseResp
     if not can_access_own_resource(current_user=current_user, owner_user_id=owner_user_id):
         raise PermissionDeniedError("Not enough permissions")
     return BaseResponse(data={"message": f"ownership granted for {current_user.email}"})
+
+
+@auth_router.post(
+    "/me/change-password",
+    response_model=BaseResponse[ChangePasswordResponse],
+    summary="Change password for the currently authenticated user",
+    description=(
+        "Đổi mật khẩu tài khoản hiện tại. Yêu cầu xác thực mật khẩu cũ (`current_password`) "
+        "trước khi đặt mật khẩu mới (`new_password`). Sau khi đổi thành công, "
+        "**tất cả các phiên đăng nhập khác sẽ bị thu hồi** (forced re-login trên thiết bị khác)."
+    ),
+    responses={
+        200: {"description": "Password changed successfully"},
+        401: COMMON_ERROR_RESPONSES[401],
+    },
+)
+def change_password(
+    payload: ChangePasswordRequest,
+    current_user: CurrentUserDep,
+    user_db: UserDbDep,
+    session_db: SessionDbDep,
+) -> BaseResponse[ChangePasswordResponse]:
+    service = AuthService(user_db, session_db=session_db)
+    result = service.change_password(
+        current_user,
+        payload.current_password.get_secret_value(),
+        payload.new_password.get_secret_value(),
+    )
+    return BaseResponse(data=result)

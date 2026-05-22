@@ -1,7 +1,7 @@
 """Password reset request/response schemas."""
 from __future__ import annotations
 
-from pydantic import BaseModel, EmailStr, Field, SecretStr
+from pydantic import BaseModel, EmailStr, Field, SecretStr, model_validator
 
 
 class ForgotPasswordRequest(BaseModel):
@@ -19,3 +19,18 @@ class ResetPasswordRequest(BaseModel):
 
 class ResetPasswordResponse(BaseModel):
     message: str = "Password has been reset successfully."
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: SecretStr = Field(..., min_length=8, description="Current account password")
+    new_password: SecretStr = Field(..., min_length=8, description="New account password")
+
+    @model_validator(mode="after")
+    def passwords_must_differ(self) -> "ChangePasswordRequest":
+        if self.current_password.get_secret_value() == self.new_password.get_secret_value():
+            raise ValueError("New password must be different from the current password")
+        return self
+
+
+class ChangePasswordResponse(BaseModel):
+    message: str = "Password changed successfully."

@@ -9,7 +9,7 @@ from app.repositories.password_reset_repository import PasswordResetDatabaseServ
 from app.repositories.session_repository import SessionDatabaseService
 from app.repositories.user_repository import UserDatabaseService
 from app.schemas.auth import AuthUserOut, LoginResponse, RegisterResponse, TokenPair
-from app.schemas.password_reset import ForgotPasswordResponse, ResetPasswordResponse
+from app.schemas.password_reset import ChangePasswordResponse, ForgotPasswordResponse, ResetPasswordResponse
 from app.security.auth import create_token_pair, decode_access_token, decode_refresh_token
 from app.security.exceptions import AuthenticationError
 from app.security.passwords import hash_password, normalize_email, verify_password
@@ -144,11 +144,18 @@ class AuthService:
         )
         reset_db.commit()
         reset_link = f"{self.mail_service_base_url()}/reset-password?token={raw_token}"
-        self.mail_service.send_reset_password_email(
-            user.email,
-            reset_link,
-            expires_minutes=settings.password_reset_token_expire_minutes,
-        )
+        try:
+            self.mail_service.send_reset_password_email(
+                user.email,
+                reset_link,
+                expires_minutes=settings.password_reset_token_expire_minutes,
+            )
+        except Exception as mail_err:  # pragma: no cover
+            logger.warning(
+                "[AuthService] Failed to send reset email to %s: %s",
+                normalized_email,
+                mail_err,
+            )
         logger.info("[AuthService] Forgot password token generated and email sent to %s in %.3fs", normalized_email, time.perf_counter() - t0)
         return ForgotPasswordResponse()
 
@@ -173,6 +180,23 @@ class AuthService:
         reset_db.commit()
         logger.info("[AuthService] Reset password successful for user id %s in %.3fs", user.id, time.perf_counter() - t0)
         return ResetPasswordResponse()
+
+    def change_password(self, user, current_password: str, new_password: str) -> ChangePasswordResponse:
+        """Allow an authenticated user to change their own password.
+
+        Verifies the current password, sets the new hash, and revokes all
+        existing sessions so other devices are forced to re-login.
+        """
+        logger.info("[AuthService] Change password request for user id %s", user.id)
+        if not verify_password(current_password, user.password_hash):
+            raise AuthenticationError("Current password is incorrect")
+
+        user.password_hash = hash_password(new_password)
+        if self.session_db is not None:
+            self.session_db.revoke_all_for_user(user.id)
+        self.user_db.commit()
+        logger.info("[AuthService] Password changed successfully for user id %s", user.id)
+        return ChangePasswordResponse()
 
     def current_user_from_access_token(self, access_token: str):
         payload = decode_access_token(access_token)

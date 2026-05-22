@@ -169,6 +169,20 @@ Tất cả các API (ngoại trừ `/health` và các endpoint luồng đặc bi
   { "success": true, "status_code": 200, "message": "Success", "data": { "message": "ownership granted for user@example.com" } }
   ```
 
+#### [POST] `/auth/me/change-password`
+- **Mô tả**: Đổi mật khẩu tài khoản của chính user đang đăng nhập. Xác minh mật khẩu cũ (`current_password`) trước khi đặt mật khẩu mới. Sau khi đổi thành công, **tất cả phiên đăng nhập khác bị thu hồi** (forced re-login trên thiết bị khác).
+- **Quyền truy cập**: **Authenticated** (Chỉ cần Bearer Token — không cần quyền `user:update`).
+- **Request Body** (`ChangePasswordRequest`):
+  - `current_password` (SecretStr, min 8 ký tự, Bắt buộc): Mật khẩu hiện tại.
+  - `new_password` (SecretStr, min 8 ký tự, Bắt buộc): Mật khẩu mới (phải khác mật khẩu cũ).
+- **Response** (`BaseResponse[ChangePasswordResponse]`):
+  ```json
+  { "success": true, "status_code": 200, "message": "Success", "data": { "message": "Password changed successfully." } }
+  ```
+- **Lỗi có thể xảy ra**:
+  - `401` — Mật khẩu hiện tại không đúng.
+  - `422` — `new_password` giống `current_password`.
+
 ---
 
 ### 3.3 Quản lý Người dùng (`/users`)
@@ -599,13 +613,13 @@ Tất cả các API (ngoại trừ `/health` và các endpoint luồng đặc bi
 ## 5. Bảng tổng hợp nhanh
 
 | Router | Prefix | Số endpoint | Ghi chú |
-|--------|--------|-------------|---------|
+|--------|--------|-------------|--------|
 | health | `/health` | 1 | Public, response riêng |
-| auth | `/auth` | 9 | 5 Public + 4 Authenticated |
+| auth | `/auth` | 10 | 5 Public + 5 Authenticated |
 | users | `/users` | 6 | Cần Tenant context |
 | roles | `/roles` | 4 | Cần Tenant context |
 | listings | `/listings` | 10 | Cần Tenant context |
 | clients | `/clients` | 11 | Cần Tenant context |
 | search | `/search` | 2 | Cần Tenant context |
 | chat | `/chat` | 9 | Cần Tenant context |
-| **Tổng** | | **52** | |
+| **Tổng** | | **53** | |
