@@ -4,6 +4,7 @@ from __future__ import annotations
 from fastapi import Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.attributes import flag_modified
 
 from app.database.service import DatabaseService
 from app.database.session import get_db
@@ -146,6 +147,7 @@ class ClientDatabaseService(DatabaseService):
         interaction_json["last_interaction_at"] = event.get("created_at")
         interaction_json["last_interaction_type"] = event.get("type")
         client.interaction_json = interaction_json
+        flag_modified(client, "interaction_json")
         self.flush()
         return client
 

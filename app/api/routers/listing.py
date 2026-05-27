@@ -81,6 +81,28 @@ def import_listings_excel(
             pass
 
 
+@listing_router.get("/import-jobs", response_model=BaseResponse[list[ImportJobResponse]], summary="List import jobs")
+def list_import_jobs(
+    current_user: User = Depends(permission_guard("listing", "read")),
+    service: ListingService = Depends(get_listing_service),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+) -> BaseResponse[list[ImportJobResponse]]:
+    jobs = service.db.list_import_jobs(current_user.tenant_id, limit=limit, offset=offset)
+    return BaseResponse(data=[ImportJobResponse.model_validate(job) for job in jobs])
+
+
+@listing_router.get("/import-jobs/{job_id}", response_model=BaseResponse[ImportJobResponse], summary="Get import job")
+def get_import_job(
+    job_id: int,
+    current_user: User = Depends(permission_guard("listing", "read")),
+    service: ListingService = Depends(get_listing_service),
+) -> BaseResponse[ImportJobResponse]:
+    _ = current_user
+    job = service.db.find_import_job(job_id)
+    return BaseResponse(data=ImportJobResponse.model_validate(job))
+
+
 @listing_router.get("/{listing_id}", response_model=BaseResponse[ListingResponse], summary="Get listing detail")
 def get_listing(
     listing_id: int,
@@ -117,25 +139,3 @@ def delete_listing(
     service: ListingService = Depends(get_listing_service),
 ) -> BaseResponse[ListingResponse]:
     return BaseResponse(data=service.delete_listing(current_user, listing_id))
-
-
-@listing_router.get("/import-jobs", response_model=BaseResponse[list[ImportJobResponse]], summary="List import jobs")
-def list_import_jobs(
-    current_user: User = Depends(permission_guard("listing", "read")),
-    service: ListingService = Depends(get_listing_service),
-    limit: int = Query(default=20, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
-) -> BaseResponse[list[ImportJobResponse]]:
-    jobs = service.db.list_import_jobs(current_user.tenant_id, limit=limit, offset=offset)
-    return BaseResponse(data=[ImportJobResponse.model_validate(job) for job in jobs])
-
-
-@listing_router.get("/import-jobs/{job_id}", response_model=BaseResponse[ImportJobResponse], summary="Get import job")
-def get_import_job(
-    job_id: int,
-    current_user: User = Depends(permission_guard("listing", "read")),
-    service: ListingService = Depends(get_listing_service),
-) -> BaseResponse[ImportJobResponse]:
-    _ = current_user
-    job = service.db.find_import_job(job_id)
-    return BaseResponse(data=ImportJobResponse.model_validate(job))

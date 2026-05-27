@@ -82,5 +82,19 @@ class DatabaseService:
         self.refresh(obj)
         return obj
 
+    def update(self, obj: Any, update_data: dict) -> Any:
+        for key, value in update_data.items():
+            setattr(obj, key, value)
+        self.flush()
+        self.refresh(obj)
+        return obj
+
+    def soft_delete(self, obj: Any) -> Any:
+        if hasattr(obj, "deleted_at"):
+            setattr(obj, "deleted_at", self.now())
+        self.flush()
+        self.refresh(obj)
+        return obj
+
     def now(self) -> datetime:
         return datetime.now(timezone.utc)

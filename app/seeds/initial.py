@@ -1,7 +1,7 @@
 """Initial database seed for auth bootstrap."""
 from __future__ import annotations
 
-from sqlalchemy import delete, inspect, select
+from sqlalchemy import delete, inspect, select, or_
 from sqlalchemy.orm import Session
 
 from app.models.analytics import DailyStats, SyncJob
@@ -304,7 +304,7 @@ def _seed_epic_2_test_data(session: Session, tenant_id: int) -> None:
 
 
 def _seed_roles(session: Session, tenant_id: int) -> dict[str, Role]:
-    existing_roles = list(session.scalars(select(Role).where(Role.tenant_id.in_([None, tenant_id]))).all())
+    existing_roles = list(session.scalars(select(Role).where(or_(Role.tenant_id.is_(None), Role.tenant_id == tenant_id))).all())
     by_code = {role.code: role for role in existing_roles}
 
     role_specs = [
