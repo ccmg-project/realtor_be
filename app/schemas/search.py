@@ -72,6 +72,9 @@ class SearchResultItem(BaseModel):
     property_type: str
     status: str
     address_text: str | None = None
+    location_json: dict[str, Any] = Field(default_factory=dict)
+    attributes: dict[str, Any] = Field(default_factory=dict)
+    media: list[dict[str, Any]] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
     deleted_at: datetime | None = None

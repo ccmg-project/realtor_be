@@ -29,7 +29,9 @@ def _load_permissions_for_role(session, role_id: int) -> list[dict[str, str]]:
 
 @role_router.get("", response_model=BaseResponse[list[RolePublic]], summary="List roles")
 def list_roles(user_db: UserDbDep, current_user: User = Depends(permission_guard("role", "read"))) -> BaseResponse[list[RolePublic]]:
-    stmt = select(Role).where(Role.tenant_id == current_user.tenant_id)
+    stmt = select(Role)
+    if current_user.tenant_id is not None:
+        stmt = stmt.where(Role.tenant_id == current_user.tenant_id)
     stmt = stmt.order_by(Role.is_system.desc(), Role.code.asc())
     return BaseResponse(data=list(user_db.session.scalars(stmt).all()))
 

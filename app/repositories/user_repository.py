@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from fastapi import Depends
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.database import DatabaseService, get_db
 from app.models.user import Role, Tenant, User
@@ -57,6 +57,7 @@ class UserDatabaseService(DatabaseService):
     def list_users_by_tenant(self, tenant_id: int, limit: int = 50, offset: int = 0) -> list[User]:
         stmt = (
             select(User)
+            .options(joinedload(User.role))
             .where(User.tenant_id == tenant_id, User.deleted_at.is_(None))
             .order_by(User.created_at.desc())
             .offset(offset)

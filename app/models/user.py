@@ -72,6 +72,10 @@ class User(Base):
     role = relationship("Role", back_populates="users")
     sessions = relationship("UserSession", back_populates="user", cascade="all, delete-orphan")
 
+    @property
+    def role_code(self) -> str | None:
+        return self.role.code if self.role else None
+
 
 class UserSession(Base):
     __tablename__ = "user_sessions"

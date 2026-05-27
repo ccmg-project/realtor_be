@@ -127,3 +127,7 @@ Nếu sau này cần mở rộng, có thể thêm source/context, nhưng MVP ch�
 - Keep tenant scoping in the search service/repository layer and avoid logging directly from UI-facing code where possible.
 - Prefer storing structured normalized filter payloads in `parsed_filters`.
 - If TASK 5.3 is implemented, prefer moving feedback persistence into `SearchService` and leaving the router as a thin transport layer.
+
+## Client CRM bugs
+
+- `append_interaction` in `client_repository.py` had a dirty tracking issue where `interaction_json` was updated in place but not flagged as modified, leading to the interaction log silently failing to persist to the database. Fixed using `flag_modified(client, "interaction_json")`.
