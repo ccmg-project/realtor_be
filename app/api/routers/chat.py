@@ -84,14 +84,36 @@ def create_chat_message_ai(
     return BaseResponse(data=ChatMessageResponse.model_validate(result))
 
 
-@chat_router.get("/sessions/{session_id}/memories", response_model=BaseResponse[list[dict]], summary="Get session memories")
+@chat_router.get("/sessions/{session_id}/memories", response_model=BaseResponse[dict | None], summary="Get session memories")
 def get_session_memories(
     session_id: int,
     current_user: User = Depends(permission_guard("chat", "read")),
     service: ChatService = Depends(get_chat_service),
-) -> BaseResponse[list[dict]]:
-    memories = service.get_session_memories(current_user, session_id)
-    return BaseResponse(data=memories)
+) -> BaseResponse[dict | None]:
+    session = service.get_session(current_user, session_id)
+    if not session.aggregated_memory:
+        session = service.initialize_aggregated_memory(current_user, session_id)
+    return BaseResponse(data=session.aggregated_memory)
+
+
+@chat_router.post("/sessions/{session_id}/summarize", response_model=BaseResponse[ChatSessionResponse], summary="Manually trigger rolling summary")
+def manual_summarize_session(
+    session_id: int,
+    current_user: User = Depends(permission_guard("chat", "update")),
+    service: ChatService = Depends(get_chat_service),
+) -> BaseResponse[ChatSessionResponse]:
+    session = service.manual_summarize(current_user, session_id)
+    return BaseResponse(data=ChatSessionResponse.model_validate(session))
+
+
+@chat_router.post("/sessions/{session_id}/initialize-memory", response_model=BaseResponse[ChatSessionResponse], summary="Manually trigger aggregated memory compilation")
+def initialize_aggregated_memory(
+    session_id: int,
+    current_user: User = Depends(permission_guard("chat", "update")),
+    service: ChatService = Depends(get_chat_service),
+) -> BaseResponse[ChatSessionResponse]:
+    session = service.initialize_aggregated_memory(current_user, session_id)
+    return BaseResponse(data=ChatSessionResponse.model_validate(session))
 
 
 @chat_router.delete("/memories/{memory_id}", response_model=BaseResponse[bool], summary="Delete a memory")

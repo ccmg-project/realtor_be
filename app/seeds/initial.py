@@ -245,7 +245,7 @@ def _seed_epic_2_test_data(session: Session, tenant_id: int) -> None:
             client_id=client.id,
             title="Seed Chat A",
             status="active",
-            summary_text="Chat mẫu cho test chat isolation",
+            summary_text={"discussion_summary": "Chat mẫu cho test chat isolation"},
             context_json={"seed": True, "client_interaction_hint": "Use client timeline to see CRM history"},
         )
         session.add(chat_session)

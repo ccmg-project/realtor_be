@@ -28,7 +28,8 @@ class ChatSessionResponse(BaseModel):
     client_id: int | None = None
     title: str | None = None
     status: str
-    summary_text: str | None = None
+    summary_text: dict[str, Any] | None = None
+    aggregated_memory: dict[str, Any] | None = None
     context_json: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime
     updated_at: datetime

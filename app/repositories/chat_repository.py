@@ -106,7 +106,7 @@ class ChatDatabaseService(DatabaseService):
         )
         return self.session.scalars(stmt).first()
 
-    def update_summary(self, chat_session: ChatSession, summary_text: str | None) -> ChatSession:
+    def update_summary(self, chat_session: ChatSession, summary_text: dict | None) -> ChatSession:
         chat_session.summary_text = summary_text
         self.flush()
         return chat_session
