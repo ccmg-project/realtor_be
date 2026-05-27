@@ -31,11 +31,14 @@ def assemble_search_context(
     user = _get_user(client_service, state)
 
     if state.message_text.strip():
+        filters = state.extracted_filters.copy()
+        filters["status"] = "active"
+        
         search_payload = SearchRequest(
             query_text=state.message_text,
             client_id=state.client_id,
             session_id=state.session_id,
-            **state.extracted_filters
+            **filters
         )
         search_result = search_service.search_listings(user, search_payload)
         state.search_context = search_result.model_dump(mode="json")
@@ -74,11 +77,14 @@ def assemble_full_context(
         state.append_trace("context_assembler.client", client_id=state.client_id)
 
     if state.message_text.strip():
+        filters = state.extracted_filters.copy()
+        filters["status"] = "active"
+        
         search_payload = SearchRequest(
             query_text=state.message_text,
             client_id=state.client_id,
             session_id=state.session_id,
-            **state.extracted_filters
+            **filters
         )
         search_result = search_service.search_listings(user, search_payload)
         state.search_context = search_result.model_dump(mode="json")

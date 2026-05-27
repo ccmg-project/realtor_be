@@ -1,0 +1,202 @@
+<mxfile host="app.diagrams.net" agent="Gemini" version="24.7.17">
+  <!-- TAB 1: BROKER USE CASES -->
+  <diagram id="reapilot-broker-usecase" name="3.1. Broker Use Cases">
+    <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Boundary -->
+        <mxCell id="b-boundary" value="Broker Module (ReaPilot)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=18;align=center;verticalAlign=top;spacingTop=18;" vertex="1" parent="1">
+          <mxGeometry x="260" y="70" width="1000" height="1150" as="geometry" />
+        </mxCell>
+        
+        <!-- Actor -->
+        <mxCell id="b-actor" value="Broker" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontStyle=1;strokeColor=#111827;fontColor=#111827;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="80" y="550" width="70" height="130" as="geometry" />
+        </mxCell>
+        
+        <!-- --- UR-B1: Tìm kiếm Listing --- -->
+        <mxCell id="b-uc-search" value="Tìm kiếm Listing" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="410" y="170" width="280" height="90" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="b-uc-nlp" value="Tìm kiếm NLP tiếng Việt&#xa;(UR-B1.1)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="80" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="b-uc-hybrid" value="Tìm kiếm Hybrid (SQL + Vector)&#xa;(UR-B1.2)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="180" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="b-uc-valuation" value="Xem nhãn định giá Rẻ/Hợp lý/Đắt&#xa;(UR-B1.3)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="280" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- --- UR-B2: Quản lý Khách hàng --- -->
+        <mxCell id="b-uc-crm" value="Quản lý Khách hàng (CRM)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="410" y="430" width="280" height="90" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="b-uc-profile" value="Tạo &amp; cập nhật hồ sơ khách hàng&#xa;(UR-B2.1)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="380" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="b-uc-timeline" value="Xem timeline listing đã gửi&#xa;(UR-B2.2)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="480" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="b-uc-filter" value="Tìm kiếm &amp; lọc khách hàng&#xa;(UR-B2.3)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="580" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- --- UR-B3: Chat AI Copilot --- -->
+        <mxCell id="b-uc-chat" value="Chat AI Copilot" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="410" y="790" width="280" height="90" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="b-uc-context" value="Chat gắn kèm hồ sơ khách hàng&#xa;(UR-B3.1)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="680" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="b-uc-recommend" value="AI tự gợi ý listing phù hợp&#xa;(UR-B3.2)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="780" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="b-uc-memory" value="Tự động nhớ sở thích (Mem0)&#xa;(UR-B3.3)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="880" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- --- UR-B4: Quản lý Listing --- -->
+        <mxCell id="b-uc-listing" value="Quản lý Listing" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="410" y="1030" width="280" height="90" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="b-uc-import" value="Import listing từ Excel/CSV&#xa;(UR-B4.1)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="980" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="b-uc-status" value="Cập nhật trạng thái listing&#xa;(UR-B4.2)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="1080" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Actor Connections -->
+        <mxCell id="b-a1" style="endArrow=none;html=1;rounded=0;strokeColor=#111827;strokeWidth=1;" edge="1" parent="1" source="b-actor" target="b-uc-search"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="b-a2" style="endArrow=none;html=1;rounded=0;strokeColor=#111827;strokeWidth=1;" edge="1" parent="1" source="b-actor" target="b-uc-crm"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="b-a3" style="endArrow=none;html=1;rounded=0;strokeColor=#111827;strokeWidth=1;" edge="1" parent="1" source="b-actor" target="b-uc-chat"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="b-a4" style="endArrow=none;html=1;rounded=0;strokeColor=#111827;strokeWidth=1;" edge="1" parent="1" source="b-actor" target="b-uc-listing"><mxGeometry relative="1" as="geometry" /></mxCell>
+        
+        <!-- Include/Extend Connections -->
+        <mxCell id="b-e1" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="b-uc-nlp" target="b-uc-search"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="b-e2" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="b-uc-search" target="b-uc-hybrid"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="b-e3" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="b-uc-hybrid" target="b-uc-valuation"><mxGeometry relative="1" as="geometry" /></mxCell>
+        
+        <mxCell id="b-e4" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="b-uc-crm" target="b-uc-profile"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="b-e5" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="b-uc-crm" target="b-uc-timeline"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="b-e6" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="b-uc-crm" target="b-uc-filter"><mxGeometry relative="1" as="geometry" /></mxCell>
+        
+        <mxCell id="b-e7" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="b-uc-chat" target="b-uc-context"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="b-e8" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="b-uc-chat" target="b-uc-recommend"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="b-e9" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="b-uc-memory" target="b-uc-recommend"><mxGeometry relative="1" as="geometry" /></mxCell>
+        
+        <mxCell id="b-e10" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="b-uc-listing" target="b-uc-import"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="b-e11" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="b-uc-listing" target="b-uc-status"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <!-- TAB 2: TENANT ADMIN USE CASES -->
+  <diagram id="reapilot-tenant-admin-usecase" name="3.2. Tenant Admin Use Cases">
+    <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Boundary -->
+        <mxCell id="ta-boundary" value="Tenant Admin Module (ReaPilot)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=18;align=center;verticalAlign=top;spacingTop=18;" vertex="1" parent="1">
+          <mxGeometry x="260" y="70" width="1000" height="600" as="geometry" />
+        </mxCell>
+        
+        <!-- Actor -->
+        <mxCell id="ta-actor" value="Tenant Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontStyle=1;strokeColor=#111827;fontColor=#111827;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="80" y="290" width="70" height="130" as="geometry" />
+        </mxCell>
+        
+        <!-- Main Use Case -->
+        <mxCell id="ta-uc-manage" value="Quản lý Sàn Giao dịch" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="410" y="310" width="280" height="90" as="geometry" />
+        </mxCell>
+        
+        <!-- Sub Use Cases -->
+        <mxCell id="ta-uc-onboarding" value="Đăng ký sàn giao dịch&#xa;(UR-TA1)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="100" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="ta-uc-invite" value="Gửi thư mời Broker qua email&#xa;(UR-TA2)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="220" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="ta-uc-report" value="Xem báo cáo hoạt động Broker&#xa;(UR-TA3)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="340" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="ta-uc-tokens" value="Giám sát token LLM hàng tháng&#xa;(UR-TA4)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="460" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Connections -->
+        <mxCell id="ta-a1" style="endArrow=none;html=1;rounded=0;strokeColor=#111827;strokeWidth=1;" edge="1" parent="1" source="ta-actor" target="ta-uc-manage"><mxGeometry relative="1" as="geometry" /></mxCell>
+        
+        <mxCell id="ta-e1" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="ta-uc-manage" target="ta-uc-onboarding"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ta-e2" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="ta-uc-manage" target="ta-uc-invite"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ta-e3" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="ta-uc-manage" target="ta-uc-report"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ta-e4" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="ta-uc-manage" target="ta-uc-tokens"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <!-- TAB 3: SUPER ADMIN USE CASES -->
+  <diagram id="reapilot-super-admin-usecase" name="3.3. Super Admin Use Cases">
+    <mxGraphModel dx="1422" dy="798" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Boundary -->
+        <mxCell id="sa-boundary" value="Super Admin Module (ReaPilot)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=18;align=center;verticalAlign=top;spacingTop=18;" vertex="1" parent="1">
+          <mxGeometry x="260" y="70" width="1000" height="500" as="geometry" />
+        </mxCell>
+        
+        <!-- Actor -->
+        <mxCell id="sa-actor" value="Super Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontStyle=1;strokeColor=#111827;fontColor=#111827;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="80" y="230" width="70" height="130" as="geometry" />
+        </mxCell>
+        
+        <!-- Main Use Case -->
+        <mxCell id="sa-uc-manage" value="Quản lý Toàn hệ thống" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=2;fontStyle=1;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="410" y="250" width="280" height="90" as="geometry" />
+        </mxCell>
+        
+        <!-- Sub Use Cases -->
+        <mxCell id="sa-uc-tenants" value="Quản lý Tenant (Tạm khóa/Mở khóa)&#xa;(UR-SA1)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="100" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="sa-uc-permissions" value="Gán &amp; thu hồi quyền cho Roles&#xa;(UR-SA2)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="220" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="sa-uc-logs" value="Xem Log kiểm toán (Audit Logs)&#xa;(UR-SA3)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111827;strokeWidth=1.5;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="820" y="340" width="250" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Connections -->
+        <mxCell id="sa-a1" style="endArrow=none;html=1;rounded=0;strokeColor=#111827;strokeWidth=1;" edge="1" parent="1" source="sa-actor" target="sa-uc-manage"><mxGeometry relative="1" as="geometry" /></mxCell>
+        
+        <mxCell id="sa-e1" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="sa-uc-manage" target="sa-uc-tenants"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sa-e2" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="sa-uc-manage" target="sa-uc-permissions"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="sa-e3" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;dashed=1;html=1;rounded=0;strokeColor=#111827;fontSize=12;labelBackgroundColor=none;endFill=0;" edge="1" parent="1" source="sa-uc-manage" target="sa-uc-logs"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

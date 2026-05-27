@@ -178,7 +178,39 @@ class ClientService:
         client = self.get_client(current_user, client_id)
         self._enforce_ownership(current_user, client)
         recent_listings = self.db.list_sent_listings(client_id=client.id, tenant_id=current_user.tenant_id, limit=recent_limit, offset=0)
+        
+        # Build budget string
+        budget_str = "N/A"
+        if client.budget_min is not None or client.budget_max is not None:
+            if client.budget_min is not None and client.budget_max is not None:
+                budget_str = f"{client.budget_min:,.0f} - {client.budget_max:,.0f}"
+            elif client.budget_min is not None:
+                budget_str = f"Từ {client.budget_min:,.0f}"
+            else:
+                budget_str = f"Đến {client.budget_max:,.0f}"
+
+        # Extract preferred_location & notes from preference_json
+        pref = client.preference_json or {}
+        preferred_location = pref.get("preferred_location") or pref.get("districts") or pref.get("location")
+        if isinstance(preferred_location, list):
+            preferred_location = ", ".join(map(str, preferred_location))
+        elif not preferred_location:
+            preferred_location = "N/A"
+
+        notes = pref.get("notes") or pref.get("description") or client.summary or "N/A"
+
         return ClientContextResponse(
+            id=client.id,
+            name=client.full_name,
+            phone=client.phone,
+            email=client.email,
+            customer_type=client.customer_type,
+            goal_type=client.goal_type,
+            budget_min=float(client.budget_min) if client.budget_min is not None else None,
+            budget_max=float(client.budget_max) if client.budget_max is not None else None,
+            budget=budget_str,
+            preferred_location=str(preferred_location),
+            notes=str(notes),
             summary=client.summary,
             preference_json=client.preference_json or {},
             interaction_json=client.interaction_json or {},

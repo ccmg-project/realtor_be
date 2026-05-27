@@ -124,6 +124,17 @@ class ClientListingLinkResponse(BaseModel):
 
 
 class ClientContextResponse(BaseModel):
+    id: int
+    name: str
+    phone: str | None = None
+    email: str | None = None
+    customer_type: str
+    goal_type: str
+    budget_min: float | None = None
+    budget_max: float | None = None
+    budget: str | None = None
+    preferred_location: str | None = None
+    notes: str | None = None
     summary: str | None = None
     preference_json: dict[str, Any] = Field(default_factory=dict)
     interaction_json: dict[str, Any] = Field(default_factory=dict)

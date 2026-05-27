@@ -179,7 +179,6 @@ class ChatService:
                 # 2. Extract and save memory candidates to Mem0
                 if response_text:
                     t_mem_add = time.perf_counter()
-                    # Feed raw messages to Mem0 with infer=True to trigger its native ADD/UPDATE/DELETE phase
                     messages = [
                         {"role": "user", "content": message_text},
                         {"role": "assistant", "content": response_text}
@@ -233,14 +232,37 @@ class ChatService:
                     logger.info("[bg-update] Triggering conversation summary update...")
 
                     prompt_manager = PromptManager()
+                    import json
+                    old_summary_str = "trống"
+                    if session.summary_text:
+                        old_summary_str = json.dumps(session.summary_text, ensure_ascii=False, indent=2)
+
                     context = {
-                        "old_summary": session.summary_text or "trống",
+                        "old_summary": old_summary_str,
                         "conversation": get_summary_conversation_text(chunk.messages)
                     }
                     summary_messages = prompt_manager.render_messages("chat_summary", context)
                     new_summary = llm.invoke_messages(summary_messages)
 
-                    db_service.update_summary(session, new_summary)
+                    try:
+                        cleaned = new_summary.strip()
+                        if cleaned.startswith("```json"):
+                            cleaned = cleaned[7:]
+                        if cleaned.endswith("```"):
+                            cleaned = cleaned[:-3]
+                        cleaned = cleaned.strip()
+                        new_summary_json = json.loads(cleaned)
+                    except Exception as parse_err:
+                        logger.warning("[bg-update] Failed to parse LLM summary to JSON: %s. Raw: %s", parse_err, new_summary)
+                        new_summary_json = {
+                            "customer_name": "N/A",
+                            "key_preferences": {"property_type": "N/A", "budget": "N/A", "location": [], "bedrooms": "N/A"},
+                            "constraints": "N/A",
+                            "discussion_summary": new_summary,
+                            "next_action": "N/A"
+                        }
+
+                    db_service.update_summary(session, new_summary_json)
                     update_session_checkpoint(session, chunk.last_message_id)
                     db_service.flush()
                     db_session.commit()
@@ -314,6 +336,121 @@ class ChatService:
         context_json = dict(session.context_json or {})
         context_json["summary_cursor_id"] = 0
         session.context_json = context_json
+        self.db.commit()
+        self.db.refresh(session)
+        return session
+
+    def manual_summarize(self, current_user: User, session_id: int) -> ChatSession:
+        """Tóm tắt thủ công 10 tin nhắn gần nhất và cập nhật vào Postgres."""
+        session = self.get_session(current_user, session_id)
+        self._enforce_ownership(current_user, session)
+        
+        # Lấy 10 tin nhắn gần nhất
+        recent_msgs = self.db.get_recent_messages(session_id, limit=10)
+        
+        from app.orchestrator.memory_summary import get_summary_conversation_text, update_session_checkpoint
+        from app.orchestrator.prompt_manager import PromptManager
+        import json
+        
+        old_summary_str = "trống"
+        if session.summary_text:
+            old_summary_str = json.dumps(session.summary_text, ensure_ascii=False, indent=2)
+
+        context = {
+            "old_summary": old_summary_str,
+            "conversation": get_summary_conversation_text(recent_msgs)
+        }
+        
+        prompt_manager = PromptManager()
+        summary_messages = prompt_manager.render_messages("chat_summary", context)
+        
+        llm = self.orchestrator.provider
+        new_summary = llm.invoke_messages(summary_messages)
+
+        try:
+            cleaned = new_summary.strip()
+            if cleaned.startswith("```json"):
+                cleaned = cleaned[7:]
+            if cleaned.endswith("```"):
+                cleaned = cleaned[:-3]
+            cleaned = cleaned.strip()
+            new_summary_json = json.loads(cleaned)
+        except Exception as parse_err:
+            logger.warning("[manual-summarize] Failed to parse LLM summary to JSON: %s. Raw: %s", parse_err, new_summary)
+            new_summary_json = {
+                "customer_name": "N/A",
+                "key_preferences": {"property_type": "N/A", "budget": "N/A", "location": [], "bedrooms": "N/A"},
+                "constraints": "N/A",
+                "discussion_summary": new_summary,
+                "next_action": "N/A"
+            }
+
+        self.db.update_summary(session, new_summary_json)
+        if recent_msgs:
+            update_session_checkpoint(session, recent_msgs[-1].id)
+            
+        self.db.commit()
+        self.db.refresh(session)
+        return session
+
+    def initialize_aggregated_memory(self, current_user: User, session_id: int) -> ChatSession:
+        """Hợp nhất Short-term (CRM), Long-term (Mem0) và Rolling Summary thành Aggregated Memory JSON và lưu Postgres."""
+        session = self.get_session(current_user, session_id)
+        self._enforce_ownership(current_user, session)
+        
+        # 1. CRM Context (Short-term)
+        crm_str = "Chưa gắn thông tin khách hàng."
+        if session.client_id is not None:
+            client_ctx = self.client_service.get_client_context(current_user, session.client_id)
+            import json
+            crm_str = json.dumps(client_ctx.model_dump(mode="json"), ensure_ascii=False, indent=2)
+            
+        # 2. Memories (Long-term Mem0)
+        memories = self.get_session_memories(current_user, session_id)
+        mem0_str = "\n- ".join([item.get("memory", "") for item in memories if item.get("memory")]) or "Không có ký ức liên quan."
+        
+        # 3. Rolling Summary (JSON)
+        import json
+        summary_str = "Không có tóm tắt hội thoại trước đó."
+        if session.summary_text:
+            summary_str = json.dumps(session.summary_text, ensure_ascii=False, indent=2)
+            
+        # Call LLM to aggregate
+        from app.orchestrator.prompt_manager import PromptManager
+        prompt_manager = PromptManager()
+        
+        context = {
+            "crm_context": crm_str,
+            "mem0_memories": mem0_str,
+            "rolling_summary": summary_str
+        }
+        
+        messages = prompt_manager.render_messages("chat_aggregate_memory", context)
+        llm = self.orchestrator.provider
+        result = llm.invoke_messages(messages)
+        
+        try:
+            cleaned = result.strip()
+            if cleaned.startswith("```json"):
+                cleaned = cleaned[7:]
+            if cleaned.endswith("```"):
+                cleaned = cleaned[:-3]
+            cleaned = cleaned.strip()
+            aggregated_json = json.loads(cleaned)
+        except Exception as parse_err:
+            logger.warning("[aggregate-memory] Failed to parse aggregated memory JSON: %s. Raw: %s", parse_err, result)
+            aggregated_json = {
+                "client_info": {"name": "N/A", "phone": "N/A", "email": "N/A"},
+                "consolidated_requirements": {
+                    "budget_range": "N/A",
+                    "locations": [],
+                    "property_details": "N/A",
+                    "special_notes": result
+                },
+                "summary_status": "N/A"
+            }
+            
+        session.aggregated_memory = aggregated_json
         self.db.commit()
         self.db.refresh(session)
         return session

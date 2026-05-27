@@ -134,10 +134,58 @@ CHAT_PRICE_CHECK = ChatPromptTemplate.from_messages([
 # ────────────────────────────────────────────────────
 CHAT_SUMMARY = ChatPromptTemplate.from_messages([
     ("system", (
-        "Hãy tạo tóm tắt mới từ tóm tắt cũ và đoạn hội thoại mới. "
-        "Giữ ngắn gọn, rõ ràng, chỉ giữ thông tin quan trọng: tên, sở thích, mục tiêu, ràng buộc của người dùng.\n"
+        "Bạn là trợ lý ảo hỗ trợ tóm tắt cuộc đối thoại giữa broker và khách hàng.\n"
+        "Hãy tạo tóm tắt mới dựa trên tóm tắt cũ và các tin nhắn mới.\n"
+        "Yêu cầu trả về định dạng JSON duy nhất, có cấu trúc như sau:\n"
+        "{{\n"
+        "  \"customer_name\": \"Tên khách hàng hoặc N/A\",\n"
+        "  \"key_preferences\": {{\n"
+        "    \"property_type\": \"loại hình BĐS mong muốn hoặc N/A\",\n"
+        "    \"budget\": \"khoảng giá dự kiến hoặc N/A\",\n"
+        "    \"location\": [\"danh sách khu vực quan tâm hoặc N/A\"],\n"
+        "    \"bedrooms\": \"số phòng ngủ hoặc N/A\"\n"
+        "  }},\n"
+        "  \"constraints\": \"các ràng buộc quan trọng khác hoặc N/A\",\n"
+        "  \"discussion_summary\": \"tóm tắt ngắn gọn diễn biến cuộc hội thoại\",\n"
+        "  \"next_action\": \"hành động tiếp theo broker cần làm\"\n"
+        "}}\n"
+        "LƯU Ý: Phải trả về JSON hợp lệ. TUYỆT ĐỐI không trả về thêm bất kỳ văn bản nào ngoài JSON."
+    )),
+    ("human", (
         "=== TÓM TẮT CŨ ===\n{old_summary}\n\n"
         "=== ĐOẠN HỘI THOẠI MỚI CHƯA TÓM TẮT ===\n{conversation}"
+    )),
+])
+
+
+# ────────────────────────────────────────────────────
+# Aggregate memory prompt — combine CRM, Mem0 and Summary
+# ────────────────────────────────────────────────────
+CHAT_AGGREGATE_MEMORY = ChatPromptTemplate.from_messages([
+    ("system", (
+        "Bạn là chuyên gia phân tích dữ liệu bất động sản.\n"
+        "Nhiệm vụ của bạn là hợp nhất 3 nguồn thông tin thành một hồ sơ nhu cầu khách hàng thống nhất và toàn diện.\n"
+        "Yêu cầu trả về định dạng JSON duy nhất có cấu trúc:\n"
+        "{{\n"
+        "  \"client_info\": {{\n"
+        "    \"name\": \"Tên khách hàng hoặc N/A\",\n"
+        "    \"phone\": \"Số điện thoại hoặc N/A\",\n"
+        "    \"email\": \"Email hoặc N/A\"\n"
+        "  }},\n"
+        "  \"consolidated_requirements\": {{\n"
+        "    \"budget_range\": \"Ngân sách tổng hợp (ví dụ: 1 - 4 tỷ)\",\n"
+        "    \"locations\": [\"Các khu vực khách muốn mua/thuê\"],\n"
+        "    \"property_details\": \"Chi tiết loại hình, phòng ngủ, tiện ích\",\n"
+        "    \"special_notes\": \"Các lưu ý đặc biệt, tính pháp lý, hỗ trợ vay ngân hàng\"\n"
+        "  }},\n"
+        "  \"summary_status\": \"Tóm tắt tình trạng giao dịch hiện tại và tiến độ tương tác\"\n"
+        "}}\n"
+        "LƯU Ý: Phải trả về JSON hợp lệ. TUYỆT ĐỐI không trả về thêm bất kỳ văn bản nào ngoài JSON."
+    )),
+    ("human", (
+        "=== THÔNG TIN CRM (SHORT-TERM) ===\n{crm_context}\n\n"
+        "=== KÝ ỨC DÀI HẠN (LONG-TERM MEM0) ===\n{mem0_memories}\n\n"
+        "=== TÓM TẮT HỘI THOẠI (ROLLING SUMMARY) ===\n{rolling_summary}"
     )),
 ])
 
@@ -181,6 +229,11 @@ class PromptManager:
                 key="chat_summary", version="v1",
                 template=CHAT_SUMMARY,
                 description="Rolling summary generator prompt",
+            ),
+            ("chat_aggregate_memory", "v1"): PromptEntry(
+                key="chat_aggregate_memory", version="v1",
+                template=CHAT_AGGREGATE_MEMORY,
+                description="Aggregated memory generator prompt",
             ),
         }
 

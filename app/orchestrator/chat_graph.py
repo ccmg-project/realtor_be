@@ -165,10 +165,18 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
         """Lightweight greeting — no context needed."""
         t_start = time.perf_counter()
         logger.info("[llm_greeting_node] Generating greeting response...")
+        
+        summary_val = state.session_context.get("summary_text")
+        if isinstance(summary_val, dict):
+            import json
+            summary_str = json.dumps(summary_val, ensure_ascii=False, indent=2)
+        else:
+            summary_str = str(summary_val) if summary_val else "Không có tóm tắt hội thoại trước đó."
+
         context: dict[str, Any] = {
             "message": state.message_text,
             "history": _format_history(state.history),
-            "summary": state.session_context.get("summary_text") or "Không có tóm tắt hội thoại trước đó.",
+            "summary": summary_str,
             "memories": "\n- ".join(state.memories) if state.memories else "Không có ký ức liên quan.",
         }
         messages = prompt_manager.render_messages("chat_greeting", context)
@@ -190,10 +198,17 @@ def build_chat_graph(session_fetcher, client_context_fetcher, search_fetcher, ll
         prompt_key = _INTENT_PROMPT_MAP.get(state.intent, "chat_consult")
         logger.info("[llm_with_context_node] Generating response for intent '%s' (prompt: '%s')...", state.intent, prompt_key)
 
+        summary_val = state.session_context.get("summary_text")
+        if isinstance(summary_val, dict):
+            import json
+            summary_str = json.dumps(summary_val, ensure_ascii=False, indent=2)
+        else:
+            summary_str = str(summary_val) if summary_val else "Không có tóm tắt hội thoại trước đó."
+
         context: dict[str, Any] = {
             "message": state.message_text,
             "history": _format_history(state.history),
-            "summary": state.session_context.get("summary_text") or "Không có tóm tắt hội thoại trước đó.",
+            "summary": summary_str,
             "memories": "\n- ".join(state.memories) or "Không có ký ức liên quan.",
         }
         if state.intent in ("consult", "client_info"):
