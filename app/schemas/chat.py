@@ -47,6 +47,7 @@ class ChatMessageCreate(BaseModel):
     content: str = Field(..., min_length=1, max_length=12000)
     message_type: Literal["text"] = "text"
     meta_data: dict[str, Any] = Field(default_factory=dict)
+    stream: bool = Field(default=False)
 
 
 class ChatMessageResponse(BaseModel):

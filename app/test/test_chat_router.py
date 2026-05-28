@@ -77,6 +77,11 @@ class FakeChatService:
         self.calls.append(("orchestrate_message", (current_user, payload), {}))
         return FakeChatMessage(id=77, session_id=payload.session_id, content=payload.content, meta_data=payload.meta_data)
 
+    async def orchestrate_message_stream(self, current_user: User, payload: ChatMessageCreate):
+        self.calls.append(("orchestrate_message_stream", (current_user, payload), {}))
+        yield "event: token\ndata: {\"text\": \"Hello\"}\n\n"
+        yield f"event: message\ndata: {{\n  \"id\": 77,\n  \"session_id\": {payload.session_id},\n  \"sender_type\": \"assistant\",\n  \"message_type\": \"text\",\n  \"content\": \"Hello\",\n  \"meta_data\": {{}},\n  \"created_at\": \"2026-05-28T15:00:00Z\"\n}}\n\n"
+
 
 class ExceptionRaisingChatService(FakeChatService):
     def __init__(self, exc: Exception):
@@ -96,6 +101,9 @@ class ExceptionRaisingChatService(FakeChatService):
         raise self.exc
 
     def orchestrate_message(self, current_user: User, payload: ChatMessageCreate):
+        raise self.exc
+
+    async def orchestrate_message_stream(self, current_user: User, payload: ChatMessageCreate):
         raise self.exc
 
 
@@ -331,3 +339,26 @@ def test_create_chat_session_uses_default_context_and_optional_title():
     assert body["success"] is True
     assert body["data"]["context_json"] == {"source": "test"} or body["data"]["context_json"] == {}
     assert service.calls[0][0] == "create_session"
+
+
+def test_orchestrate_chat_message_stream_success():
+    service = FakeChatService()
+    client = chat_client_with_overrides(service=service)
+
+    response = client.post(
+        "/api/v1/chat/messages/ai",
+        json={"session_id": 123, "content": "Hello client", "message_type": "text", "meta_data": {"source": "swagger"}, "stream": True},
+    )
+
+    assert response.status_code == 200
+    assert "text/event-stream" in response.headers["content-type"]
+    
+    # Read the streamed body
+    lines = [line.decode("utf-8") if isinstance(line, bytes) else line for line in response.iter_lines()]
+    lines = [line for line in lines if line.strip()]
+    
+    assert any("event: token" in line for line in lines)
+    assert any('data: {"text": "Hello"}' in line for line in lines)
+    assert any("event: message" in line for line in lines)
+    
+    assert service.calls[0][0] == "orchestrate_message_stream"

@@ -74,13 +74,25 @@ def list_chat_messages(
 
 
 
-@chat_router.post("/messages/ai", response_model=BaseResponse[ChatMessageResponse], summary="Run chat orchestration")
-def create_chat_message_ai(
+@chat_router.post(
+    "/messages/ai",
+    summary="Run chat orchestration",
+    responses={200: {"model": BaseResponse[ChatMessageResponse]}}
+)
+async def create_chat_message_ai(
     payload: ChatMessageCreate,
     current_user: User = Depends(permission_guard("chat", "create")),
     service: ChatService = Depends(get_chat_service),
-) -> BaseResponse[ChatMessageResponse]:
-    result = service.orchestrate_message(current_user, payload)
+):
+    if payload.stream:
+        from fastapi.responses import StreamingResponse
+        return StreamingResponse(
+            service.orchestrate_message_stream(current_user, payload),
+            media_type="text/event-stream",
+        )
+        
+    import anyio
+    result = await anyio.to_thread.run_sync(service.orchestrate_message, current_user, payload)
     return BaseResponse(data=ChatMessageResponse.model_validate(result))
 
 
