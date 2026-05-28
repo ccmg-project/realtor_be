@@ -8,7 +8,7 @@ from app.api.dependencies.auth import CurrentUserDep, UserDbDep
 from app.api.dependencies.rbac import permission_guard
 from app.core.responses import BaseResponse
 from app.models.user import Permission, Role, RolePermission, User
-from app.schemas.role import RolePublic
+from app.schemas.role import RolePublic, PermissionPublic, RoleWithPermissions
 
 role_router = APIRouter(prefix="/roles", tags=["roles"])
 
@@ -69,6 +69,50 @@ def get_user_role(user_id: int, user_db: UserDbDep, current_user: CurrentUserDep
         "role_code": target_user.role.code if target_user.role else None,
         "permissions": permissions,
     })
+
+
+def _load_full_permissions_for_role(session, role_id: int) -> list[Permission]:
+    stmt = (
+        select(Permission)
+        .join(RolePermission, RolePermission.permission_id == Permission.id)
+        .where(RolePermission.role_id == role_id, RolePermission.effect == "allow")
+        .order_by(Permission.resource.asc(), Permission.action.asc(), Permission.code.asc())
+    )
+    return list(session.scalars(stmt).all())
+
+
+@role_router.get("/permissions", response_model=BaseResponse[list[RoleWithPermissions]], summary="Get all roles with permissions")
+def list_roles_with_permissions(
+    user_db: UserDbDep,
+    current_user: User = Depends(permission_guard("role", "read")),
+) -> BaseResponse[list[RoleWithPermissions]]:
+    stmt = select(Role)
+    if current_user.tenant_id is not None:
+        stmt = stmt.where(Role.tenant_id == current_user.tenant_id)
+    stmt = stmt.order_by(Role.is_system.desc(), Role.code.asc())
+    roles = user_db.session.scalars(stmt).all()
+
+    result = []
+    for role in roles:
+        perms = _load_full_permissions_for_role(user_db.session, role.id)
+        role_data = RoleWithPermissions.model_validate(role)
+        role_data.permissions = [PermissionPublic.model_validate(p) for p in perms]
+        result.append(role_data)
+
+    return BaseResponse(data=result)
+
+
+@role_router.get("/{role_id}/permissions", response_model=BaseResponse[list[PermissionPublic]], summary="Get permissions of a specific role")
+def get_role_permissions(
+    role_id: int,
+    user_db: UserDbDep,
+    current_user: User = Depends(permission_guard("role", "read")),
+) -> BaseResponse[list[PermissionPublic]]:
+    role = user_db.session.get(Role, role_id)
+    if not role or (current_user.tenant_id is not None and role.tenant_id != current_user.tenant_id):
+        raise HTTPException(status_code=404, detail="Role not found")
+    perms = _load_full_permissions_for_role(user_db.session, role_id)
+    return BaseResponse(data=perms)
 
 
 @role_router.get("/{role_id}", response_model=BaseResponse[RolePublic], summary="Get role by id")

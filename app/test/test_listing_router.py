@@ -630,3 +630,27 @@ def test_import_excel_partial_success_real(tmp_path):
     assert results[3]["source_ref"] == "ref-4"
     assert results[3]["status"] == "failed"
     assert any(sub in results[3]["message"].lower() for sub in ["greater than or equal to 0", "validation error", "input should be", "value_error"])
+
+
+def test_list_listings_sorting():
+    service = FakeListingService()
+    client = client_with_overrides(service=service)
+
+    response = client.get("/api/v1/listings?sort_by=price&sort_order=asc")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    assert service.calls[0][0] == "list"
+    assert service.calls[0][2]["sort_by"] == "price"
+    assert service.calls[0][2]["sort_order"] == "asc"
+
+
+def test_list_listings_invalid_sorting():
+    client = client_with_overrides()
+
+    response = client.get("/api/v1/listings?sort_by=invalid_column")
+    assert response.status_code == 422
+
+    response = client.get("/api/v1/listings?sort_order=invalid_order")
+    assert response.status_code == 422

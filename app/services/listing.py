@@ -374,6 +374,8 @@ class ListingService:
         listing_type: str | None = None,
         limit: int = 50,
         offset: int = 0,
+        sort_by: str = "created_at",
+        sort_order: str = "desc",
     ) -> tuple[list[Listing], int]:
         self._ensure_tenant_scope(current_user)
         self._validate_status(status, allow_none=True)
@@ -389,6 +391,8 @@ class ListingService:
             listing_type=listing_type,
             limit=limit,
             offset=offset,
+            sort_by=sort_by,
+            sort_order=sort_order,
         )
 
     def update_listing(self, current_user: User, listing_id: int, data: ListingUpdate) -> Listing:

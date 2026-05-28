@@ -198,3 +198,55 @@ def test_roles_me_without_auth_is_rejected(db_session):
     client = TestClient(app)
     response = client.get("/api/v1/roles/me")
     assert response.status_code == 401
+
+
+def test_list_roles_with_permissions_success(db_session):
+    context = seed_role_context(db_session)
+    app = build_app()
+
+    app.dependency_overrides[auth_deps.get_current_user] = lambda: context["tenant_admin"]
+    app.dependency_overrides[rbac_deps.build_permission_db] = lambda: PermissionDatabaseService(db_session)
+    client = TestClient(app)
+    
+    response = client.get("/api/v1/roles/permissions")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    data = body["data"]
+    assert isinstance(data, list)
+    assert len(data) > 0
+    has_perms = any(len(role["permissions"]) > 0 for role in data)
+    assert has_perms is True
+
+
+def test_get_role_permissions_success(db_session):
+    context = seed_role_context(db_session)
+    app = build_app()
+
+    app.dependency_overrides[auth_deps.get_current_user] = lambda: context["tenant_admin"]
+    app.dependency_overrides[rbac_deps.build_permission_db] = lambda: PermissionDatabaseService(db_session)
+    client = TestClient(app)
+    
+    role_id = context["tenant_admin_role"].id
+    response = client.get(f"/api/v1/roles/{role_id}/permissions")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    data = body["data"]
+    assert isinstance(data, list)
+    assert len(data) > 0
+    assert "code" in data[0]
+    assert "resource" in data[0]
+    assert "action" in data[0]
+
+
+def test_get_role_permissions_not_found(db_session):
+    context = seed_role_context(db_session)
+    app = build_app()
+
+    app.dependency_overrides[auth_deps.get_current_user] = lambda: context["tenant_admin"]
+    app.dependency_overrides[rbac_deps.build_permission_db] = lambda: PermissionDatabaseService(db_session)
+    client = TestClient(app)
+    
+    response = client.get("/api/v1/roles/99999/permissions")
+    assert response.status_code == 404

@@ -17,3 +17,17 @@ class RolePublic(BaseModel):
     is_system: bool
     created_at: datetime
     updated_at: datetime
+
+
+class PermissionPublic(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    resource: str
+    action: str
+    description: str | None = None
+
+
+class RoleWithPermissions(RolePublic):
+    permissions: list[PermissionPublic] = []

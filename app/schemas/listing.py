@@ -85,6 +85,8 @@ class ListingListFilters(BaseModel):
     listing_type: str | None = None
     limit: int = Field(default=20, ge=1, le=100)
     offset: int = Field(default=0, ge=0)
+    sort_by: Literal["created_at", "updated_at", "price", "area", "title", "view_count"] = "created_at"
+    sort_order: Literal["asc", "desc"] = "desc"
 
 
 class ListingImportItem(BaseModel):
