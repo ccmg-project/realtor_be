@@ -41,8 +41,20 @@ class BaseLLMProvider(ABC):
         return self._parse_json(raw)
 
     def _parse_json(self, text: str) -> dict[str, Any]:
-        """Extract JSON from LLM response text, handling markdown code fences."""
+        """Extract JSON from LLM response text, handling markdown code fences and surrounding text."""
         cleaned = text.strip()
+        
+        # Try to find the outermost JSON object braces
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end != -1 and end > start:
+            json_str = cleaned[start:end+1]
+            try:
+                return json.loads(json_str)
+            except json.JSONDecodeError:
+                # If substring parsing fails, fall through to default logic
+                pass
+
         if cleaned.startswith("```"):
             lines = cleaned.split("\n")
             lines = lines[1:]  # Remove opening fence

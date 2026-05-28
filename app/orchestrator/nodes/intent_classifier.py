@@ -52,6 +52,24 @@ def _format_recent_history(history: list[dict[str, Any]], limit: int = 4) -> str
     return "\n".join(lines)
 
 
+def _has_real_estate_indicators(text: str) -> bool:
+    """Check if the text contains any real estate or search-specific keywords."""
+    import re
+    text_lower = text.lower()
+    
+    # Standard accented patterns
+    pattern = re.compile(
+        r"\b(nhà|căn|chung\s+cư|đất|tỷ|tỉ|triệu|tr|m2|phòng|pn|wc|thuê|bán|mua|tìm|kiếm|giá|diện\s+tích|biệt\s+thự|phòng\s+trọ|kho|xưởng|quận|hướng|ban\s+công|phân\s+khúc|dự\s+án)\b",
+        re.IGNORECASE
+    )
+    # Non-accented variations
+    pattern_no_accent = re.compile(
+        r"\b(nha|can|chung\s+cu|dat|ty|ti|trieu|phong|thue|ban|mua|tim|kiem|gia|dien\s+tich|biet\s+thu|phong\s+tro|quan|huong|ban\s+cong|phan\s+khuc|du\s+an)\b",
+        re.IGNORECASE
+    )
+    return bool(pattern.search(text_lower) or pattern_no_accent.search(text_lower))
+
+
 def classify_intent(
     llm: BaseLLMProvider,
     prompt_manager: PromptManager,
@@ -62,11 +80,21 @@ def classify_intent(
     query_stripped = state.message_text.strip()
     
     # ── Regex Greeting Check ──
+    # Expand patterns to support common accented and unaccented greetings, thank yous, and okays.
     greeting_patterns = re.compile(
-        r"^(xin\s+chào|chào|hello|hi|hey|alo|chào\s+bạn|chào\s+ai|tên\s+là|tôi\s+tên\s+là)\b",
+        r"^(xin\s+chào|chào|hello|hi|hey|alo|chào\s+bạn|chào\s+ai|tên\s+là|tôi\s+tên\s+là"
+        r"|chao|xin\s+chao|chao\s+ban|chao\s+ai|ten\s+la|toi\s+ten\s+la"
+        r"|cảm\s+ơn|cám\s+ơn|cam\s+on|thanks|thank\s+you"
+        r"|ok|oke|okay|bắt\s+đầu|bat\s+dau)\b",
         re.IGNORECASE
     )
-    if len(query_stripped) < 60 and greeting_patterns.search(query_stripped):
+    
+    # Only perform regex greeting classification if the query doesn't suggest real estate intent.
+    if (
+        len(query_stripped) < 60 
+        and not _has_real_estate_indicators(query_stripped) 
+        and greeting_patterns.search(query_stripped)
+    ):
         state.intent = "greeting"
         state.intent_confidence = 1.0
         state.extracted_filters = {}
@@ -87,8 +115,9 @@ def classify_intent(
         confidence = float(result.get("confidence", 0.0))
 
         if intent not in VALID_INTENTS:
-            logger.warning("LLM returned invalid intent '%s', falling back to '%s'", intent, DEFAULT_INTENT)
-            intent = DEFAULT_INTENT
+            logger.warning("LLM returned invalid intent '%s', falling back", intent)
+            # Use smart fallback intent based on query content
+            intent = DEFAULT_INTENT if _has_real_estate_indicators(query_stripped) else "greeting"
             confidence = 0.0
 
         filters = result.get("filters") or {}
@@ -105,10 +134,11 @@ def classify_intent(
         )
 
     except Exception:
-        logger.exception("Intent classification failed, defaulting to '%s'", DEFAULT_INTENT)
-        state.intent = DEFAULT_INTENT
+        fallback_intent = DEFAULT_INTENT if _has_real_estate_indicators(query_stripped) else "greeting"
+        logger.exception("Intent classification failed, defaulting to '%s'", fallback_intent)
+        state.intent = fallback_intent
         state.intent_confidence = 0.0
         state.extracted_filters = {}
-        state.append_trace("intent_classifier.fallback", intent=DEFAULT_INTENT)
+        state.append_trace("intent_classifier.fallback", intent=fallback_intent)
 
     return state
