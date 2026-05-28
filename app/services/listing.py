@@ -1,6 +1,7 @@
 """Listing business logic service."""
 from __future__ import annotations
 
+from collections.abc import Callable
 import json
 from pathlib import Path
 
@@ -70,15 +71,33 @@ class ListingService:
             return self._import_items(current_user, payload.source_type, payload.replace_existing, items)
 
         items = self._load_json_items(payload.raw_items)
-        return self._import_items(current_user, payload.source_type, payload.replace_existing, items)
+        return self._import_items(
+            current_user,
+            payload.source_type,
+            payload.replace_existing,
+            items,
+            normalize_fn=self._normalize_raw_item,
+        )
 
     def import_listings_from_excel(self, current_user: User, file_path: str | Path, payload: ListingExcelImportRequest) -> ListingImportResponse:
         self._ensure_tenant_scope(current_user)
         rows = self._read_excel_rows(Path(file_path), payload.sheet_name)
-        items = [self._normalize_excel_row(row) for row in rows]
-        return self._import_items(current_user, payload.source_type, payload.replace_existing, items)
+        return self._import_items(
+            current_user,
+            payload.source_type,
+            payload.replace_existing,
+            items=rows,
+            normalize_fn=self._normalize_excel_row,
+        )
 
-    def _import_items(self, current_user: User, source_type: str, replace_existing: bool, items: list[dict]) -> ListingImportResponse:
+    def _import_items(
+        self,
+        current_user: User,
+        source_type: str,
+        replace_existing: bool,
+        items: list[dict],
+        normalize_fn: Callable[[dict], dict] | None = None,
+    ) -> ListingImportResponse:
         logger.info("[ListingService] Starting listing import of %d items for tenant %s (broker: %s)", len(items), current_user.tenant_id, current_user.id)
         import_job = self.db.create_import_job(
             {
@@ -96,17 +115,27 @@ class ListingService:
         results: list[ListingImportRowResult] = []
         success_rows = 0
         failed_rows = 0
+        skipped_rows = 0
         synced_ids = []
 
         try:
             for index, item in enumerate(items):
+                source_ref = item.get("source_ref")
                 try:
-                    row_result = self._import_row(current_user, source_type, replace_existing, index, item)
+                    with self.db.session.begin_nested():
+                        if normalize_fn:
+                            normalized_item = normalize_fn(item)
+                        else:
+                            normalized_item = item
+
+                        row_result = self._import_row(current_user, source_type, replace_existing, index, normalized_item)
                     results.append(row_result)
                     if row_result.status in {"created", "updated"}:
                         success_rows += 1
                         if row_result.listing_id:
                             synced_ids.append(row_result.listing_id)
+                    elif row_result.status == "skipped":
+                        skipped_rows += 1
                     elif row_result.status == "failed":
                         failed_rows += 1
                 except Exception as exc:  # noqa: BLE001
@@ -114,7 +143,7 @@ class ListingService:
                     results.append(
                         ListingImportRowResult(
                             index=index,
-                            source_ref=item.get("source_ref"),
+                            source_ref=source_ref,
                             status="failed",
                             listing_id=None,
                             message=str(exc),
@@ -145,13 +174,13 @@ class ListingService:
                 except Exception as sync_exc:
                     logger.error("[ListingService] Failed to load listings or sync to Qdrant: %s", sync_exc)
 
-            logger.info("[ListingService] Completed listing import. Success: %d, Failed: %d", success_rows, failed_rows)
+            logger.info("[ListingService] Completed listing import. Success: %d, Failed: %d, Skipped: %d", success_rows, failed_rows, skipped_rows)
             return ListingImportResponse(
                 job=ImportJobResponse.model_validate(import_job),
                 total_rows=len(items),
                 success_rows=success_rows,
                 failed_rows=failed_rows,
-                skipped_rows=sum(1 for row in results if row.status == "skipped"),
+                skipped_rows=skipped_rows,
                 results=results,
             )
         except Exception as exc:  # noqa: BLE001
@@ -179,7 +208,7 @@ class ListingService:
         if not isinstance(data, list):
             raise ListingValidationError("Expected JSON root to be a list of listings")
 
-        return [self._normalize_raw_item(item) for item in data]
+        return data
 
     def _read_excel_rows(self, file_path: Path, sheet_name: str | None) -> list[dict]:
         if not file_path.exists():

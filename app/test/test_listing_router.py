@@ -544,3 +544,89 @@ def test_role_without_permission_is_rejected_by_guard():
     body = response.json()
     assert body["success"] is False
     assert "Missing permission" in body["message"]
+
+
+def test_import_excel_partial_success_real(tmp_path):
+    from openpyxl import Workbook
+    from unittest.mock import MagicMock
+
+    # Create file
+    file_path = tmp_path / "crawl-data.xlsx"
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Listings"
+    ws.append(["source_ref", "title", "description", "price", "area", "listing_type", "property_type", "status", "address_text", "location_json", "geo", "tags", "attributes", "media", "owner_user_id", "created_by", "updated_by"])
+    # 1. Valid row
+    ws.append(["ref-1", "Excel Listing 1", "desc", 1000, 50, "sale", "house", "active", "HCMC", "{}", "{}", "[]", "{}", "[]", 1, 1, 1])
+    # 2. Invalid row: price is a string that cannot be cast to float
+    ws.append(["ref-2", "Excel Listing 2", "desc", "not-a-number", 50, "sale", "house", "active", "HCMC", "{}", "{}", "[]", "{}", "[]", 1, 1, 1])
+    # 3. Invalid row: status is not active, draft, inactive, sold, rented
+    ws.append(["ref-3", "Excel Listing 3", "desc", 2000, 50, "sale", "house", "paused", "HCMC", "{}", "{}", "[]", "{}", "[]", 1, 1, 1])
+    # 4. Invalid row: negative price (validation error)
+    ws.append(["ref-4", "Excel Listing 4", "desc", -100, 50, "sale", "house", "active", "HCMC", "{}", "{}", "[]", "{}", "[]", 1, 1, 1])
+    wb.save(file_path)
+
+    # Set up mock DB
+    mock_db = MagicMock()
+    
+    # Mock create_import_job
+    fake_job = FakeImportJob(id=123)
+    mock_db.create_import_job.return_value = fake_job
+    
+    # Mock find_by_source_ref to return None (new listing)
+    mock_db.find_by_source_ref.return_value = None
+    
+    # Mock create to return a fake listing
+    mock_listing = FakeListing(id=999)
+    mock_db.create.return_value = mock_listing
+    
+    # Mock find_by_ids
+    mock_db.find_by_ids.return_value = [mock_listing]
+
+    # Create service
+    service = RealImportService()
+    service.db = mock_db
+    service.real.db = mock_db
+
+    client = client_with_overrides(service=service)
+
+    with file_path.open("rb") as f:
+        response = client.post(
+            "/api/v1/listings/import-excel?source_type=crawl&replace_existing=false",
+            files={"file": ("crawl-data.xlsx", f, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    data = body["data"]
+    assert data["total_rows"] == 4
+    assert data["success_rows"] == 1
+    assert data["failed_rows"] == 3
+    
+    results = data["results"]
+    assert len(results) == 4
+    
+    # Row 0: success
+    assert results[0]["index"] == 0
+    assert results[0]["source_ref"] == "ref-1"
+    assert results[0]["status"] == "created"
+    assert results[0]["listing_id"] == 999
+    
+    # Row 1: failed (price type casting)
+    assert results[1]["index"] == 1
+    assert results[1]["source_ref"] == "ref-2"
+    assert results[1]["status"] == "failed"
+    assert any(sub in results[1]["message"].lower() for sub in ["could not convert string to float", "value_error", "validation error"])
+    
+    # Row 2: failed (invalid status)
+    assert results[2]["index"] == 2
+    assert results[2]["source_ref"] == "ref-3"
+    assert results[2]["status"] == "failed"
+    assert any(sub in results[2]["message"].lower() for sub in ["paused", "validation error", "input should be", "value_error"])
+
+    # Row 3: failed (negative price)
+    assert results[3]["index"] == 3
+    assert results[3]["source_ref"] == "ref-4"
+    assert results[3]["status"] == "failed"
+    assert any(sub in results[3]["message"].lower() for sub in ["greater than or equal to 0", "validation error", "input should be", "value_error"])
