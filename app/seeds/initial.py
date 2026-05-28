@@ -365,6 +365,7 @@ def _seed_role_permissions(session: Session, roles: dict[str, Role], permissions
             "client.create",
             "client.read",
             "client.update",
+            "client.delete",
             "search.read",
             "search.create",
             "chat.read",

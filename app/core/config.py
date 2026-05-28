@@ -57,6 +57,7 @@ class Settings(BaseSettings):
     qdrant_url: str = ""
     qdrant_api_key: str = ""
     qdrant_collection: str = "memories"
+    mem0_llm_model: str = "gemini-2.5-flash"
 
     mail_user: str | None = None
     mail_password: str | None = None

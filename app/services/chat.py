@@ -15,6 +15,7 @@ from app.security.exceptions import ChatForbiddenError, ChatNotFoundError, ChatV
 from app.services.client import ClientService, get_client_service
 from app.services.search import SearchService, get_search_service
 from app.core.logger import logger
+from app.orchestrator.memory_summary import extract_recommended_listings
 
 SUMMARIZING_SESSIONS: set[int] = set()
 
@@ -101,6 +102,22 @@ class ChatService:
         self.db.commit()
         self.db.refresh(assistant_message)
 
+        # Auto-link listings recommended by AI to the client in CRM
+        if session.client_id is not None and response_state.search_context:
+            recommended_ids = extract_recommended_listings(
+                response_state.response_text, response_state.search_context
+            )
+            for lid in recommended_ids:
+                try:
+                    self.client_service.link_listing(
+                        current_user=current_user,
+                        client_id=session.client_id,
+                        listing_id=lid,
+                        message=f"Được gợi ý tự động qua AI Copilot (Session {session.id})"
+                    )
+                except Exception as link_err:
+                    logger.warning("[ChatService] Failed to auto-link listing %s to client %s: %s", lid, session.client_id, link_err)
+
         # Trigger background memory/summary update after parent transaction is committed
         self.trigger_background_memory_updates(
             broker_user_id=current_user.id,
@@ -179,9 +196,14 @@ class ChatService:
                 # 2. Extract and save memory candidates to Mem0
                 if response_text:
                     t_mem_add = time.perf_counter()
+                    from app.orchestrator.memory_summary import clean_assistant_message
+                    # Làm sạch response trước khi truyền vào Mem0:
+                    # Mem0 chỉ cần thông tin ngắn gọn để extract client preferences,
+                    # không cần đầy đủ mô tả BĐS, bảng so sánh hay giải thích của AI
+                    cleaned_response = clean_assistant_message(response_text)
                     messages = [
                         {"role": "user", "content": message_text},
-                        {"role": "assistant", "content": response_text}
+                        {"role": "assistant", "content": cleaned_response}
                     ]
                     mem0_service.add(
                         content=messages,
