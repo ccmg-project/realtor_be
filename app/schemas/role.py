@@ -31,3 +31,10 @@ class PermissionPublic(BaseModel):
 
 class RoleWithPermissions(RolePublic):
     permissions: list[PermissionPublic] = []
+
+
+class PermissionResourcePublic(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
+    key: str
+    actions: list[str]

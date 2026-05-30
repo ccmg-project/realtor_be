@@ -110,10 +110,10 @@ class UserService:
             return UserImportResponse(total_rows=0, success_rows=0, failed_rows=0, skipped_rows=0, results=[])
 
         headers = [str(cell).strip().lower() if cell is not None else "" for cell in rows[0]]
-        required_headers = {"email", "password", "full_name"}
+        required_headers = {"email", "mật khẩu", "họ và tên"}
         if not required_headers.issubset({header for header in headers if header}):
             logger.error("[UserService] Excel file is missing required headers %s. Headers found: %s", required_headers, headers)
-            raise UserValidationError(f"Excel file is missing required headers: {required_headers}")
+            raise UserValidationError(f"Excel file is missing required headers. Please use the provided template.")
 
         results: list[UserImportRowResult] = []
         success_rows = 0
@@ -121,13 +121,21 @@ class UserService:
         skipped_rows = 0
 
         for index, row in enumerate(rows[1:]):
+            # Bỏ qua dòng hướng dẫn (dòng có chứa ký tự '(' ở đầu)
+            if any(str(cell).strip().startswith("(") for cell in row if cell):
+                continue
+                
             record = {headers[i]: row[i] for i in range(min(len(headers), len(row))) if headers[i]}
-            email = record.get("email")
             
-            if not email or not record.get("full_name") or not record.get("password"):
+            email = record.get("email")
+            full_name = record.get("họ và tên")
+            password = record.get("mật khẩu")
+            phone = record.get("số điện thoại")
+            
+            if not email or not full_name or not password:
                 failed_rows += 1
-                logger.warning("[UserService] Row %s: Missing required fields (email=%s, full_name=%s)", index + 1, email, record.get("full_name"))
-                results.append(UserImportRowResult(index=index, email=str(email) if email else None, status="failed", message="Missing required fields"))
+                logger.warning("[UserService] Row %s: Missing required fields", index + 1)
+                results.append(UserImportRowResult(index=index, email=str(email) if email else None, status="failed", message="Thiếu thông tin bắt buộc"))
                 continue
 
             try:
@@ -137,27 +145,39 @@ class UserService:
                 if existing:
                     skipped_rows += 1
                     logger.info("[UserService] Row %s: Email %s already exists, skipping", index + 1, normalized_email)
-                    results.append(UserImportRowResult(index=index, email=normalized_email, status="skipped", user_id=existing.id, message="Email already exists"))
+                    results.append(UserImportRowResult(index=index, email=normalized_email, status="skipped", user_id=existing.id, message="Email đã tồn tại"))
                     continue
 
-                role_code = record.get("role_code")
+                # Map role
+                role_vi = str(record.get("vai trò")).strip() if record.get("vai trò") else ""
+                role_code = None
+                if role_vi == "Quản trị viên":
+                    role_code = "TENANT_ADMIN"
+                elif role_vi == "Môi giới viên":
+                    role_code = "BROKER"
+
                 role_id = None
                 if role_code:
-                    role = self.db.find_role_by_code(current_user.tenant_id, str(role_code).strip().upper())
+                    role = self.db.find_role_by_code(current_user.tenant_id, role_code)
                     if role:
                         role_id = role.id
 
+                # Map status
+                status_vi = str(record.get("trạng thái")).strip() if record.get("trạng thái") else ""
+                status = "active"
+                if status_vi == "Khóa":
+                    status = "inactive"
+
                 user = self.db.create_user(
                     email=normalized_email,
-                    password_hash=hash_password(str(record.get("password"))),
-                    full_name=str(record.get("full_name")),
+                    password_hash=hash_password(str(password)),
+                    full_name=str(full_name),
                     tenant_id=current_user.tenant_id,
                     role_id=role_id,
-                    status=str(record.get("status")) if record.get("status") else "active",
+                    status=status
                 )
-                if record.get("phone"):
-                    user.phone = str(record.get("phone"))
-                    
+                if phone:
+                    user.phone = str(phone)
                 self.db.commit()
                 self.db.refresh(user)
                 

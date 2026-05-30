@@ -8,7 +8,7 @@ from app.api.dependencies.auth import CurrentUserDep, UserDbDep
 from app.api.dependencies.rbac import permission_guard
 from app.core.responses import BaseResponse
 from app.models.user import Permission, Role, RolePermission, User
-from app.schemas.role import RolePublic, PermissionPublic, RoleWithPermissions
+from app.schemas.role import RolePublic, PermissionPublic, RoleWithPermissions, PermissionResourcePublic
 
 role_router = APIRouter(prefix="/roles", tags=["roles"])
 
@@ -113,6 +113,29 @@ def get_role_permissions(
         raise HTTPException(status_code=404, detail="Role not found")
     perms = _load_full_permissions_for_role(user_db.session, role_id)
     return BaseResponse(data=perms)
+
+
+@role_router.get("/permissions/metadata", response_model=BaseResponse[list[PermissionResourcePublic]], summary="Get all available permission resources and actions")
+def get_permissions_metadata(
+    user_db: UserDbDep,
+    current_user: User = Depends(permission_guard("role", "read")),
+) -> BaseResponse[list[PermissionResourcePublic]]:
+    stmt = select(Permission).order_by(Permission.resource.asc(), Permission.action.asc())
+    permissions = user_db.session.scalars(stmt).all()
+    
+    # Group permissions by resource
+    resource_map: dict[str, list[str]] = {}
+    for p in permissions:
+        if p.resource not in resource_map:
+            resource_map[p.resource] = []
+        if p.action not in resource_map[p.resource]:
+            resource_map[p.resource].append(p.action)
+            
+    result = [
+        PermissionResourcePublic(key=res, actions=acts)
+        for res, acts in resource_map.items()
+    ]
+    return BaseResponse(data=result)
 
 
 @role_router.get("/{role_id}", response_model=BaseResponse[RolePublic], summary="Get role by id")

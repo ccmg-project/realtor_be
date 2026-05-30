@@ -14,7 +14,12 @@
       "address": "Lê Văn Quới",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 6.85, "absolute": 6850, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 6.85,
+      "absolute": 6850,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -75,7 +80,7 @@
     "images_album": "8xzmw5",
     "avatar": "https://bucket4.daitheky.net/2026/03/29/e715e4c89875fad92dbdd697be756542.th.jpg",
     "newly": false,
-    "description": "🚗 ô tô đỗ cửa. 50m ra mặt tiền Lê Văn Quới. Ô tô thông tứ tung. \n\nHiện nhà đang cho thuê dòng tiền ổn định. \n\nFb 👉 https://www.facebook.com/share/1Be66SBZ8w/?mibextid=wwXIfr\n\n✌️Mời anh em làm tiktok, youtube vào google drive tải video dựng phim. \n\nLink Gr👉 https://m.me/ch/AbbMY5rjNshoJHjo/",
+    "description": " ô tô đỗ cửa. 50m ra mặt tiền Lê Văn Quới. Ô tô thông tứ tung. \n\nHiện nhà đang cho thuê dòng tiền ổn định. \n\nFb  https://www.facebook.com/share/1Be66SBZ8w/?mibextid=wwXIfr\n\nMời anh em làm tiktok, youtube vào google drive tải video dựng phim. \n\nLink Gr https://m.me/ch/AbbMY5rjNshoJHjo/",
     "type": 3,
     "owner": "4d23c4ad5d33ac4653b0dd586cb8dbe0",
     "published": 1774802093,
@@ -85,7 +90,10 @@
     "level": 10,
     "agency": 2,
     "transfer_status": 1,
-    "attribute": ["Ô tô", "Dòng tiền"],
+    "attribute": [
+      "Ô tô",
+      "Dòng tiền"
+    ],
     "point": {
       "value": -1,
       "attribute": {
@@ -96,16 +104,29 @@
         "e_contract": 0
       }
     },
-    "follows": ["ebb0a1d89bda6b1e61dc7024ccc194c9"],
-    "additional": { "front": 4, "room": 0, "toilet": 0, "floor": 4 },
+    "follows": [
+      "ebb0a1d89bda6b1e61dc7024ccc194c9"
+    ],
+    "additional": {
+      "front": 4,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "nam_binhtan",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 1, "like": false },
+    "favorite": {
+      "total": 1,
+      "like": false
+    },
     "user": {
       "id": "4d23c4ad5d33ac4653b0dd586cb8dbe0",
       "full_name": "Nguyễn Quốc Trung",
@@ -136,7 +157,12 @@
       "address": "QL13",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 9, "absolute": 9000, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 9,
+      "absolute": 9000,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -189,7 +215,12 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô", "Mặt phố", "Kinh doanh", "Dòng tiền"],
+    "attribute": [
+      "Ô tô",
+      "Mặt phố",
+      "Kinh doanh",
+      "Dòng tiền"
+    ],
     "point": {
       "value": 0,
       "attribute": {
@@ -201,16 +232,27 @@
       }
     },
     "follows": [],
-    "additional": { "front": 10, "room": 0, "toilet": 0, "floor": 10 },
+    "additional": {
+      "front": 10,
+      "room": 0,
+      "toilet": 0,
+      "floor": 10
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "CA 616600",
     "zone_group": "nam_dongnai",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 0, "like": false },
+    "favorite": {
+      "total": 0,
+      "like": false
+    },
     "user": {
       "id": "3843f156caae10cc1777d93bfa064780",
       "full_name": "Nguyễn Hữu Quân",
@@ -228,7 +270,7 @@
   },
   {
     "id": "896a62fa36584807bd3524d3f8c6dd7fbce569be",
-    "title": "Thửa 1190 + 1364 + 1370 Tờ 2 2700 Đất 35/42 63 11.5 tỷ Xuân Thới Thượng Hóc Môn 10 đến 20 HĐ Tướng quân Văn Long - Phòng Thành Long 0908436535, H345, nguồn Tướng quân Văn Long💗",
+    "title": "Thửa 1190 + 1364 + 1370 Tờ 2 2700 Đất 35/42 63 11.5 tỷ Xuân Thới Thượng Hóc Môn 10 đến 20 HĐ Tướng quân Văn Long - Phòng Thành Long 0908436535, H345, nguồn Tướng quân Văn Long",
     "raw": "",
     "created": 1774800315,
     "modified": 1774800315,
@@ -240,7 +282,12 @@
       "number": "NaN",
       "address": ""
     },
-    "price": { "unit": 1, "value": 11.5, "absolute": 11500, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 11.5,
+      "absolute": 11500,
+      "status": 0
+    },
     "segment": 4,
     "images": [
       {
@@ -337,7 +384,7 @@
     "images_album": "8xzJvF",
     "avatar": "https://bucket4.daitheky.net/2026/03/29/d4e706bffbc713fabcaac0cc44a1157b.th.jpg",
     "newly": true,
-    "description": "🚘 Vị trí đất.\nhttps://goo.gl/maps/4x7SjpnGXusNZonE8?g_st=az\n\nBán đất Hóc Môn – cách mặt tiền đường D Công Khi 100m, \ndiện tích ~2.700m² (ngang 35m, nở hậu 42m, dài 63m), đất trồng cây lâu năm. \nKhu đất rộng, đẹp, thế nở hậu, thích hợp xây nhà xưởng, biệt thự vườn hoặc căn hộ dịch vụ. Vị trí thuận tiện, tiềm năng phát triển cao.\n\n🏗Pháp lý chuẩn: sổ riêng, Chính chủ đang chờ công chứng ngay.\n\n+ Ưu điểm: Chủ nhà thiện chí hợp tác và tôn trọng môi giới. \n📌 Lưu ý: Anh/chị em vui lòng khảo sát và dẫn khách theo đúng chuẩn quy trình Công ty. Ký phiếu YCCCDV và chụp hình khách. Báo trước cho Tướng quân Văn Long 60 phút để được hỗ trợ tốt nhất. \n🍉Liên hệ Facebook: Nguyễn Văn Long. https://www.facebook.com/share/1CZBVjwbfa/",
+    "description": " Vị trí đất.\nhttps://goo.gl/maps/4x7SjpnGXusNZonE8?g_st=az\n\nBán đất Hóc Môn – cách mặt tiền đường D Công Khi 100m, \ndiện tích ~2.700m² (ngang 35m, nở hậu 42m, dài 63m), đất trồng cây lâu năm. \nKhu đất rộng, đẹp, thế nở hậu, thích hợp xây nhà xưởng, biệt thự vườn hoặc căn hộ dịch vụ. Vị trí thuận tiện, tiềm năng phát triển cao.\n\nPháp lý chuẩn: sổ riêng, Chính chủ đang chờ công chứng ngay.\n\n+ Ưu điểm: Chủ nhà thiện chí hợp tác và tôn trọng môi giới. \n Lưu ý: Anh/chị em vui lòng khảo sát và dẫn khách theo đúng chuẩn quy trình Công ty. Ký phiếu YCCCDV và chụp hình khách. Báo trước cho Tướng quân Văn Long 60 phút để được hỗ trợ tốt nhất. \nLiên hệ Facebook: Nguyễn Văn Long. https://www.facebook.com/share/1CZBVjwbfa/",
     "type": 3,
     "owner": "f8f01b2d138f0c2d814949b3e26db9aa",
     "published": 1774800315,
@@ -347,7 +394,10 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô", "Kinh doanh"],
+    "attribute": [
+      "Ô tô",
+      "Kinh doanh"
+    ],
     "point": {
       "value": -2,
       "attribute": {
@@ -359,16 +409,27 @@
       }
     },
     "follows": [],
-    "additional": { "front": 42, "room": 0, "toilet": 0, "floor": 35 },
+    "additional": {
+      "front": 42,
+      "room": 0,
+      "toilet": 0,
+      "floor": 35
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "S 992055",
     "zone_group": "nam_hocmon",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 0, "like": false },
+    "favorite": {
+      "total": 0,
+      "like": false
+    },
     "user": {
       "id": "f8f01b2d138f0c2d814949b3e26db9aa",
       "full_name": "Nguyễn Văn Long",
@@ -399,7 +460,12 @@
       "address": "MPN Phạm Vấn",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 11.9, "absolute": 11900, "status": -1 },
+    "price": {
+      "unit": 1,
+      "value": 11.9,
+      "absolute": 11900,
+      "status": -1
+    },
     "segment": 4,
     "images": [
       {
@@ -488,7 +554,11 @@
     "level": 10,
     "agency": 2,
     "transfer_status": 1,
-    "attribute": ["Mặt phố", "Kinh doanh", "Dòng tiền"],
+    "attribute": [
+      "Mặt phố",
+      "Kinh doanh",
+      "Dòng tiền"
+    ],
     "point": {
       "value": 0,
       "attribute": {
@@ -504,15 +574,26 @@
       "7fafbf6d33743c6678aa595ed8958a79",
       "758ce98f1e49ef41317a421706b17afa"
     ],
-    "additional": { "front": 7, "room": 0, "toilet": 0, "floor": 3 },
+    "additional": {
+      "front": 7,
+      "room": 0,
+      "toilet": 0,
+      "floor": 3
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "nam_tanbinhtanphu",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 3, "like": false },
+    "favorite": {
+      "total": 3,
+      "like": false
+    },
     "user": {
       "id": "d733b3697ce0ec7af25eb453d0d6383b",
       "full_name": "Đoàn Thanh Trúc",
@@ -543,7 +624,12 @@
       "address": "",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 42, "absolute": 42000, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 42,
+      "absolute": 42000,
+      "status": 0
+    },
     "segment": 5,
     "images": [
       {
@@ -605,7 +691,11 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Mặt phố", "Kinh doanh", "Dòng tiền"],
+    "attribute": [
+      "Mặt phố",
+      "Kinh doanh",
+      "Dòng tiền"
+    ],
     "point": {
       "value": -2,
       "attribute": {
@@ -620,15 +710,26 @@
       "bd031364b0a533291d13a8746a464a02",
       "979064b7762e930e8a2ee98fe2e04c92"
     ],
-    "additional": { "front": 10, "room": 0, "toilet": 0, "floor": 10 },
+    "additional": {
+      "front": 10,
+      "room": 0,
+      "toilet": 0,
+      "floor": 10
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "nam_tanbinhtanphu",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 2, "like": false },
+    "favorite": {
+      "total": 2,
+      "like": false
+    },
     "user": {
       "id": "d733b3697ce0ec7af25eb453d0d6383b",
       "full_name": "Đoàn Thanh Trúc",
@@ -659,7 +760,12 @@
       "address": "",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 8.7, "absolute": 8700, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 8.7,
+      "absolute": 8700,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -721,7 +827,10 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô", "Kinh doanh"],
+    "attribute": [
+      "Ô tô",
+      "Kinh doanh"
+    ],
     "point": {
       "value": -4,
       "attribute": {
@@ -740,15 +849,26 @@
       "786c8d74869e6fccf2a817541468e527",
       "968ac0d6a50fd8a14015a8a11f009b3f"
     ],
-    "additional": { "front": 3.2, "room": 0, "toilet": 0, "floor": 3 },
+    "additional": {
+      "front": 3.2,
+      "room": 0,
+      "toilet": 0,
+      "floor": 3
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "nam_binhthanhphunhuan",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 6, "like": false },
+    "favorite": {
+      "total": 6,
+      "like": false
+    },
     "user": {
       "id": "d733b3697ce0ec7af25eb453d0d6383b",
       "full_name": "Đoàn Thanh Trúc",
@@ -779,7 +899,12 @@
       "address": "Thống Nhất",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 4.75, "absolute": 4750, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 4.75,
+      "absolute": 4750,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -822,7 +947,7 @@
     "images_album": "8xzqoa",
     "avatar": "https://bucket4.daitheky.net/2026/03/29/2151098da79e84692dd48f753837792e.th.jpg",
     "newly": false,
-    "description": "Thống Nhất 40 2 3.75 12 4.75 Tỷ Phường 16 Gò Vấp 3 đến 6 HD Chuyên gia Minh Khối Trạng Quỳnh, 0792820863, H3%, nguồn Chuyên gia Minh, nhà lướt cọc.\n💥 Nhà kết cấu 1 trệt 1 lầu, còn rất cứng cáp, sàn BTCT.\n❤️ Hẻm.4m thông rộng rãi\n💥 Sổ nở hậu tài lộc, hoàn công đủ\n💥 Phù hợp khách mua về sửa, xây mới để ở \n440  13  49 )",
+    "description": "Thống Nhất 40 2 3.75 12 4.75 Tỷ Phường 16 Gò Vấp 3 đến 6 HD Chuyên gia Minh Khối Trạng Quỳnh, 0792820863, H3%, nguồn Chuyên gia Minh, nhà lướt cọc.\n Nhà kết cấu 1 trệt 1 lầu, còn rất cứng cáp, sàn BTCT.\n Hẻm.4m thông rộng rãi\n Sổ nở hậu tài lộc, hoàn công đủ\n Phù hợp khách mua về sửa, xây mới để ở \n440  13  49 )",
     "type": 3,
     "owner": "8f594b39f0856da221175760c15fbb10",
     "published": 1774798465,
@@ -832,7 +957,11 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô", "Kinh doanh", "Dòng tiền"],
+    "attribute": [
+      "Ô tô",
+      "Kinh doanh",
+      "Dòng tiền"
+    ],
     "point": {
       "value": -4,
       "attribute": {
@@ -843,16 +972,29 @@
         "e_contract": -3
       }
     },
-    "follows": ["4c6baa16d28eb9fc715aa5c9b4d041b7"],
-    "additional": { "front": 1, "room": 0, "toilet": 0, "floor": 1 },
+    "follows": [
+      "4c6baa16d28eb9fc715aa5c9b4d041b7"
+    ],
+    "additional": {
+      "front": 1,
+      "room": 0,
+      "toilet": 0,
+      "floor": 1
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "nam_govapquan12",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 1, "like": false },
+    "favorite": {
+      "total": 1,
+      "like": false
+    },
     "user": {
       "id": "8f594b39f0856da221175760c15fbb10",
       "full_name": "Văn Nguyễn Lê Minh",
@@ -883,7 +1025,12 @@
       "address": "Điện Biên Phủ",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 6.9, "absolute": 6900, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 6.9,
+      "absolute": 6900,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -963,7 +1110,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Dòng tiền"],
+    "attribute": [
+      "Dòng tiền"
+    ],
     "point": {
       "value": 1,
       "attribute": {
@@ -1053,15 +1202,26 @@
       "df0f259d7a86dfd9f293011cc0e793a6",
       "97b1b0cf6742fcbe030cfd1e43f2c45b"
     ],
-    "additional": { "front": 4.6, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4.6,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "nam_miennam",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 77, "like": false },
+    "favorite": {
+      "total": 77,
+      "like": false
+    },
     "user": {
       "id": "f3935d39e4ea04753b0061e1be62e192",
       "full_name": "Trần Minh Tùng",
@@ -1092,7 +1252,12 @@
       "address": "512 tờ 9 Mặt đường Phạm Thị Trích",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 5.8, "absolute": 5800, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 5.8,
+      "absolute": 5800,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -1135,7 +1300,7 @@
     "images_album": "3y2ALL",
     "avatar": "https://bucket3.daitheky.net/2025/06/07/9e3d3be396a48d959864a6b089482188.th.jpg",
     "newly": false,
-    "description": "🔥🔥🔥MẶT ĐƯỜNG PHẠM THỊ TRÍCH - BÌNH MỸ - CỦ CHI - NGANG 12M - GẦN 300M - SIÊU RẺ CHỈ 20TR/MT🔥🔥🔥\n\nHM Thửa 512 tờ 9 (Mặt đường Phạm Thị Trích) 289 Đất 12.5 23 5.8 tỷ Bình Mỹ Củ Chi 3 đến 6 HĐ Chuyên gia Tùng - Phòng Vạn Gia 0929.833.379, H3%, nguồn Chuyên gia Tùng.\n\nMô tả:\n+ Đất cực đẹp, mặt tiền đường Phạm Thị Trích, ngang khủng 12m, rất phù hợp chia làm 2 lô hoặc tiện xây biệt thự, toà nhà cao tầng làm văn phòng, làm xưởng... \n\n+ Mặt tiền đường 6m, mở rộng 12, thông thẳng ra đường ven sông Sài Gòn\n+ Khu vực an ninh tốt, dân trí cao.\n+ Vị trí cách Tỉnh lộ 8 tầm 10 phút, cách sông Sài Gòn tầm hơn 100m, ngắm Bình Dương qua sông Sài Gòn, rất tiện di chuyển qua Hóc Môn, Quận 12... Tiện ích xung quanh không thiếu gì.\n\n + Sổ đang để nhà, công chứng trong ngày.\n\nLưu ý: Anh chị em báo Chuyên gia Tùng trước 39 phút để hỗ trợ kịp thời, chủ cần bán gấp, rất hợp tác và tôn trọng Môi giới.\n\nhttps://goo.gl/maps/PQR4QSL5tm6oWNym6\nZalo/ Điện thoại: 0929.833.379\n\nhttps://www.facebook.com/share/1CRS255zZ8/?mibextid=wwXIfr",
+    "description": "MẶT ĐƯỜNG PHẠM THỊ TRÍCH - BÌNH MỸ - CỦ CHI - NGANG 12M - GẦN 300M - SIÊU RẺ CHỈ 20TR/MT\n\nHM Thửa 512 tờ 9 (Mặt đường Phạm Thị Trích) 289 Đất 12.5 23 5.8 tỷ Bình Mỹ Củ Chi 3 đến 6 HĐ Chuyên gia Tùng - Phòng Vạn Gia 0929.833.379, H3%, nguồn Chuyên gia Tùng.\n\nMô tả:\n+ Đất cực đẹp, mặt tiền đường Phạm Thị Trích, ngang khủng 12m, rất phù hợp chia làm 2 lô hoặc tiện xây biệt thự, toà nhà cao tầng làm văn phòng, làm xưởng... \n\n+ Mặt tiền đường 6m, mở rộng 12, thông thẳng ra đường ven sông Sài Gòn\n+ Khu vực an ninh tốt, dân trí cao.\n+ Vị trí cách Tỉnh lộ 8 tầm 10 phút, cách sông Sài Gòn tầm hơn 100m, ngắm Bình Dương qua sông Sài Gòn, rất tiện di chuyển qua Hóc Môn, Quận 12... Tiện ích xung quanh không thiếu gì.\n\n + Sổ đang để nhà, công chứng trong ngày.\n\nLưu ý: Anh chị em báo Chuyên gia Tùng trước 39 phút để hỗ trợ kịp thời, chủ cần bán gấp, rất hợp tác và tôn trọng Môi giới.\n\nhttps://goo.gl/maps/PQR4QSL5tm6oWNym6\nZalo/ Điện thoại: 0929.833.379\n\nhttps://www.facebook.com/share/1CRS255zZ8/?mibextid=wwXIfr",
     "type": 3,
     "owner": "f3935d39e4ea04753b0061e1be62e192",
     "published": 1774798103,
@@ -1145,7 +1310,10 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô", "Mặt phố"],
+    "attribute": [
+      "Ô tô",
+      "Mặt phố"
+    ],
     "point": {
       "value": 1,
       "attribute": {
@@ -1156,17 +1324,30 @@
         "e_contract": 0
       }
     },
-    "follows": ["f3935d39e4ea04753b0061e1be62e192"],
-    "additional": { "front": 12.5, "room": 0, "toilet": 0, "floor": 12 },
+    "follows": [
+      "f3935d39e4ea04753b0061e1be62e192"
+    ],
+    "additional": {
+      "front": 12.5,
+      "room": 0,
+      "toilet": 0,
+      "floor": 12
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "DE 464169",
     "zone_group": "nam_hocmon",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 1, "like": false },
+    "favorite": {
+      "total": 1,
+      "like": false
+    },
     "user": {
       "id": "f3935d39e4ea04753b0061e1be62e192",
       "full_name": "Trần Minh Tùng",
@@ -1197,7 +1378,12 @@
       "address": "Ngô Nhân Tịnh",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 18.3, "absolute": 18300, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 18.3,
+      "absolute": 18300,
+      "status": 0
+    },
     "segment": 4,
     "images": [
       {
@@ -1295,7 +1481,11 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Kinh doanh", "Ô tô", "Mặt phố"],
+    "attribute": [
+      "Kinh doanh",
+      "Ô tô",
+      "Mặt phố"
+    ],
     "point": {
       "value": 1,
       "attribute": {
@@ -1318,14 +1508,25 @@
       "0c463c0b08ac91f09e09336aa87fc78c",
       "df0f259d7a86dfd9f293011cc0e793a6"
     ],
-    "additional": { "front": 6.7, "room": 0, "toilet": 0, "floor": 3 },
+    "additional": {
+      "front": 6.7,
+      "room": 0,
+      "toilet": 0,
+      "floor": 3
+    },
     "approval_flag": 2,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "nam_cholon",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 10, "like": false },
+    "favorite": {
+      "total": 10,
+      "like": false
+    },
     "user": {
       "id": "f3935d39e4ea04753b0061e1be62e192",
       "full_name": "Trần Minh Tùng",
@@ -1356,7 +1557,12 @@
       "address": "87 tờ 5  Ấp Hưng Lân",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 6.99, "absolute": 6990, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 6.99,
+      "absolute": 6990,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -1445,7 +1651,10 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô", "Kinh doanh"],
+    "attribute": [
+      "Ô tô",
+      "Kinh doanh"
+    ],
     "point": {
       "value": 0,
       "attribute": {
@@ -1456,17 +1665,30 @@
         "e_contract": 0
       }
     },
-    "follows": ["f3935d39e4ea04753b0061e1be62e192"],
-    "additional": { "front": 6, "room": 0, "toilet": 0, "floor": 6 },
+    "follows": [
+      "f3935d39e4ea04753b0061e1be62e192"
+    ],
+    "additional": {
+      "front": 6,
+      "room": 0,
+      "toilet": 0,
+      "floor": 6
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "BE 807323",
     "zone_group": "binhchanh",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 1, "like": false },
+    "favorite": {
+      "total": 1,
+      "like": false
+    },
     "user": {
       "id": "f3935d39e4ea04753b0061e1be62e192",
       "full_name": "Trần Minh Tùng",
@@ -1497,7 +1719,12 @@
       "address": "Đường số 4",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 11.8, "absolute": 11800, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 11.8,
+      "absolute": 11800,
+      "status": 0
+    },
     "segment": 4,
     "images": [
       {
@@ -1594,7 +1821,7 @@
     "images_album": "3uIEc6",
     "avatar": "https://bucket4.daitheky.net/2025/11/24/0fa21ec25910bece3f497631050ff2e8.th.jpg",
     "newly": false,
-    "description": "💎💎 NHÀ ĐẸP NHƯ BỨC TRANH - 4 TẦNG - HẺM XE TẢI - ĐĂNG VĂN BI - TRƯỜNG THỌ 98M2 - GIÁ 11.8 TỶ.\n\n\n\nMô tả : \n\n+ Nhà được kiến trúc sư nổi tiếng deco theo kiến trúc hiện tại, đẹp từng cmtimet, từng góc cạnh, vào xem là mê liền.\n+ Kết cấu : gồm 1 triệt, 2 lầu, sân thượng, 4 phòng ngủ, có phòng ngủ tầng triệt, các phòng đều có cửa sổ thoáng mát, nội thất sịn sò, sân trước nhà rộng 40m gia chủ trồng cây, làm tiểu cảnh.\n+ Hẻm trước nhà hơn 5m, chuẩn bị mở rộng lên 12m, gần mặt tiền, cách vành đai 2 tầm vài chục m.\n+ Gia chủ tặng toàn bộ nội thất nếu khách thiện chí.\n👉 Pháp lý, hoàn công.\n\n+ Pháp lý chuẩn, sổ đẹp vuông vức, hoàn công đủ.\n+ Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh hay video khách, nhớ báo trước Chuyên gia Tám 30 phút để được hỗ trợ tốt nhất.\n✍🏾 LH : Chuyên gia Tám- Bí Kíp Tinh Tú 0981475710 0358482430.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwLl",
+    "description": " NHÀ ĐẸP NHƯ BỨC TRANH - 4 TẦNG - HẺM XE TẢI - ĐĂNG VĂN BI - TRƯỜNG THỌ 98M2 - GIÁ 11.8 TỶ.\n\n\n\nMô tả : \n\n+ Nhà được kiến trúc sư nổi tiếng deco theo kiến trúc hiện tại, đẹp từng cmtimet, từng góc cạnh, vào xem là mê liền.\n+ Kết cấu : gồm 1 triệt, 2 lầu, sân thượng, 4 phòng ngủ, có phòng ngủ tầng triệt, các phòng đều có cửa sổ thoáng mát, nội thất sịn sò, sân trước nhà rộng 40m gia chủ trồng cây, làm tiểu cảnh.\n+ Hẻm trước nhà hơn 5m, chuẩn bị mở rộng lên 12m, gần mặt tiền, cách vành đai 2 tầm vài chục m.\n+ Gia chủ tặng toàn bộ nội thất nếu khách thiện chí.\n Pháp lý, hoàn công.\n\n+ Pháp lý chuẩn, sổ đẹp vuông vức, hoàn công đủ.\n+ Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh hay video khách, nhớ báo trước Chuyên gia Tám 30 phút để được hỗ trợ tốt nhất.\n LH : Chuyên gia Tám- Bí Kíp Tinh Tú 0981475710 0358482430.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwLl",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451389,
@@ -1604,7 +1831,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -3,
       "attribute": {
@@ -1635,16 +1864,27 @@
       "4e668f8d3d888e2b64c67c0c4fe93b93",
       "6a8a743282c93744359ab18bf157b988"
     ],
-    "additional": { "front": 5.7, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 5.7,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "DG 985267",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 18, "like": false },
+    "favorite": {
+      "total": 18,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -1675,7 +1915,12 @@
       "address": "Đặng Văn Bi",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 18.4, "absolute": 18400, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 18.4,
+      "absolute": 18400,
+      "status": 0
+    },
     "segment": 4,
     "images": [
       {
@@ -1781,7 +2026,7 @@
     "images_album": "3eXWRl",
     "avatar": "https://bucket4.daitheky.net/2025/01/22/1b5298394dea33b2e624d5be448a4a7d.th.jpg",
     "newly": false,
-    "description": "🏠🏠  HẺM XE HƠI - KHU VIP ĐẶNG VĂN BI - NGANG BỀ THẾ 6.4 X 35M.\n\n\n\nMô tả: \n\n+ Nhà 1 triệt, 1 lửng, 2 phòng ngủ rộng lớn.\n+ Nhà vẫn ở tốt, hay tiện xây mới theo ý thích, xây căn hộ dịch vụ 5 - 6 tầng thu nhập 70 - 80 triệu/th..\n+ Hẻm oto vào tận nhà, Khu vip nhất của Phường Trường Thọ đi đâu cũng tiện.\n+ Pháp lý full thổ cư, sổ đẹp.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": "  HẺM XE HƠI - KHU VIP ĐẶNG VĂN BI - NGANG BỀ THẾ 6.4 X 35M.\n\n\n\nMô tả: \n\n+ Nhà 1 triệt, 1 lửng, 2 phòng ngủ rộng lớn.\n+ Nhà vẫn ở tốt, hay tiện xây mới theo ý thích, xây căn hộ dịch vụ 5 - 6 tầng thu nhập 70 - 80 triệu/th..\n+ Hẻm oto vào tận nhà, Khu vip nhất của Phường Trường Thọ đi đâu cũng tiện.\n+ Pháp lý full thổ cư, sổ đẹp.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451382,
@@ -1791,7 +2036,10 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô", "Mặt phố"],
+    "attribute": [
+      "Ô tô",
+      "Mặt phố"
+    ],
     "point": {
       "value": -2,
       "attribute": {
@@ -1821,15 +2069,26 @@
       "c515834e11eb14dd73ec1b69e170c157",
       "8c56e0bf75bf37ce8792a5e942c04b14"
     ],
-    "additional": { "front": 6.4, "room": 0, "toilet": 0, "floor": 6 },
+    "additional": {
+      "front": 6.4,
+      "room": 0,
+      "toilet": 0,
+      "floor": 6
+    },
     "approval_flag": 2,
     "approval_note": "căn này ghi tến chủ mà Tài ký ạ",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 17, "like": false },
+    "favorite": {
+      "total": 17,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -1859,7 +2118,12 @@
       "number": "NaN",
       "address": ""
     },
-    "price": { "unit": 1, "value": 2.5, "absolute": 2500, "status": -1 },
+    "price": {
+      "unit": 1,
+      "value": 2.5,
+      "absolute": 2500,
+      "status": -1
+    },
     "segment": 1,
     "images": [
       {
@@ -1920,7 +2184,7 @@
     "images_album": "3O5ndQ",
     "avatar": "https://bucket3.daitheky.net/2026/01/27/07e8c86870fbbbb8830d69d843acf63d.th.jpg",
     "newly": false,
-    "description": "🏠🏠 KHU PHÂN LÔ - ĐƯỜNG VÀO 10M - TIỆN XÂY MỚI - GIÁ 2.5 TỶ.\n\n\nMô tả: \n\n+ Đất khu phân lô, đường trước đất 10m, ngang 4 x18m, vuông vức.\n+ Tiện xây mới theo ý thích 4, 5 tầng.\n+ Pháp lý chuẩn, sổ hồng riêng.\n\n\nLink : https://goo.gl/maps/D6K3hTwC2cYw3CUU7?g_st=afm\n\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " KHU PHÂN LÔ - ĐƯỜNG VÀO 10M - TIỆN XÂY MỚI - GIÁ 2.5 TỶ.\n\n\nMô tả: \n\n+ Đất khu phân lô, đường trước đất 10m, ngang 4 x18m, vuông vức.\n+ Tiện xây mới theo ý thích 4, 5 tầng.\n+ Pháp lý chuẩn, sổ hồng riêng.\n\n\nLink : https://goo.gl/maps/D6K3hTwC2cYw3CUU7?g_st=afm\n\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451393,
@@ -1930,7 +2194,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -1,
       "attribute": {
@@ -1949,15 +2215,26 @@
       "396204f459dc8c821f024e4320d489e4",
       "c700e75f3912d15859ffc3af4bf74fb2"
     ],
-    "additional": { "front": 4, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 6, "like": false },
+    "favorite": {
+      "total": 6,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -1987,7 +2264,12 @@
       "number": "NaN",
       "address": ""
     },
-    "price": { "unit": 1, "value": 1.7, "absolute": 1700, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 1.7,
+      "absolute": 1700,
+      "status": 0
+    },
     "segment": 1,
     "images": [
       {
@@ -2021,7 +2303,7 @@
     "images_album": "3d8ksv",
     "avatar": "https://bucket6.daitheky.net/2025/12/24/fc7668957d02627a03165d7dbf0ede75.th.jpg",
     "newly": false,
-    "description": "🏡🏡 RẺ NHẤT KHU VỰC - ĐẤT THỔ CƯ HẺM XE HƠI ĐƯỜNG 11 LINH XUÂN 50M2 - GIÁ CHỈ NHỈNH 1 TỶ. \n\n\nMô tả:\n\n+ Đất dân cư hiện hữu, hẻm xe hơi, tiện xây mới theo ý thích.\n+ Tháng 6/2026 xây nhà không cần xin phép.\n+ Pháp lý đầy đủ, sổ chung, mua bán hợp đồng ủy quyền chuyển nhượng.\n\n🌻 Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, Video khách, nhớ khảo sát trước để biết thế mạnh căn nhà.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, 0981475710, 0358482430 trước 30 phút, để hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " RẺ NHẤT KHU VỰC - ĐẤT THỔ CƯ HẺM XE HƠI ĐƯỜNG 11 LINH XUÂN 50M2 - GIÁ CHỈ NHỈNH 1 TỶ. \n\n\nMô tả:\n\n+ Đất dân cư hiện hữu, hẻm xe hơi, tiện xây mới theo ý thích.\n+ Tháng 6/2026 xây nhà không cần xin phép.\n+ Pháp lý đầy đủ, sổ chung, mua bán hợp đồng ủy quyền chuyển nhượng.\n\n Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, Video khách, nhớ khảo sát trước để biết thế mạnh căn nhà.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, 0981475710, 0358482430 trước 30 phút, để hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451391,
@@ -2031,7 +2313,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -3,
       "attribute": {
@@ -2047,15 +2331,26 @@
       "196c417cc54acfeca40131ca0c0ccd07",
       "84f9e5beee97fc746b84279bbd2e3b09"
     ],
-    "additional": { "front": 4.5, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4.5,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 3, "like": false },
+    "favorite": {
+      "total": 3,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -2086,7 +2381,12 @@
       "address": "Đường số 6",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 7.9, "absolute": 7900, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 7.9,
+      "absolute": 7900,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -2165,7 +2465,7 @@
     "images_album": "3hVIB5",
     "avatar": "https://bucket4.daitheky.net/2025/03/23/007b0b0b7e690d13483ca82bda9429c8.th.jpg",
     "newly": false,
-    "description": "🏠🏠  MẶT TIỀN ĐƯỜNG SỐ LONG TRƯỜNG NGANG 6.4M - GIÁ CHỈ NHỈNH 40 TRIỆU/M2 - BAO ĐẦU TƯ.\n\nMô tả: \n\n+ Nhà chia ra làm 2 căn riêng biệt, đang cho thuê tầm 10 triệu/th.\n+ Căn thứ nhất mặt tiền đường rộng 8m, có vỉa hè, diện tích 110m2 gồm có khoảng sân rộng, 1 phòng khách, 3 phòng ngủ, nhà thiết kế kiểm 2 mặt thoáng.\n+ Căn thứ 2 hẻm phía sau đường rộng 3m, diện tích 70m2, gồm 2 phòng ngủ.\n+ Nhà tiện xây mới theo ý thích hay xây căn hộ dịch vụ cho thuê, khoảng 4 - 5 tầng dòng tiền 70 - 80 triệu/th.\n+ Vị trí Vip đi đâu cũng tiện, tiếp giáp nhiều tuyến đường chính : Nguyễn Duy Trinh, Lã Xuân Oai, Liên Phường, Lò Lu, 1km là tới dự án Đô Thị Đông Tăng Long, 3km là tới Khu Công Nghệ Cao, 15 phút tới Ngã Tư Thủ Đức...\n+ Pháp lý chuẩn, SHR.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": "  MẶT TIỀN ĐƯỜNG SỐ LONG TRƯỜNG NGANG 6.4M - GIÁ CHỈ NHỈNH 40 TRIỆU/M2 - BAO ĐẦU TƯ.\n\nMô tả: \n\n+ Nhà chia ra làm 2 căn riêng biệt, đang cho thuê tầm 10 triệu/th.\n+ Căn thứ nhất mặt tiền đường rộng 8m, có vỉa hè, diện tích 110m2 gồm có khoảng sân rộng, 1 phòng khách, 3 phòng ngủ, nhà thiết kế kiểm 2 mặt thoáng.\n+ Căn thứ 2 hẻm phía sau đường rộng 3m, diện tích 70m2, gồm 2 phòng ngủ.\n+ Nhà tiện xây mới theo ý thích hay xây căn hộ dịch vụ cho thuê, khoảng 4 - 5 tầng dòng tiền 70 - 80 triệu/th.\n+ Vị trí Vip đi đâu cũng tiện, tiếp giáp nhiều tuyến đường chính : Nguyễn Duy Trinh, Lã Xuân Oai, Liên Phường, Lò Lu, 1km là tới dự án Đô Thị Đông Tăng Long, 3km là tới Khu Công Nghệ Cao, 15 phút tới Ngã Tư Thủ Đức...\n+ Pháp lý chuẩn, SHR.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451361,
@@ -2175,7 +2475,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Mặt phố"],
+    "attribute": [
+      "Mặt phố"
+    ],
     "point": {
       "value": -2,
       "attribute": {
@@ -2195,16 +2497,27 @@
       "660199283879b806659d049728ed1010",
       "913c97e09ccbe5e42cd009f5d34cba77"
     ],
-    "additional": { "front": 6.4, "room": 0, "toilet": 0, "floor": 6 },
+    "additional": {
+      "front": 6.4,
+      "room": 0,
+      "toilet": 0,
+      "floor": 6
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "CA 070664",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 7, "like": false },
+    "favorite": {
+      "total": 7,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -2234,7 +2547,12 @@
       "number": "NaN",
       "address": "23 Đường số 7"
     },
-    "price": { "unit": 1, "value": 12, "absolute": 12000, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 12,
+      "absolute": 12000,
+      "status": 0
+    },
     "segment": 4,
     "images": [
       {
@@ -2322,7 +2640,7 @@
     "images_album": "3Fn8LX",
     "avatar": "https://bucket5.daitheky.net/2024/11/04/c9045fc0df5bdd3a7a3723be52a86902.th.jpg",
     "newly": false,
-    "description": "🏠🏠 SIÊU PHẨM MẶT TIỀN MANG TÊN LINH ĐÔNG - NGANG BỀ THẾ 6.8M - CHỦ GẤP BÁN.\n\nMô tả:\n\n+ Với bề ngang hiếm 6.8m, kinh doanh đỉnh luôn, xác định bán đất tặng nhà cấp 4, với phòng khách bếp, 3 phòng ngủ vẫn sử dụng tốt.\n+ Gia chủ mới có thể xây 5 tầng theo ý thích.\n+ Đường hiện tại 8m, giao với các đường số, Tô Ngọc Vân, 0.5km là chợ Tam Hà, 1km là tới bệnh viện Thủ Đức.\n+ Pháp lý sổ đang trong ngân hàng.\n+ ACE dẫn khách phải đúng quy trình công ty, ký phiếu YCCCDV, quay phim, chụp ảnh khách.\n + Gọi trước Chuyên gia Tám trước 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " SIÊU PHẨM MẶT TIỀN MANG TÊN LINH ĐÔNG - NGANG BỀ THẾ 6.8M - CHỦ GẤP BÁN.\n\nMô tả:\n\n+ Với bề ngang hiếm 6.8m, kinh doanh đỉnh luôn, xác định bán đất tặng nhà cấp 4, với phòng khách bếp, 3 phòng ngủ vẫn sử dụng tốt.\n+ Gia chủ mới có thể xây 5 tầng theo ý thích.\n+ Đường hiện tại 8m, giao với các đường số, Tô Ngọc Vân, 0.5km là chợ Tam Hà, 1km là tới bệnh viện Thủ Đức.\n+ Pháp lý sổ đang trong ngân hàng.\n+ ACE dẫn khách phải đúng quy trình công ty, ký phiếu YCCCDV, quay phim, chụp ảnh khách.\n + Gọi trước Chuyên gia Tám trước 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451360,
@@ -2351,15 +2669,26 @@
       "d3848ca6aa7fca784d27d00de0a08539",
       "5df2db1f2b5d92036fa32a4b45233ae5"
     ],
-    "additional": { "front": 6.8, "room": 0, "toilet": 0, "floor": 6 },
+    "additional": {
+      "front": 6.8,
+      "room": 0,
+      "toilet": 0,
+      "floor": 6
+    },
     "approval_flag": 2,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "thuduc_miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 6, "like": false },
+    "favorite": {
+      "total": 6,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -2389,7 +2718,12 @@
       "number": "91",
       "address": "Nguyễn Hữu Dật"
     },
-    "price": { "unit": 1, "value": 28.9, "absolute": 28900, "status": -1 },
+    "price": {
+      "unit": 1,
+      "value": 28.9,
+      "absolute": 28900,
+      "status": -1
+    },
     "segment": 5,
     "images": [
       {
@@ -2531,7 +2865,7 @@
     "images_album": "3wsi2y",
     "avatar": "https://bucket5.daitheky.net/2025/10/05/6fd48195eeae8917b64307d8967d7e7f.th.jpg",
     "newly": false,
-    "description": "🌿 BIỆT THỰ PHONG CÁCH HIỆN ĐẠI CHÂU ÂU  – NGANG KHỦNG 10M – TÂN PHÚ – GIÁ 28.9 TỶ \n\n\n\n✨ Diện tích: 10 x 18m – vuông vức, chuẩn phong thủy, tọa lạc tại khu biệt thự sang trọng nhất quận Tân Phú.\n✨ Kết cấu: 1 trệt, 2 lầu, sân thượng, thiết kế kiến trúc hiện đại Châu Âu – tinh tế trong từng chi tiết, đẹp từng góc cạnh.\n\n✅ Không gian sống đẳng cấp – chuẩn giới thượng - nội thất cao cấp nhập khẩu tận Châu Âu.\n\n✅ 4 phòng ngủ,  trong đó có 1 Master, 1 phòng ngủ tầng triệt,  phòng thờ, mỗi phòng là một không gian riêng biệt – có ban công, phòng tắm kính, bồn tắm, view hồ bơi xanh mát.\n\n+ Sân thượng bố trí khu BBQ + vườn cây mini, nơi cả gia đình cùng tận hưởng những buổi tối an yên.\n\n✅ Đặc điểm nổi bật:\n\nMặt tiền đường rộng 12m, xe hơi đỗ thoải mái.\n\n✅ Khu dân trí cao, an ninh 24/7, xung quanh toàn biệt thự và doanh nhân.\n\n✅ Gần Aeon Mall Tân Phú, Pandora, trường Quốc tế Á Châu, tiện ích đầy đủ trong bán kính 1km.\n\n✅ Pháp lý sổ vuông vức, hoàn công.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " BIỆT THỰ PHONG CÁCH HIỆN ĐẠI CHÂU ÂU  – NGANG KHỦNG 10M – TÂN PHÚ – GIÁ 28.9 TỶ \n\n\n\n Diện tích: 10 x 18m – vuông vức, chuẩn phong thủy, tọa lạc tại khu biệt thự sang trọng nhất quận Tân Phú.\n Kết cấu: 1 trệt, 2 lầu, sân thượng, thiết kế kiến trúc hiện đại Châu Âu – tinh tế trong từng chi tiết, đẹp từng góc cạnh.\n\n Không gian sống đẳng cấp – chuẩn giới thượng - nội thất cao cấp nhập khẩu tận Châu Âu.\n\n 4 phòng ngủ,  trong đó có 1 Master, 1 phòng ngủ tầng triệt,  phòng thờ, mỗi phòng là một không gian riêng biệt – có ban công, phòng tắm kính, bồn tắm, view hồ bơi xanh mát.\n\n+ Sân thượng bố trí khu BBQ + vườn cây mini, nơi cả gia đình cùng tận hưởng những buổi tối an yên.\n\n Đặc điểm nổi bật:\n\nMặt tiền đường rộng 12m, xe hơi đỗ thoải mái.\n\n Khu dân trí cao, an ninh 24/7, xung quanh toàn biệt thự và doanh nhân.\n\n Gần Aeon Mall Tân Phú, Pandora, trường Quốc tế Á Châu, tiện ích đầy đủ trong bán kính 1km.\n\n Pháp lý sổ vuông vức, hoàn công.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451386,
@@ -2541,7 +2875,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -4,
       "attribute": {
@@ -2567,15 +2903,26 @@
       "d7610217df37c9ff176ad1b1a5308102",
       "595d4ec94fc0fbcd9c77bbdf37006ac1"
     ],
-    "additional": { "front": 10, "room": 0, "toilet": 0, "floor": 10 },
+    "additional": {
+      "front": 10,
+      "room": 0,
+      "toilet": 0,
+      "floor": 10
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "nam_tanbinhtanphu",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 13, "like": false },
+    "favorite": {
+      "total": 13,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -2606,7 +2953,12 @@
       "address": "Hồ Văn Tư",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 5.99, "absolute": 5990, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 5.99,
+      "absolute": 5990,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -2712,7 +3064,7 @@
     "images_album": "3TWoZQ",
     "avatar": "https://bucket4.daitheky.net/2025/07/16/cf68e77963d7bbfc1bd4613bc31c2c94.th.jpg",
     "newly": false,
-    "description": "💥💥 Giảm 100 triệu, giá chào mới 5.99 tỷ.\n\n\n🏠🏠 NHÀ VỊ TRÍ TRUNG TÂM THỦ ĐỨC - SÁT CHỢ 96M2 - GIÁ CHỈ 60 TRIỆU/M2.\n\n\n\nMô tả: \n\n+ Với diện tích lớn 96m2, gia chủ bố trí 3 phòng ngủ rộng lớn, trước nhà có khoảng sân rộng để được 10 xe máy.\n+ Hẻm sạch sẽ thông thoáng, vị trí đỉnh trung tâm của trung tâm ngay chợ Thủ Đức, bán kính 0.5km là các  trường đại học lớn : Ngân Hàng, Sư Phạm Kĩ Thuật, Cao đẳng nghề..\n+ Gia chủ mới có thể về xây lại làm căn hộ dịch vụ cũng rất chi là tuyệt vời.\n+ Pháp lý chuẩn, sổ nở hậu tài lộc, hoàn công.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " Giảm 100 triệu, giá chào mới 5.99 tỷ.\n\n\n NHÀ VỊ TRÍ TRUNG TÂM THỦ ĐỨC - SÁT CHỢ 96M2 - GIÁ CHỈ 60 TRIỆU/M2.\n\n\n\nMô tả: \n\n+ Với diện tích lớn 96m2, gia chủ bố trí 3 phòng ngủ rộng lớn, trước nhà có khoảng sân rộng để được 10 xe máy.\n+ Hẻm sạch sẽ thông thoáng, vị trí đỉnh trung tâm của trung tâm ngay chợ Thủ Đức, bán kính 0.5km là các  trường đại học lớn : Ngân Hàng, Sư Phạm Kĩ Thuật, Cao đẳng nghề..\n+ Gia chủ mới có thể về xây lại làm căn hộ dịch vụ cũng rất chi là tuyệt vời.\n+ Pháp lý chuẩn, sổ nở hậu tài lộc, hoàn công.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451384,
@@ -2722,7 +3074,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Mặt phố"],
+    "attribute": [
+      "Mặt phố"
+    ],
     "point": {
       "value": 1,
       "attribute": {
@@ -2757,7 +3111,12 @@
       "f8ac9c39a5641326b6360f2c674d16a5",
       "0c5cf8a31e3c4ad3a00eebadeeb422d1"
     ],
-    "additional": { "front": 7.8, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 7.8,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
@@ -2851,9 +3210,15 @@
     "serial": "Ming",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 22, "like": false },
+    "favorite": {
+      "total": 22,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -2883,7 +3248,12 @@
       "number": "NaN",
       "address": "163.25 Đặng Văn Bi"
     },
-    "price": { "unit": 1, "value": 23.5, "absolute": 23500, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 23.5,
+      "absolute": 23500,
+      "status": 0
+    },
     "segment": 5,
     "images": [
       {
@@ -2953,7 +3323,7 @@
     "images_album": "3eXh0i",
     "avatar": "https://bucket4.daitheky.net/2025/01/22/e5e344ebe52d52caa2d18dd4c97fe261.th.jpg",
     "newly": false,
-    "description": "🏠🏠  HẺM XE HƠI - KHU VIP ĐẶNG VĂN BI - NGANG BỀ THẾ 5.5 X 48 M.\n\n\nMô tả: \n\n+ Xác định là bán đất tặng nhà C4.\n+ Nhà tiện xây mới theo ý thích + căn hộ dịch vụ cho thuê.\n+ Hẻm oto vào tận nhà, Khu vip nhất của Phường Trường Thọ đi đâu cũng tiện.\n+ Pháp lý full thổ cư, sổ đẹp.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": "  HẺM XE HƠI - KHU VIP ĐẶNG VĂN BI - NGANG BỀ THẾ 5.5 X 48 M.\n\n\nMô tả: \n\n+ Xác định là bán đất tặng nhà C4.\n+ Nhà tiện xây mới theo ý thích + căn hộ dịch vụ cho thuê.\n+ Hẻm oto vào tận nhà, Khu vip nhất của Phường Trường Thọ đi đâu cũng tiện.\n+ Pháp lý full thổ cư, sổ đẹp.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451380,
@@ -2986,7 +3356,12 @@
       "efeae4321938eeff4e3acaca1886cf04",
       "8c56e0bf75bf37ce8792a5e942c04b14"
     ],
-    "additional": { "front": 5.5, "room": 0, "toilet": 0, "floor": 5 },
+    "additional": {
+      "front": 5.5,
+      "room": 0,
+      "toilet": 0,
+      "floor": 5
+    },
     "approval_flag": 0,
     "approval_note": "thiếu ibx xác nhận nguồn.",
     "approval_images": null,
@@ -3037,9 +3412,15 @@
     },
     "zone_group": "thuduc_miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 10, "like": false },
+    "favorite": {
+      "total": 10,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -3070,7 +3451,12 @@
       "address": "Đặng Văn Bi",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 11.5, "absolute": 11500, "status": -1 },
+    "price": {
+      "unit": 1,
+      "value": 11.5,
+      "absolute": 11500,
+      "status": -1
+    },
     "segment": 4,
     "images": [
       {
@@ -3086,7 +3472,7 @@
     "images_album": "3k3FAv",
     "avatar": "https://bucket5.daitheky.net/2025/10/11/8c5d9af664991174fa5c373af3fd0d17.th.jpg",
     "newly": false,
-    "description": "💯💯 Giản 500triệu\n\n🏠🏠 133M2 ĐẤT - NGANG 8M - CÁCH MT ĐẶNG VĂN BI VÀI BƯỚC CHÂN - GIÁ 11.5 TỶ.\n\nMô tả: \n\n+ Vị trí siêu đỉnh cách mặt tiền vài bước chân, ngang bề thế 8m, tiện xây mới theo ý thích nhà ở hay căn hộ dịch vụ  vừa ở vừa cho thuê.\n+ Hẻm xe hơi rộng hơn 6m, 1 trục thẳng tắp, cách vài bước chân là ra mặt tiền.\n+ Hàng xóm toàn trí thức, an ninh tốt, tiện ích thì không thiếu thứ gì.\n+ Pháp lý chuẩn, sổ hồng riêng.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " Giản 500triệu\n\n 133M2 ĐẤT - NGANG 8M - CÁCH MT ĐẶNG VĂN BI VÀI BƯỚC CHÂN - GIÁ 11.5 TỶ.\n\nMô tả: \n\n+ Vị trí siêu đỉnh cách mặt tiền vài bước chân, ngang bề thế 8m, tiện xây mới theo ý thích nhà ở hay căn hộ dịch vụ  vừa ở vừa cho thuê.\n+ Hẻm xe hơi rộng hơn 6m, 1 trục thẳng tắp, cách vài bước chân là ra mặt tiền.\n+ Hàng xóm toàn trí thức, an ninh tốt, tiện ích thì không thiếu thứ gì.\n+ Pháp lý chuẩn, sổ hồng riêng.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451379,
@@ -3096,7 +3482,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -4,
       "attribute": {
@@ -3119,16 +3507,27 @@
       "c515834e11eb14dd73ec1b69e170c157",
       "bd6cba63bf998c172fa742d0c1cd5878"
     ],
-    "additional": { "front": 8, "room": 0, "toilet": 0, "floor": 8 },
+    "additional": {
+      "front": 8,
+      "room": 0,
+      "toilet": 0,
+      "floor": 8
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "CL 118631",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 10, "like": false },
+    "favorite": {
+      "total": 10,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -3159,7 +3558,12 @@
       "address": "873 Tờ 21 Hẻm 36 đường 15",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 4.5, "absolute": 4500, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 4.5,
+      "absolute": 4500,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -3175,7 +3579,7 @@
     "images_album": "3KYJii",
     "avatar": "https://bucket5.daitheky.net/2024/11/20/ccaba4d44850c2f28443138d37abfe73.th.jpg",
     "newly": false,
-    "description": "🏠🏠 KHU PHÂN LÔ ĐỒNG BỘ - TIỆN XÂY MỚI THEO Ý THÍCH.\n\n\nMô tả:\n\n+ Khu phân lô sổ vuông vức 4 x14.5m, đường rộng 2 oto tránh nhau.\n+ Tiện xây mới theo ý thích, bỏ ra tầm hơn 1 tỷ là nhà 4 tầng đẹp như mơ.\n+ Pháp lý chuẩn, sổ vuông A4.\n+ Anh em dẫn khách đúng chuẩn quy trình công ty, ký phiếu YCCCDV, liên hệ Chuyên gia Tám trong Bí Kíp Tinh Tú trước 30 phút để được hỗ trợ anh em dẫn khách từ vòng đầu.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL.",
+    "description": " KHU PHÂN LÔ ĐỒNG BỘ - TIỆN XÂY MỚI THEO Ý THÍCH.\n\n\nMô tả:\n\n+ Khu phân lô sổ vuông vức 4 x14.5m, đường rộng 2 oto tránh nhau.\n+ Tiện xây mới theo ý thích, bỏ ra tầm hơn 1 tỷ là nhà 4 tầng đẹp như mơ.\n+ Pháp lý chuẩn, sổ vuông A4.\n+ Anh em dẫn khách đúng chuẩn quy trình công ty, ký phiếu YCCCDV, liên hệ Chuyên gia Tám trong Bí Kíp Tinh Tú trước 30 phút để được hỗ trợ anh em dẫn khách từ vòng đầu.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL.",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451368,
@@ -3185,7 +3589,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -4,
       "attribute": {
@@ -3206,15 +3612,26 @@
       "6d466ac1cb46190f3157a24e894369b6",
       "ca41a293e04db7c25cfefc00d9e6de8b"
     ],
-    "additional": { "front": 4, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 2,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 8, "like": false },
+    "favorite": {
+      "total": 8,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -3245,7 +3662,12 @@
       "address": "Hoàng Hữu Nam",
       "hidden_addr": "196.8"
     },
-    "price": { "unit": 1, "value": 5.8, "absolute": 5800, "status": 1 },
+    "price": {
+      "unit": 1,
+      "value": 5.8,
+      "absolute": 5800,
+      "status": 1
+    },
     "segment": 2,
     "images": [
       {
@@ -3297,7 +3719,7 @@
     "images_album": "sYb9a",
     "avatar": "https://bucket3.daitheky.net/2023/03/12/4c637a74e3ab623ebd8349912280f681.th.jpg",
     "newly": false,
-    "description": "🏠🏠 Ngày 14.02  chủ giảm 500tr, giá chào mới 5.8 tỷ.\n\n🏠🏠ĐẤT NGANG 6.4M - HẺM XE TẢI - SÁT MẶT TIỀN HOÀNG HỮU NAM -  50TR/M2\n\nMô tả :\n\n+ Đất tiện xây mới, bề ngang khủng 6.4, hẻm xe tải tránh nhau, trước đất rộng 8m.\n+ Nằm trong khu phân lô cao cấp, tiện ở hay xây khách sạn, cách MT Hoàng Hữu Nam 70m.\n+ Bán kính 0.5km là Đại Học Giao Thông Vận Tải, Bệnh Viện Ung Bướu, Khu Công Nghệ Cao....3 km Làng Đại Học Thủ Đức, Suối Tiên.\n+ Pháp lý đầy đủ, vuông vức.\n\n🌻 Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, nhớ khảo sát trước để biết thế mạnh lô đất.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, sẽ hỗ trợ ngay từ vòng đầu. \n💥https://www.facebook.com/tam.dangduc",
+    "description": " Ngày 14.02  chủ giảm 500tr, giá chào mới 5.8 tỷ.\n\nĐẤT NGANG 6.4M - HẺM XE TẢI - SÁT MẶT TIỀN HOÀNG HỮU NAM -  50TR/M2\n\nMô tả :\n\n+ Đất tiện xây mới, bề ngang khủng 6.4, hẻm xe tải tránh nhau, trước đất rộng 8m.\n+ Nằm trong khu phân lô cao cấp, tiện ở hay xây khách sạn, cách MT Hoàng Hữu Nam 70m.\n+ Bán kính 0.5km là Đại Học Giao Thông Vận Tải, Bệnh Viện Ung Bướu, Khu Công Nghệ Cao....3 km Làng Đại Học Thủ Đức, Suối Tiên.\n+ Pháp lý đầy đủ, vuông vức.\n\n Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, nhớ khảo sát trước để biết thế mạnh lô đất.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, sẽ hỗ trợ ngay từ vòng đầu. \nhttps://www.facebook.com/tam.dangduc",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451363,
@@ -3307,7 +3729,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": 0,
       "attribute": {
@@ -3338,14 +3762,25 @@
       "7be018ce8711b49b282e57be9a78cde4",
       "75c36f9bd20fc4e0f7c7915d54a41684"
     ],
-    "additional": { "front": 6.4, "room": 0, "toilet": 0, "floor": 6 },
+    "additional": {
+      "front": 6.4,
+      "room": 0,
+      "toilet": 0,
+      "floor": 6
+    },
     "approval_flag": 2,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
-    "address_hidden_group": { "chuyen_vien": false, "dau_khach": false },
+    "address_hidden_group": {
+      "chuyen_vien": false,
+      "dau_khach": false
+    },
     "approval_house_label": "",
-    "favorite": { "total": 18, "like": false },
+    "favorite": {
+      "total": 18,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -3376,7 +3811,12 @@
       "address": "Hiệp Bình",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 8.5, "absolute": 8500, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 8.5,
+      "absolute": 8500,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -3428,7 +3868,7 @@
     "images_album": "3WZUqW",
     "avatar": "https://bucket4.daitheky.net/2025/03/10/aa151ade8fa12442dbf979c0a7f284bc.th.jpg",
     "newly": false,
-    "description": "🏡🏡 MẶT TIỀN CHỢ KINH DOANH VIP - ĐANG CHO THUÊ 20 TR/TH.\n\n\nMô tả:\n\n+ Nhà gồm 1 triệt, 1 lửng, hay tiện xây mới 4- 5 tầng theo ý thích.\n+ Mặt tiền chợ kinh doanh cực đỉnh, đang cho thuê 20tr/th.\n+ Pháp lý chuẩn, hoàn công.\n\n🌻 Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, Video khách, nhớ khảo sát trước để biết thế mạnh căn nhà.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, 0981475710, 0358482430 trước 30 phút, để hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " MẶT TIỀN CHỢ KINH DOANH VIP - ĐANG CHO THUÊ 20 TR/TH.\n\n\nMô tả:\n\n+ Nhà gồm 1 triệt, 1 lửng, hay tiện xây mới 4- 5 tầng theo ý thích.\n+ Mặt tiền chợ kinh doanh cực đỉnh, đang cho thuê 20tr/th.\n+ Pháp lý chuẩn, hoàn công.\n\n Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, Video khách, nhớ khảo sát trước để biết thế mạnh căn nhà.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, 0981475710, 0358482430 trước 30 phút, để hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451358,
@@ -3438,7 +3878,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Mặt phố"],
+    "attribute": [
+      "Mặt phố"
+    ],
     "point": {
       "value": -1,
       "attribute": {
@@ -3458,16 +3900,27 @@
       "e627cb7169fd8b9ad218cd9e7652aacf",
       "6a0a09b19bffb03a5b2f3aa81625e3bd"
     ],
-    "additional": { "front": 3.6, "room": 0, "toilet": 0, "floor": 3 },
+    "additional": {
+      "front": 3.6,
+      "room": 0,
+      "toilet": 0,
+      "floor": 3
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "CN 202323",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 7, "like": false },
+    "favorite": {
+      "total": 7,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -3498,7 +3951,12 @@
       "address": "743 Tờ 7 Võ Văn Hát",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 8.5, "absolute": 8500, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 8.5,
+      "absolute": 8500,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -3532,7 +3990,7 @@
     "images_album": "3uQcVX",
     "avatar": "https://bucket4.daitheky.net/2025/11/19/94afd5f75e0cd873b4153975948e4766.th.jpg",
     "newly": false,
-    "description": "💎💎 RẺ NHẤT KHU VỰC - LÔ ĐẤT MẶT TIỀN VÕ VĂN HÁT - GIÁ CHỈ HƠN 50TR/M2.\n\n\nMô tả:\n\n+ Đất mặt tiền ngang 5.1m, nở hậu 5.7m, xây 4 - 5 tầng, mở văn phòng công ty, vừa ở, vừa cho thuê.\n+ Vị trí đỉnh 200m tới đại Học Tài Chính Maketing, 1km tới Khu Công nghệ cao.\n\n+ Hẻm 1 trục rộng hơn 5m thông, cách mặt tiền Trần Thị Điệu vài bước chân.\n+ Vị trí Vip đi đâu cũng tiện, khu cao ráo, bán kính 200m là Trường Cao Đẳng Công Thương, Chợ, Siêu thị.\n+ Đường Võ Văn Hát đang mở rộng, Lã Xuân Oai, Lò Lu đang làm sẽ là cơ hội rất tốt để bất động sản tăng giá.\n+ Pháp lý chuẩn, sổ đẹp vuông vức, hoàn công đủ.\n+ Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh hay video khách, nhớ báo trước Chuyên gia Tám 30 phút để được hỗ trợ tốt nhất.\n✍🏾 LH : Chuyên gia Tám- Bí Kíp Tinh Tú 0981475710 0358482430.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwLl",
+    "description": " RẺ NHẤT KHU VỰC - LÔ ĐẤT MẶT TIỀN VÕ VĂN HÁT - GIÁ CHỈ HƠN 50TR/M2.\n\n\nMô tả:\n\n+ Đất mặt tiền ngang 5.1m, nở hậu 5.7m, xây 4 - 5 tầng, mở văn phòng công ty, vừa ở, vừa cho thuê.\n+ Vị trí đỉnh 200m tới đại Học Tài Chính Maketing, 1km tới Khu Công nghệ cao.\n\n+ Hẻm 1 trục rộng hơn 5m thông, cách mặt tiền Trần Thị Điệu vài bước chân.\n+ Vị trí Vip đi đâu cũng tiện, khu cao ráo, bán kính 200m là Trường Cao Đẳng Công Thương, Chợ, Siêu thị.\n+ Đường Võ Văn Hát đang mở rộng, Lã Xuân Oai, Lò Lu đang làm sẽ là cơ hội rất tốt để bất động sản tăng giá.\n+ Pháp lý chuẩn, sổ đẹp vuông vức, hoàn công đủ.\n+ Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh hay video khách, nhớ báo trước Chuyên gia Tám 30 phút để được hỗ trợ tốt nhất.\n LH : Chuyên gia Tám- Bí Kíp Tinh Tú 0981475710 0358482430.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwLl",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451343,
@@ -3542,7 +4000,10 @@
     "level": 10,
     "agency": 2,
     "transfer_status": 1,
-    "attribute": ["Mặt phố", "Ô tô"],
+    "attribute": [
+      "Mặt phố",
+      "Ô tô"
+    ],
     "point": {
       "value": -2,
       "attribute": {
@@ -3567,15 +4028,26 @@
       "9b6e8dfc6bcacbc86dcb8dd0414db76f",
       "350c2103b52f3b66cb4437e3bb10f73d"
     ],
-    "additional": { "front": 5.7, "room": 0, "toilet": 0, "floor": 5 },
+    "additional": {
+      "front": 5.7,
+      "room": 0,
+      "toilet": 0,
+      "floor": 5
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 12, "like": false },
+    "favorite": {
+      "total": 12,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -3606,7 +4078,12 @@
       "address": "Đường Số 10",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 4.4, "absolute": 4400, "status": -1 },
+    "price": {
+      "unit": 1,
+      "value": 4.4,
+      "absolute": 4400,
+      "status": -1
+    },
     "segment": 2,
     "images": [
       {
@@ -3640,7 +4117,7 @@
     "images_album": "3h5tNW",
     "avatar": "https://bucket5.daitheky.net/2025/04/26/0e98bbfb976f98f9a4f191382d98a079.th.jpg",
     "newly": false,
-    "description": "🏠🏠  HẺM XE TẢI 1 TRỤC - QL13 HIỆP BÌNH PHƯỚC - 65 M2 - NHỈNH 4 TỎI.\n\n\nMô tả: \n\n+ Đất cao giáo, tiện xây mới theo ý thích 4 - 5 tầng.\n+ Hẻm 1 trục xe tải, sát QL13, đường QL13 đang trong quá trình mở rộng 8 làn xe, lúc đó giá trị bất động sản tăng vèo vèo.\n+ Pháp lý full thổ cư, sổ vuông vức.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": "  HẺM XE TẢI 1 TRỤC - QL13 HIỆP BÌNH PHƯỚC - 65 M2 - NHỈNH 4 TỎI.\n\n\nMô tả: \n\n+ Đất cao giáo, tiện xây mới theo ý thích 4 - 5 tầng.\n+ Hẻm 1 trục xe tải, sát QL13, đường QL13 đang trong quá trình mở rộng 8 làn xe, lúc đó giá trị bất động sản tăng vèo vèo.\n+ Pháp lý full thổ cư, sổ vuông vức.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797733,
@@ -3650,7 +4127,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -3,
       "attribute": {
@@ -3685,16 +4164,27 @@
       "dd509e395e577de743cbe55ae0a2bab7",
       "40a9d7a90948fc95c9a6e00f364d8045"
     ],
-    "additional": { "front": 4, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "CI 814517",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 22, "like": false },
+    "favorite": {
+      "total": 22,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -3725,7 +4215,12 @@
       "address": "Quốc Lộ 1K",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 2.4, "absolute": 2400, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 2.4,
+      "absolute": 2400,
+      "status": 0
+    },
     "segment": 1,
     "images": [
       {
@@ -3777,7 +4272,7 @@
     "images_album": "3l73Qy",
     "avatar": "https://bucket5.daitheky.net/2025/10/27/ae8d0538a9e0feeb70b8583675926d15.th.jpg",
     "newly": false,
-    "description": "🏠 TÀI CHÍNH HƠN 2 TỶ CÓ NGAY NHÀ 1 TRIỆT, 1 LẦU - LINH XUÂN.\n\nMô tả :\n\n+ Bề ngang rộng hơn 5m, 1 triệt, 1 lầu, 2 phòng ngủ, phòng khách và bếp thoáng mát.\n+ Hẻm sạch sẽ,  cách hẻm oto tầm 30m, Quốc Lộ 1K.\n+ Vị trí trung tâm phường Linh Xuân, bán kính 0.5km là chợ, ủy ban nhân dân Phường, Làng Đại Học quốc gia...di chuyển thuận tiện ra Quốc lộ 1K, đường Phạm Văn Đồng.\n\n🧾 Pháp lý sổ hồng,  sổ chung với người em trai.\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " TÀI CHÍNH HƠN 2 TỶ CÓ NGAY NHÀ 1 TRIỆT, 1 LẦU - LINH XUÂN.\n\nMô tả :\n\n+ Bề ngang rộng hơn 5m, 1 triệt, 1 lầu, 2 phòng ngủ, phòng khách và bếp thoáng mát.\n+ Hẻm sạch sẽ,  cách hẻm oto tầm 30m, Quốc Lộ 1K.\n+ Vị trí trung tâm phường Linh Xuân, bán kính 0.5km là chợ, ủy ban nhân dân Phường, Làng Đại Học quốc gia...di chuyển thuận tiện ra Quốc lộ 1K, đường Phạm Văn Đồng.\n\n🧾 Pháp lý sổ hồng,  sổ chung với người em trai.\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797729,
@@ -3809,16 +4304,27 @@
       "aeb4c0d107c0bba792e41f3c82938ff4",
       "1155e09eaee52906d1c3d166d4853ef0"
     ],
-    "additional": { "front": 5.2, "room": 0, "toilet": 0, "floor": 5 },
+    "additional": {
+      "front": 5.2,
+      "room": 0,
+      "toilet": 0,
+      "floor": 5
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "A Đ 606358",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 9, "like": false },
+    "favorite": {
+      "total": 9,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -3849,7 +4355,12 @@
       "address": "541 Tờ 82 Đường 68",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 9, "absolute": 9000, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 9,
+      "absolute": 9000,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -3883,7 +4394,7 @@
     "images_album": "3ba6H8",
     "avatar": "https://bucket5.daitheky.net/2024/11/27/440f03852e5e4548a89c85d8f8144bb0.th.jpg",
     "newly": false,
-    "description": "💥 Giảm 200 triệu, giá chào mới 9 tỷ.\n\n\n🏠🏠 DUY NHẤT 1 CĂN KHÔNG CÓ CĂN THỨ 2 ĐỂ SO SÁNH - KHU VIP NHẤT HIỆP PHÚ - BỀ NGANG 6M -  HIẾM NHÀ BÁN.\n\n\nMô tả: \n\n+ Với ngang bề thế 6m nở hậu tài lộc 6.5m, rất thích hợp xây mới theo ý thích, như văn phòng nhà ở hay biệt thự....\n+ Khu Vip nhất Hiệp Phú, tiện ích không thiếu thứ gì, bán kính 300m là : Vincom Lê Văn Việt, Siêu Thị Coopmart, Ngã Tư Thủ Đức, Bệnh viên quân dân Miên Đông, Trường Đại Học Sư Phạm Kĩ Thuật....\n+ Pháp lý chuẩn, sổ nở hâu tài lộc.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " Giảm 200 triệu, giá chào mới 9 tỷ.\n\n\n DUY NHẤT 1 CĂN KHÔNG CÓ CĂN THỨ 2 ĐỂ SO SÁNH - KHU VIP NHẤT HIỆP PHÚ - BỀ NGANG 6M -  HIẾM NHÀ BÁN.\n\n\nMô tả: \n\n+ Với ngang bề thế 6m nở hậu tài lộc 6.5m, rất thích hợp xây mới theo ý thích, như văn phòng nhà ở hay biệt thự....\n+ Khu Vip nhất Hiệp Phú, tiện ích không thiếu thứ gì, bán kính 300m là : Vincom Lê Văn Việt, Siêu Thị Coopmart, Ngã Tư Thủ Đức, Bệnh viên quân dân Miên Đông, Trường Đại Học Sư Phạm Kĩ Thuật....\n+ Pháp lý chuẩn, sổ nở hâu tài lộc.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797727,
@@ -3893,7 +4404,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": 1,
       "attribute": {
@@ -3930,15 +4443,26 @@
       "7269c73172c43a476896c44bd04d8a70",
       "c515834e11eb14dd73ec1b69e170c157"
     ],
-    "additional": { "front": 6.5, "room": 0, "toilet": 0, "floor": 5 },
+    "additional": {
+      "front": 6.5,
+      "room": 0,
+      "toilet": 0,
+      "floor": 5
+    },
     "approval_flag": 2,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 24, "like": false },
+    "favorite": {
+      "total": 24,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -3969,7 +4493,12 @@
       "address": "Tự Do",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 9.2, "absolute": 9200, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 9.2,
+      "absolute": 9200,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -4102,7 +4631,7 @@
     "images_album": "3DecMU",
     "avatar": "https://bucket6.daitheky.net/2024/07/18/f6bc57faa478d7288e9edd3aaabcbfc8.th.jpg",
     "newly": false,
-    "description": "🏠🏠  KHU VIP HIỆP PHÚ - MẶT TIỀN KINH DOANH ĐỈNH - NHÀ 3TẦNG MỚI - NGANG 5M - VUÔNG VỨC  - CHỦ GẤP BÁN.\n\n\nMô tả: \n\n+ Nhà gia chủ xây tâm huyết để ở, gồm 1triệt, 2 lầu, 4 PN, 1 Phòng Thờ, có sân trước rộng để oto, xe máy.\n+ Các lầu đều có bacon rộng để trồng cây cảnh, kê bàn uống trà.\n+ Nội thất bên trong rất sịn sò và bắt mắt.\n+ Nhà mặt tiền đường hiếm nhà bán, kinh doanh đỉnh, tiện mở văn phòng công ty.\n+ Giao thông rất thuận tiện tiếp giáp nhiều tuyến đường : Trịnh Hoài Đức, Lê Lợi, Quang Trung, Lê Văn Việt... Tuyến Metro Bến Thành Suối Tiên,  Võ Văn Ngân, Xa Lộ Hà Nội, Lê Văn Việt.. 0.5 km tới trường đại Học : Sư Phạm Kĩ Thuật, Đại Học Ngân Hàng, Học Viện Cảnh Sát.\n+ Pháp lý chuẩn, sổ vuông vức.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": "  KHU VIP HIỆP PHÚ - MẶT TIỀN KINH DOANH ĐỈNH - NHÀ 3TẦNG MỚI - NGANG 5M - VUÔNG VỨC  - CHỦ GẤP BÁN.\n\n\nMô tả: \n\n+ Nhà gia chủ xây tâm huyết để ở, gồm 1triệt, 2 lầu, 4 PN, 1 Phòng Thờ, có sân trước rộng để oto, xe máy.\n+ Các lầu đều có bacon rộng để trồng cây cảnh, kê bàn uống trà.\n+ Nội thất bên trong rất sịn sò và bắt mắt.\n+ Nhà mặt tiền đường hiếm nhà bán, kinh doanh đỉnh, tiện mở văn phòng công ty.\n+ Giao thông rất thuận tiện tiếp giáp nhiều tuyến đường : Trịnh Hoài Đức, Lê Lợi, Quang Trung, Lê Văn Việt... Tuyến Metro Bến Thành Suối Tiên,  Võ Văn Ngân, Xa Lộ Hà Nội, Lê Văn Việt.. 0.5 km tới trường đại Học : Sư Phạm Kĩ Thuật, Đại Học Ngân Hàng, Học Viện Cảnh Sát.\n+ Pháp lý chuẩn, sổ vuông vức.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797725,
@@ -4112,7 +4641,10 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô", "Mặt phố"],
+    "attribute": [
+      "Ô tô",
+      "Mặt phố"
+    ],
     "point": {
       "value": -4,
       "attribute": {
@@ -4164,15 +4696,26 @@
       "ad0c5aff5ad9d1139bf0d1facc4795c5",
       "c515834e11eb14dd73ec1b69e170c157"
     ],
-    "additional": { "front": 5, "room": 0, "toilet": 0, "floor": 5 },
+    "additional": {
+      "front": 5,
+      "room": 0,
+      "toilet": 0,
+      "floor": 5
+    },
     "approval_flag": 2,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "thuduc_miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 39, "like": false },
+    "favorite": {
+      "total": 39,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -4202,7 +4745,12 @@
       "number": "NaN",
       "address": ""
     },
-    "price": { "unit": 1, "value": 5.7, "absolute": 5700, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 5.7,
+      "absolute": 5700,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -4245,7 +4793,7 @@
     "images_album": "3dyEt7",
     "avatar": "https://bucket6.daitheky.net/2025/12/29/f0f877c9e953de3b37c75039d18201ec.th.jpg",
     "newly": false,
-    "description": "🏡🏡 165M2 - NGAY CHỢ LONG TRƯỜNG - GIÁ 5.7 TỶ.\n\n\n\nMô tả:\n\n+ Đất tiện xây mới theo ý thích.\n+ Hẻm.oto 4 chỗ, vị trí trung tâm Phường Long Trường.\n+ Pháp lý đầy đủ, sổ hồng riêng.\n\n🌻 Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, Video khách, nhớ khảo sát trước để biết thế mạnh căn nhà.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, 0981475710, 0358482430 trước 30 phút, để hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " 165M2 - NGAY CHỢ LONG TRƯỜNG - GIÁ 5.7 TỶ.\n\n\n\nMô tả:\n\n+ Đất tiện xây mới theo ý thích.\n+ Hẻm.oto 4 chỗ, vị trí trung tâm Phường Long Trường.\n+ Pháp lý đầy đủ, sổ hồng riêng.\n\n Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, Video khách, nhớ khảo sát trước để biết thế mạnh căn nhà.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, 0981475710, 0358482430 trước 30 phút, để hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797723,
@@ -4255,7 +4803,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -4,
       "attribute": {
@@ -4276,15 +4826,26 @@
       "8cc9ea90798147668ef349d60271b49e",
       "80c68bd556323546cedcaf37ae62138f"
     ],
-    "additional": { "front": 7, "room": 0, "toilet": 0, "floor": 7 },
+    "additional": {
+      "front": 7,
+      "room": 0,
+      "toilet": 0,
+      "floor": 7
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 8, "like": false },
+    "favorite": {
+      "total": 8,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -4315,7 +4876,12 @@
       "address": "Một Phần Nhà Ụ Ghe",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 7.5, "absolute": 7500, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 7.5,
+      "absolute": 7500,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -4385,7 +4951,7 @@
     "images_album": "3d2hWi",
     "avatar": "https://bucket6.daitheky.net/2025/12/27/1907918d483f1214f85d688532acaffd.th.jpg",
     "newly": false,
-    "description": "🏡🏡 HẺM XE HƠI 1 TRỤC, SÁT MẶT TIỀN - SÁT VÀNH ĐAI 2 - 4 TẦNG VÀO Ở LIỀN.\n\n\n\nMô tả:\n\n+ Nhà kết cấu 1 triệt, 2 lầu, sân thượng, 3 PN, 1 phòng thờ, 3 WC \n+ Vị trí hẻm xe hơi 1 trục thẳng, sát mặt tiền, cách vành đai 2 tầm 20m.\n+ Vị trí trung tâm phường Tam Phú, giáp vành đai 2, tiện di chuyển ra Xa Lộ Hà Nội, Phạm Văn Đồng....\n+ Pháp lý đầy đủ, sổ hồng riêng hoàn công.\n\n🌻 Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, Video khách, nhớ khảo sát trước để biết thế mạnh căn nhà.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, 0981475710, 0358482430 trước 30 phút, để hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " HẺM XE HƠI 1 TRỤC, SÁT MẶT TIỀN - SÁT VÀNH ĐAI 2 - 4 TẦNG VÀO Ở LIỀN.\n\n\n\nMô tả:\n\n+ Nhà kết cấu 1 triệt, 2 lầu, sân thượng, 3 PN, 1 phòng thờ, 3 WC \n+ Vị trí hẻm xe hơi 1 trục thẳng, sát mặt tiền, cách vành đai 2 tầm 20m.\n+ Vị trí trung tâm phường Tam Phú, giáp vành đai 2, tiện di chuyển ra Xa Lộ Hà Nội, Phạm Văn Đồng....\n+ Pháp lý đầy đủ, sổ hồng riêng hoàn công.\n\n Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, Video khách, nhớ khảo sát trước để biết thế mạnh căn nhà.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, 0981475710, 0358482430 trước 30 phút, để hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797719,
@@ -4395,7 +4961,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -1,
       "attribute": {
@@ -4413,15 +4981,26 @@
       "5df2db1f2b5d92036fa32a4b45233ae5",
       "2c92e8144c7eb57227da6a583595cef3"
     ],
-    "additional": { "front": 4.2, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4.2,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 5, "like": false },
+    "favorite": {
+      "total": 5,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -4452,7 +5031,12 @@
       "address": "",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 5.8, "absolute": 5800, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 5.8,
+      "absolute": 5800,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -4468,7 +5052,7 @@
     "images_album": "30ccvw",
     "avatar": "https://bucket3.daitheky.net/2026/01/10/d5b76a9abfe51d62abf1d35ca3e277b5.th.jpg",
     "newly": false,
-    "description": "🏠🏠 KHU VIP TÂY HÒA 2 MẶT TIỀN - 74M2 - GIÁ - 5.8 TỶ - CHỦ GẤP BÁN.\n\n\nMô tả: \n\n+ Đất 2 mặt hẻm, tiện xây mới theo ý thích, nhà ở hay căn hộ dịch vụ.\n+ Khu Vip nhất Phước Long A, ngay Xa Lộ Hà Nội, Tuyến Metro, Cách trung tâm Q1 15 phút di chuyển.\n+ Pháp lý chuẩn, sổ nở hậu tài lộc.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " KHU VIP TÂY HÒA 2 MẶT TIỀN - 74M2 - GIÁ - 5.8 TỶ - CHỦ GẤP BÁN.\n\n\nMô tả: \n\n+ Đất 2 mặt hẻm, tiện xây mới theo ý thích, nhà ở hay căn hộ dịch vụ.\n+ Khu Vip nhất Phước Long A, ngay Xa Lộ Hà Nội, Tuyến Metro, Cách trung tâm Q1 15 phút di chuyển.\n+ Pháp lý chuẩn, sổ nở hậu tài lộc.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797714,
@@ -4498,15 +5082,26 @@
       "aeb4c0d107c0bba792e41f3c82938ff4",
       "a0b690662a5e53a3e1991e40cc214e7d"
     ],
-    "additional": { "front": 4.1, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4.1,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 7, "like": false },
+    "favorite": {
+      "total": 7,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -4537,7 +5132,12 @@
       "address": "",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 5.9, "absolute": 5900, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 5.9,
+      "absolute": 5900,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -4679,7 +5279,7 @@
     "images_album": "3YDiSW",
     "avatar": "https://bucket3.daitheky.net/2026/01/29/54ea5c33c229d335c7ff4860541d87a7.th.jpg",
     "newly": false,
-    "description": "🏠🏠 HẺM XE HƠI - KHU PHÂN LÔ ĐỒNG BỘ - GẦN VÀNH ĐAI 3 - 4 TẦNG MỚI ĐẸP NHƯ BỨC TRANH.\n\n\nMô tả: \n\n+ Nhà deco theo phong cách hiện đại, đẹp từng góc cạnh, với kết cấu 1 triệt, 2 lầu, sân thượng, 3 PN, 1 phòng thờ.\n+ Tất cả phòng ngủ đều có cửa sổ nên vào nhà thông thoáng, nội thất cao cấp được nhập khẩu sịn sò, gia chủ tặng nội thất, giường, tủ bếp, bàn ăn, ghế sofa.\n+ Khu phân lô đồng bộ, đường trước nhà 6m, thông, an ninh tốt, nơi đáng sống.\n+ Bán kính 300m là Đường Vành Đai 2, Đường Nguyễn Duy Trinh, Lã Xuân Oai, Lò Lu, Trường Lưu đang mở rộng để kết lối thông thương sẽ là cú hích cho thị trường bất động sản tăng giá.\n+ Pháp lý chuẩn, sổ hồng riêng, vuông vức, hoàn công chuẩn bỉnh.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " HẺM XE HƠI - KHU PHÂN LÔ ĐỒNG BỘ - GẦN VÀNH ĐAI 3 - 4 TẦNG MỚI ĐẸP NHƯ BỨC TRANH.\n\n\nMô tả: \n\n+ Nhà deco theo phong cách hiện đại, đẹp từng góc cạnh, với kết cấu 1 triệt, 2 lầu, sân thượng, 3 PN, 1 phòng thờ.\n+ Tất cả phòng ngủ đều có cửa sổ nên vào nhà thông thoáng, nội thất cao cấp được nhập khẩu sịn sò, gia chủ tặng nội thất, giường, tủ bếp, bàn ăn, ghế sofa.\n+ Khu phân lô đồng bộ, đường trước nhà 6m, thông, an ninh tốt, nơi đáng sống.\n+ Bán kính 300m là Đường Vành Đai 2, Đường Nguyễn Duy Trinh, Lã Xuân Oai, Lò Lu, Trường Lưu đang mở rộng để kết lối thông thương sẽ là cú hích cho thị trường bất động sản tăng giá.\n+ Pháp lý chuẩn, sổ hồng riêng, vuông vức, hoàn công chuẩn bỉnh.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797712,
@@ -4689,7 +5289,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -2,
       "attribute": {
@@ -4713,7 +5315,12 @@
       "aeb4c0d107c0bba792e41f3c82938ff4",
       "3748aa38fdb5428837d65724ee446311"
     ],
-    "additional": { "front": 4.2, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4.2,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
@@ -4805,9 +5412,15 @@
     },
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 11, "like": false },
+    "favorite": {
+      "total": 11,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -4837,7 +5450,12 @@
       "number": "53",
       "address": ""
     },
-    "price": { "unit": 1, "value": 27.5, "absolute": 27500, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 27.5,
+      "absolute": 27500,
+      "status": 0
+    },
     "segment": 5,
     "images": [
       {
@@ -4871,7 +5489,7 @@
     "images_album": "3ucp82",
     "avatar": "https://bucket4.daitheky.net/2025/11/25/ae3caa21c2a19feb8993afc6b4a0cad7.th.jpg",
     "newly": false,
-    "description": "💎💎 VỚI CHỈ 12 TRIỆU/M2 - CÓ NGAY MẶT TIỀN ĐƯỜNG - ĐÃ CÓ NHÀ XƯỞNG - 30 X 72M - 2134M2- ĐANG CHO THUÊ 30/TH .\n\n\nMô tả : \n\n+ Thửa đất được gộp từ 5 sổ hồng lại, với bề ngang 30m x72m.\n+ Hiện tại đang làm kho xưởng, cho thuê 30 triệu/th.\n+ Tiện phân lô, hay xây biệt thự nghỉ dương đều được cả....\n\n+ Pháp lý chuẩn, sổ hồng riêng.\n+ Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh hay video khách, nhớ báo trước Chuyên gia Tám 38 phút để được hỗ trợ tốt nhất.\n✍🏾 LH : Chuyên gia Tám- Bí Kíp Tinh Tú 0981475710 0358482430.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwLl",
+    "description": " VỚI CHỈ 12 TRIỆU/M2 - CÓ NGAY MẶT TIỀN ĐƯỜNG - ĐÃ CÓ NHÀ XƯỞNG - 30 X 72M - 2134M2- ĐANG CHO THUÊ 30/TH .\n\n\nMô tả : \n\n+ Thửa đất được gộp từ 5 sổ hồng lại, với bề ngang 30m x72m.\n+ Hiện tại đang làm kho xưởng, cho thuê 30 triệu/th.\n+ Tiện phân lô, hay xây biệt thự nghỉ dương đều được cả....\n\n+ Pháp lý chuẩn, sổ hồng riêng.\n+ Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh hay video khách, nhớ báo trước Chuyên gia Tám 38 phút để được hỗ trợ tốt nhất.\n LH : Chuyên gia Tám- Bí Kíp Tinh Tú 0981475710 0358482430.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwLl",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797709,
@@ -4881,7 +5499,9 @@
     "level": 10,
     "agency": 2,
     "transfer_status": 1,
-    "attribute": ["Mặt phố"],
+    "attribute": [
+      "Mặt phố"
+    ],
     "point": {
       "value": 1,
       "attribute": {
@@ -4897,15 +5517,26 @@
       "7816275809b4c329a55da78271e31ec9",
       "b05a7a9dfc0101456d70921c98d19b05"
     ],
-    "additional": { "front": 30, "room": 0, "toilet": 0, "floor": 30 },
+    "additional": {
+      "front": 30,
+      "room": 0,
+      "toilet": 0,
+      "floor": 30
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "binhchanh",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 3, "like": false },
+    "favorite": {
+      "total": 3,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -4936,7 +5567,12 @@
       "address": "Ngọc Vân",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 3.75, "absolute": 3750, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 3.75,
+      "absolute": 3750,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -4979,7 +5615,7 @@
     "images_album": "3h23Bw",
     "avatar": "https://bucket5.daitheky.net/2025/04/24/10939178a623a5d1625cd8a7b6289834.th.jpg",
     "newly": false,
-    "description": "🏠🏠  SIÊU PHẨM HẺM XE TẢI 8M LINH ĐÔNG - SÁT MẶT TIỀN -  GIÁ NHỈNH 3 TỎI.\n\nMô tả: \n\n+ Nhà cấp 4 chỉ cần sơn sửa xíu là đẹp như mới.\n+ Hay bỏ ra tầm 1 tỷ là 4 tầng đẹp lung linh.\n+ Hẻm trục xe tải 8m, sát mặt tiền, tiện kinh doanh quán ăn, cafe...\n+ Pháp lý full thổ cư, sổ vuông vức.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": "  SIÊU PHẨM HẺM XE TẢI 8M LINH ĐÔNG - SÁT MẶT TIỀN -  GIÁ NHỈNH 3 TỎI.\n\nMô tả: \n\n+ Nhà cấp 4 chỉ cần sơn sửa xíu là đẹp như mới.\n+ Hay bỏ ra tầm 1 tỷ là 4 tầng đẹp lung linh.\n+ Hẻm trục xe tải 8m, sát mặt tiền, tiện kinh doanh quán ăn, cafe...\n+ Pháp lý full thổ cư, sổ vuông vức.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451286,
@@ -4989,7 +5625,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -1,
       "attribute": {
@@ -5023,16 +5661,27 @@
       "aeb4c0d107c0bba792e41f3c82938ff4",
       "b5da07bcfa716fb8d57cbfaa736eb107"
     ],
-    "additional": { "front": 3.3, "room": 0, "toilet": 0, "floor": 3 },
+    "additional": {
+      "front": 3.3,
+      "room": 0,
+      "toilet": 0,
+      "floor": 3
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "BI 382566",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 21, "like": false },
+    "favorite": {
+      "total": 21,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -5063,7 +5712,12 @@
       "address": "Đường Số 6",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 10.5, "absolute": 10500, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 10.5,
+      "absolute": 10500,
+      "status": 0
+    },
     "segment": 4,
     "images": [
       {
@@ -5124,7 +5778,7 @@
     "images_album": "3c0Pj7",
     "avatar": "https://bucket3.daitheky.net/2025/08/28/20eb8716c17e38567bbbbe575ab8ec32.th.jpg",
     "newly": false,
-    "description": "🏠🏠 MẶT TIỀN SIÊU HÓT GIAO HOÀNG DIỆU 2 - GIÁ 10.5 TỎI.\n\n\nMô tả: \n\n+ Nhà cấp 4 vẫn ở tốt, xác định bán đất tặng nhà.\n+ Nhà gồm sân rộng : 40m2, phòng khách, ngủ và bếp.\n+ Nhà tiện xây mới như văn phòng công ty, căn hộ dịch vụ.\n+ Khu Vip kinh doanh đỉnh và đi đâu cũng tiện, 5 phút đi bộ là ra Đại Học Ngân Hàng, Sư Phạm Kĩ Thuật....\n\n+ Pháp lý chuẩn, sổ vuông vức.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " MẶT TIỀN SIÊU HÓT GIAO HOÀNG DIỆU 2 - GIÁ 10.5 TỎI.\n\n\nMô tả: \n\n+ Nhà cấp 4 vẫn ở tốt, xác định bán đất tặng nhà.\n+ Nhà gồm sân rộng : 40m2, phòng khách, ngủ và bếp.\n+ Nhà tiện xây mới như văn phòng công ty, căn hộ dịch vụ.\n+ Khu Vip kinh doanh đỉnh và đi đâu cũng tiện, 5 phút đi bộ là ra Đại Học Ngân Hàng, Sư Phạm Kĩ Thuật....\n\n+ Pháp lý chuẩn, sổ vuông vức.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451288,
@@ -5134,7 +5788,10 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Mặt phố", "Ô tô"],
+    "attribute": [
+      "Mặt phố",
+      "Ô tô"
+    ],
     "point": {
       "value": -2,
       "attribute": {
@@ -5165,7 +5822,12 @@
       "305a6eeffd7062bb4c451fa87dc245df",
       "2a879eb319e486fc96089ac3e95f626c"
     ],
-    "additional": { "front": 4.3, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4.3,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
@@ -5217,9 +5879,15 @@
     },
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 18, "like": false },
+    "favorite": {
+      "total": 18,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -5250,7 +5918,12 @@
       "address": "Đường 35",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 11, "absolute": 11000, "status": -1 },
+    "price": {
+      "unit": 1,
+      "value": 11,
+      "absolute": 11000,
+      "status": -1
+    },
     "segment": 4,
     "images": [
       {
@@ -5383,7 +6056,7 @@
     "images_album": "3GAVSl",
     "avatar": "https://bucket3.daitheky.net/2025/05/14/e4aa6a8c464d83adb641c26128466b67.th.jpg",
     "newly": false,
-    "description": "Giản 1 tỷ, giá chào mới 11 tỷ.\n\n\n🏠🏠 SIỂU PHẨM CHỢ HIỆP BÌNH - NGANG 8 x 30 M - 2 TẦNG - VỪA Ở VỪA CHO THUÊ 30 TR/TH - GIÁ 11 TỶ.\n\n\n\nMô tả:\n\n+ Nhà mới vào ở liền, thiết kế như 1 Penhouse, gồm 1 triệt, 1 lầu.\n+ Sân trước để được 3 oto 7 chỗ, xe máy.\n+ Tầng triệt : 5 phòng cho thuê, có gác lửng,  thu nhập 30 triệu/th.\n+ Tầng 2 gia chủ ở, có phòng khách rộng, bếp, 4 phòng ngủ, có bancon nên vào nhà thoáng mát, nội thất cửa phòng và tủ bếp.làm bằng gỗ đỏ.\n+ Hẻm xe hơi, oto ngủ trong nhà, vị trí vip đi đâu cũng tiện, ngay chợ Hiệp Bình, tiếp giáp đại Lộ Phạm Văn Đồng, di chuyển 15 phút là lên Sân bay, Quận 1.\n+ Pháp lý đầy đủ, Sổ hồng, công chứng liền tay.\n+ ACE dẫn khách phải đúng quy trình công ty, ký phiếu YCCCDV, quay phim, chụp ảnh khách.\n + Gọi trước Chuyên gia Tám trước 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": "Giản 1 tỷ, giá chào mới 11 tỷ.\n\n\n SIỂU PHẨM CHỢ HIỆP BÌNH - NGANG 8 x 30 M - 2 TẦNG - VỪA Ở VỪA CHO THUÊ 30 TR/TH - GIÁ 11 TỶ.\n\n\n\nMô tả:\n\n+ Nhà mới vào ở liền, thiết kế như 1 Penhouse, gồm 1 triệt, 1 lầu.\n+ Sân trước để được 3 oto 7 chỗ, xe máy.\n+ Tầng triệt : 5 phòng cho thuê, có gác lửng,  thu nhập 30 triệu/th.\n+ Tầng 2 gia chủ ở, có phòng khách rộng, bếp, 4 phòng ngủ, có bancon nên vào nhà thoáng mát, nội thất cửa phòng và tủ bếp.làm bằng gỗ đỏ.\n+ Hẻm xe hơi, oto ngủ trong nhà, vị trí vip đi đâu cũng tiện, ngay chợ Hiệp Bình, tiếp giáp đại Lộ Phạm Văn Đồng, di chuyển 15 phút là lên Sân bay, Quận 1.\n+ Pháp lý đầy đủ, Sổ hồng, công chứng liền tay.\n+ ACE dẫn khách phải đúng quy trình công ty, ký phiếu YCCCDV, quay phim, chụp ảnh khách.\n + Gọi trước Chuyên gia Tám trước 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451290,
@@ -5393,7 +6066,9 @@
     "level": 10,
     "agency": 2,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": 1,
       "attribute": {
@@ -5436,16 +6111,27 @@
       "568d82b88edbd245e3ab056eb0d05c8a",
       "d87fe433dd3fc8a1dac98edbc827646d"
     ],
-    "additional": { "front": 8, "room": 0, "toilet": 0, "floor": 8 },
+    "additional": {
+      "front": 8,
+      "room": 0,
+      "toilet": 0,
+      "floor": 8
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "BA 981293",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 30, "like": false },
+    "favorite": {
+      "total": 30,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -5476,7 +6162,12 @@
       "address": "Từ 35 150/",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 7.5, "absolute": 7500, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 7.5,
+      "absolute": 7500,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -5501,7 +6192,7 @@
     "images_album": "3hBGsa",
     "avatar": "https://bucket4.daitheky.net/2025/03/19/81768c65bcb810c58cd239b9a4b1cbd6.th.jpg",
     "newly": false,
-    "description": "🏠🏠  MẶT TIỀN ĐƯỜNG TƯƠNG LAI 67M - KHU VIP LINH ĐÔNG.\n  \nMô tả: \n\n+ Đất cao giáo, tiện xây mới theo ý thích 4 - 5 tầng.\n+ Nhà là mặt tiền 67m, rộng thênh thang, kinh doanh đỉnh.\n\n+ Pháp lý full thổ cư, sổ vuông vức.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": "  MẶT TIỀN ĐƯỜNG TƯƠNG LAI 67M - KHU VIP LINH ĐÔNG.\n  \nMô tả: \n\n+ Đất cao giáo, tiện xây mới theo ý thích 4 - 5 tầng.\n+ Nhà là mặt tiền 67m, rộng thênh thang, kinh doanh đỉnh.\n\n+ Pháp lý full thổ cư, sổ vuông vức.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451295,
@@ -5511,7 +6202,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -3,
       "attribute": {
@@ -5528,16 +6221,27 @@
       "ac254938bb3a24a7cf2e6c1090e42bd9",
       "aeb4c0d107c0bba792e41f3c82938ff4"
     ],
-    "additional": { "front": 4, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "BX 636768",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 4, "like": false },
+    "favorite": {
+      "total": 4,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -5568,7 +6272,12 @@
       "address": "Phạm Ngũ Lão",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 11, "absolute": 11000, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 11,
+      "absolute": 11000,
+      "status": 0
+    },
     "segment": 4,
     "images": [
       {
@@ -5620,7 +6329,7 @@
     "images_album": "31RIii",
     "avatar": "https://bucket3.daitheky.net/2026/01/19/715511a16e5b533897692ffa540b2a52.th.jpg",
     "newly": false,
-    "description": "🏠🏠 ĐẲNG CẤP NÓI LÊN TẤT CẢ - KHU VIP PHỐ BÙI VIỆN - HẺM XE HƠI - HIẾM NHÀ BÁN - ĐANG CHO THUÊ 42TR/TH.\n\n\n\nMô tả: \n\n+ Nhà mới vào ở liền, 1 triệt, 3 phòng ngủ rộng lớn.\n+ 2 mặt hẻm thông thoáng, khu vip ngay Bùi Viện toàn khách nước ngoài qua lưu trú hay đi du lịch...đang cho bên dịch vụ thuê 42 triệu/th.\n+ Pháp lý chuẩn, sổ nở hậu tài lộc.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " ĐẲNG CẤP NÓI LÊN TẤT CẢ - KHU VIP PHỐ BÙI VIỆN - HẺM XE HƠI - HIẾM NHÀ BÁN - ĐANG CHO THUÊ 42TR/TH.\n\n\n\nMô tả: \n\n+ Nhà mới vào ở liền, 1 triệt, 3 phòng ngủ rộng lớn.\n+ 2 mặt hẻm thông thoáng, khu vip ngay Bùi Viện toàn khách nước ngoài qua lưu trú hay đi du lịch...đang cho bên dịch vụ thuê 42 triệu/th.\n+ Pháp lý chuẩn, sổ nở hậu tài lộc.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797699,
@@ -5630,7 +6339,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -4,
       "attribute": {
@@ -5649,15 +6360,26 @@
       "e6b5952454eefaf6dc9881e516553a5a",
       "7e856feaa96ab6d9e2180bdcbe0140f6"
     ],
-    "additional": { "front": 3.5, "room": 0, "toilet": 0, "floor": 3 },
+    "additional": {
+      "front": 3.5,
+      "room": 0,
+      "toilet": 0,
+      "floor": 3
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "nam_vung1",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 6, "like": false },
+    "favorite": {
+      "total": 6,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -5688,7 +6410,12 @@
       "address": "Đường số 27",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 18, "absolute": 18000, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 18,
+      "absolute": 18000,
+      "status": 0
+    },
     "segment": 4,
     "images": [
       {
@@ -5803,7 +6530,7 @@
     "images_album": "vYrDl",
     "avatar": "https://bucket6.daitheky.net/2024/01/03/9c842a89d2714a4a02fdc85d50d060ea.th.jpg",
     "newly": false,
-    "description": "💎💎 Giảm 2 tỷ, giá chào mới 18 tỷ.\n\n\n🏠🏠 KHU VIP VEN SÔNG - ĐƯỜNG SỐ 27 - HIỆP BÌNH CHÁNH - 10 X 38M -  CHO THUÊ 30TR/TH - GIÁ CHỈ 50TR/M2 - CHỦ GẤP BÁN.\n\nMô tả: \n\n+ Nhà kết cấu 1 triệt và sân thượng, gồm 7 phòng cho thuê và 2 kiot kinh doanh buôn bán, doanh thu hàng tháng hơn 30tr/th.\n+ 7 phòng cho thuê diện tích 25 - 30m2, có gác lửng, có sân để xe rộng được 40 chiếc xe máy.\n+ Đường trước nhà hơn 6m thông ra đường số 12, hơn 100m là ra Phạm Văn Đồng.\n+ Vị trí Vip của Hiệp Bình Chánh toàn biệt thự nhà phố đẹp của các đại gia và đi đâu cũng tiện cả, cách trung tâm Q1 tầm 20 phút di chuyển, sân bay 15 phút.\n+ Pháp lý chuẩn, sổ chung, công chứng nhanh.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, nhớ khảo sát trước để biết thế mạnh lô đất.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, sẽ hỗ trợ ngay từ vòng đầu. \n💥https://www.facebook.com/tam.dangduc",
+    "description": " Giảm 2 tỷ, giá chào mới 18 tỷ.\n\n\n KHU VIP VEN SÔNG - ĐƯỜNG SỐ 27 - HIỆP BÌNH CHÁNH - 10 X 38M -  CHO THUÊ 30TR/TH - GIÁ CHỈ 50TR/M2 - CHỦ GẤP BÁN.\n\nMô tả: \n\n+ Nhà kết cấu 1 triệt và sân thượng, gồm 7 phòng cho thuê và 2 kiot kinh doanh buôn bán, doanh thu hàng tháng hơn 30tr/th.\n+ 7 phòng cho thuê diện tích 25 - 30m2, có gác lửng, có sân để xe rộng được 40 chiếc xe máy.\n+ Đường trước nhà hơn 6m thông ra đường số 12, hơn 100m là ra Phạm Văn Đồng.\n+ Vị trí Vip của Hiệp Bình Chánh toàn biệt thự nhà phố đẹp của các đại gia và đi đâu cũng tiện cả, cách trung tâm Q1 tầm 20 phút di chuyển, sân bay 15 phút.\n+ Pháp lý chuẩn, sổ chung, công chứng nhanh.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, nhớ khảo sát trước để biết thế mạnh lô đất.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, sẽ hỗ trợ ngay từ vòng đầu. \nhttps://www.facebook.com/tam.dangduc",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451305,
@@ -5813,7 +6540,10 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Mặt phố", "Ô tô"],
+    "attribute": [
+      "Mặt phố",
+      "Ô tô"
+    ],
     "point": {
       "value": -1,
       "attribute": {
@@ -5855,15 +6585,26 @@
       "c4b978a5ee5e89734865274d837ef88d",
       "43aba004fcaa6485178e1e74f2777285"
     ],
-    "additional": { "front": 10, "room": 0, "toilet": 0, "floor": 10 },
+    "additional": {
+      "front": 10,
+      "room": 0,
+      "toilet": 0,
+      "floor": 10
+    },
     "approval_flag": 2,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 29, "like": false },
+    "favorite": {
+      "total": 29,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -5894,7 +6635,12 @@
       "address": "Quang Trung",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 18, "absolute": 18000, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 18,
+      "absolute": 18000,
+      "status": 0
+    },
     "segment": 4,
     "images": [
       {
@@ -6027,7 +6773,7 @@
     "images_album": "3ySMQm",
     "avatar": "https://bucket3.daitheky.net/2025/06/10/3a28a2627893b42ef2a92f1e2630ce4d.th.jpg",
     "newly": false,
-    "description": "🔥🔥 OTO NGỦ TRONG NHÀ -  ĐẸP NHƯ BỨC TRANH - KIẾN TRÚC TÂN CỔ ĐIỂN - NGANG 6.4M .\n\n\nMô tả :\n\n+ Nhà thiết kế theo kiến trúc tân cổ điển châu âu, gồm 1 triệt, 2 lầu, sân thượng, 4 phòng ngủ rộng lớn, mỗi phòng rộng 35m2, có toilet riêng, 1 phòng thờ, sân phơi, có gara oto.\n+ không gian phòng khách và bếp được gia chủ tạo điểm nhấn với 3 bức tranh : đồng quê, sông nước, biển và núi đồi.\n+ Nhà thiết kế với 2 tông chủ đạo : Màu trắng, vàng nhạt, bề ngoài mặt trước nhà và trong nhà được đắp những đường chỉ, phù điêu rất tinh tế, đẹp từng góc cạnh, tạo điểm nhấn cho căn nhà.\n+ Gia chủ tặng toàn bộ nội thất sịn sò nhập khẩu châu âu.\n+ Vị trí đỉnh, hiếm nhà bán, 300m đi bộ ra ga Metro Thủ Đức, Đại Học Sư Phạm Kĩ Thuật, Siêu thị Coopmart... \n+ Pháp lý chuẩn, Sổ nở hậu tài lộc.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwLi",
+    "description": " OTO NGỦ TRONG NHÀ -  ĐẸP NHƯ BỨC TRANH - KIẾN TRÚC TÂN CỔ ĐIỂN - NGANG 6.4M .\n\n\nMô tả :\n\n+ Nhà thiết kế theo kiến trúc tân cổ điển châu âu, gồm 1 triệt, 2 lầu, sân thượng, 4 phòng ngủ rộng lớn, mỗi phòng rộng 35m2, có toilet riêng, 1 phòng thờ, sân phơi, có gara oto.\n+ không gian phòng khách và bếp được gia chủ tạo điểm nhấn với 3 bức tranh : đồng quê, sông nước, biển và núi đồi.\n+ Nhà thiết kế với 2 tông chủ đạo : Màu trắng, vàng nhạt, bề ngoài mặt trước nhà và trong nhà được đắp những đường chỉ, phù điêu rất tinh tế, đẹp từng góc cạnh, tạo điểm nhấn cho căn nhà.\n+ Gia chủ tặng toàn bộ nội thất sịn sò nhập khẩu châu âu.\n+ Vị trí đỉnh, hiếm nhà bán, 300m đi bộ ra ga Metro Thủ Đức, Đại Học Sư Phạm Kĩ Thuật, Siêu thị Coopmart... \n+ Pháp lý chuẩn, Sổ nở hậu tài lộc.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwLi",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451307,
@@ -6037,7 +6783,9 @@
     "level": 10,
     "agency": 2,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": 1,
       "attribute": {
@@ -6060,16 +6808,27 @@
       "9c138729c726c12254ccbef36d633d80",
       "758ce98f1e49ef41317a421706b17afa"
     ],
-    "additional": { "front": 7.3, "room": 0, "toilet": 0, "floor": 6 },
+    "additional": {
+      "front": 7.3,
+      "room": 0,
+      "toilet": 0,
+      "floor": 6
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "043",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": false },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": false
+    },
     "approval_house_label": "",
-    "favorite": { "total": 10, "like": false },
+    "favorite": {
+      "total": 10,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -6100,7 +6859,12 @@
       "address": "Hoàng Diệu 2",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 12, "absolute": 12000, "status": -1 },
+    "price": {
+      "unit": 1,
+      "value": 12,
+      "absolute": 12000,
+      "status": -1
+    },
     "segment": 4,
     "images": [
       {
@@ -6170,7 +6934,7 @@
     "images_album": "3GCgCQ",
     "avatar": "https://bucket3.daitheky.net/2025/05/11/285c90e6c2f54a319018eee82096c490.th.jpg",
     "newly": false,
-    "description": "🏠🏠 KHU ĐÔ THỊ ĐẲNG CẤP - 2 MẶT HẺM THÔNG THOÁNG.\n\n\nMô tả:\n\n+ Nhà gồm 1 triệt, 2 lầu, sân thượng, 4 phòng ngủ rộng lớn.\n+ Nhà trong khu đô thị đẳng cấp đáng sống bậc nhất của phường Linh Chiểu, có công viên nội khu rộng hơn 1000m2, hàng xóm toàn dân trí thức và thành đạt.\n+ Đường rộng 12m, có  vỉa hè 2 bên, lòng đường rộng 6.5m, hẻm phía sau rộng 3m.\n+ Nhà tiện ở hay mở văn phòng công ty, hay căn hộ dịch vụ cao cấp.\n+ Tiện ích xung quanh, bán 200m là Trường Đại Học Sư Phạm Kỹ Thuật, Đại Học Ngân Hàng, Cao Đẳng Xây Dựng số 2, Vincom Thủ Đức....\n+ Pháp lý đầy đủ, sổ vuông vức, hoàn công đầy đủ.\n+ ACE dẫn khách phải đúng quy trình công ty, ký phiếu YCCCDV, quay phim, chụp ảnh khách.\n + Gọi trước Chuyên gia Tám trước 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " KHU ĐÔ THỊ ĐẲNG CẤP - 2 MẶT HẺM THÔNG THOÁNG.\n\n\nMô tả:\n\n+ Nhà gồm 1 triệt, 2 lầu, sân thượng, 4 phòng ngủ rộng lớn.\n+ Nhà trong khu đô thị đẳng cấp đáng sống bậc nhất của phường Linh Chiểu, có công viên nội khu rộng hơn 1000m2, hàng xóm toàn dân trí thức và thành đạt.\n+ Đường rộng 12m, có  vỉa hè 2 bên, lòng đường rộng 6.5m, hẻm phía sau rộng 3m.\n+ Nhà tiện ở hay mở văn phòng công ty, hay căn hộ dịch vụ cao cấp.\n+ Tiện ích xung quanh, bán 200m là Trường Đại Học Sư Phạm Kỹ Thuật, Đại Học Ngân Hàng, Cao Đẳng Xây Dựng số 2, Vincom Thủ Đức....\n+ Pháp lý đầy đủ, sổ vuông vức, hoàn công đầy đủ.\n+ ACE dẫn khách phải đúng quy trình công ty, ký phiếu YCCCDV, quay phim, chụp ảnh khách.\n + Gọi trước Chuyên gia Tám trước 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451308,
@@ -6180,7 +6944,9 @@
     "level": 10,
     "agency": 2,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": 1,
       "attribute": {
@@ -6208,7 +6974,12 @@
       "9c138729c726c12254ccbef36d633d80",
       "aeb4c0d107c0bba792e41f3c82938ff4"
     ],
-    "additional": { "front": 5, "room": 0, "toilet": 0, "floor": 5 },
+    "additional": {
+      "front": 5,
+      "room": 0,
+      "toilet": 0,
+      "floor": 5
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
@@ -6301,9 +7072,15 @@
     "serial": "CE 936764",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 15, "like": false },
+    "favorite": {
+      "total": 15,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -6334,7 +7111,12 @@
       "address": "Hoàng Diệu 2",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 9.999, "absolute": 9999, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 9.999,
+      "absolute": 9999,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -6368,7 +7150,7 @@
     "images_album": "3GCrOY",
     "avatar": "https://bucket3.daitheky.net/2025/05/11/9abc37df01cc0b5b1b2322e900f293e4.th.jpg",
     "newly": false,
-    "description": "🏠🏠 KHU ĐÔ THỊ ĐẲNG CẤP -  2 MẶT HẺM THÔNG THOÁNG - GẤP BÁN.\n\nMô tả:\n\n\n+ Hiện tại gia chủ đang dựng 1 cái nhà gỗ cấp 4 vẫn ở tốt, tiện xây mới theo ý thích.\n+ Nhà lô góc 3 mặt thoáng và trong khu đô thị đẳng cấp đáng sống bậc nhất của phường Linh Chiểu, có công viên nội khu rộng hơn 1000m2, hàng xóm toàn dân trí thức và thành đạt.\n+ Đường rộng 12m, có  vỉa hè 2 bên, lòng đường rộng 6.5m, hẻm phía sau rộng 3m.\n+ Nhà tiện ở hay mở văn phòng công ty, hay căn hộ dịch vụ cao cấp.\n+ Tiện ích xung quanh, bán 200m là Trường Đại Học Sư Phạm Kỹ Thuật, Đại Học Ngân Hàng, Cao Đẳng Xây Dựng số 2, Vincom Thủ Đức....\n+ Pháp lý đầy đủ, sổ vuông vức, hoàn công đầy đủ.\n+ ACE dẫn khách phải đúng quy trình công ty, ký phiếu YCCCDV, quay phim, chụp ảnh khách.\n + Gọi trước Chuyên gia Tám trước 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " KHU ĐÔ THỊ ĐẲNG CẤP -  2 MẶT HẺM THÔNG THOÁNG - GẤP BÁN.\n\nMô tả:\n\n\n+ Hiện tại gia chủ đang dựng 1 cái nhà gỗ cấp 4 vẫn ở tốt, tiện xây mới theo ý thích.\n+ Nhà lô góc 3 mặt thoáng và trong khu đô thị đẳng cấp đáng sống bậc nhất của phường Linh Chiểu, có công viên nội khu rộng hơn 1000m2, hàng xóm toàn dân trí thức và thành đạt.\n+ Đường rộng 12m, có  vỉa hè 2 bên, lòng đường rộng 6.5m, hẻm phía sau rộng 3m.\n+ Nhà tiện ở hay mở văn phòng công ty, hay căn hộ dịch vụ cao cấp.\n+ Tiện ích xung quanh, bán 200m là Trường Đại Học Sư Phạm Kỹ Thuật, Đại Học Ngân Hàng, Cao Đẳng Xây Dựng số 2, Vincom Thủ Đức....\n+ Pháp lý đầy đủ, sổ vuông vức, hoàn công đầy đủ.\n+ ACE dẫn khách phải đúng quy trình công ty, ký phiếu YCCCDV, quay phim, chụp ảnh khách.\n + Gọi trước Chuyên gia Tám trước 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451310,
@@ -6378,7 +7160,9 @@
     "level": 10,
     "agency": 2,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": 1,
       "attribute": {
@@ -6406,16 +7190,27 @@
       "46a046781dec760cc7332129a90faa8c",
       "9c138729c726c12254ccbef36d633d80"
     ],
-    "additional": { "front": 6.5, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 6.5,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "BC 473664",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 15, "like": false },
+    "favorite": {
+      "total": 15,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -6445,7 +7240,12 @@
       "number": "238",
       "address": "Hoàng Diệu 2"
     },
-    "price": { "unit": 1, "value": 11, "absolute": 11000, "status": 1 },
+    "price": {
+      "unit": 1,
+      "value": 11,
+      "absolute": 11000,
+      "status": 1
+    },
     "segment": 4,
     "images": [
       {
@@ -6542,7 +7342,7 @@
     "images_album": "3GCA48",
     "avatar": "https://bucket3.daitheky.net/2025/05/11/e6f37ffd923ff398649ec8e50ed2ef01.th.jpg",
     "newly": false,
-    "description": "🏠🏠 KHU ĐÔ THỊ ĐẲNG CẤP -  2 MẶT HẺM THÔNG THOÁNG.\n\n\nMô tả:\n\n\n+ Nhà thiết kế lệch tầng làm tăng độ thoáng mát cho căn nhà, tầng triệt có hầm.\n+ Tầng 2 là phòng khách và không gian bếp.\n+ Có 3 phòng ngủ rộng lớn, sân thượng có phòng thờ.\n+ Nhà trong khu đô thị đẳng cấp đáng sống bậc nhất của phường Linh Chiểu, có công viên nội khu rộng hơn 1000m2, hàng xóm toàn dân trí thức và thành đạt.\n+ Đường rộng 12m, có  vỉa hè 2 bên, lòng đường rộng 6.5m, hẻm phía sau rộng 3m.\n+ Nhà tiện ở hay mở văn phòng công ty, hay căn hộ dịch vụ cao cấp.\n+ Tiện ích xung quanh, bán 200m là Trường Đại Học Sư Phạm Kỹ Thuật, Đại Học Ngân Hàng, Cao Đẳng Xây Dựng số 2, Vincom Thủ Đức....\n+ Pháp lý đầy đủ, sổ vuông vức.\n+ ACE dẫn khách phải đúng quy trình công ty, ký phiếu YCCCDV, quay phim, chụp ảnh khách.\n + Gọi trước Chuyên gia Tám trước 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " KHU ĐÔ THỊ ĐẲNG CẤP -  2 MẶT HẺM THÔNG THOÁNG.\n\n\nMô tả:\n\n\n+ Nhà thiết kế lệch tầng làm tăng độ thoáng mát cho căn nhà, tầng triệt có hầm.\n+ Tầng 2 là phòng khách và không gian bếp.\n+ Có 3 phòng ngủ rộng lớn, sân thượng có phòng thờ.\n+ Nhà trong khu đô thị đẳng cấp đáng sống bậc nhất của phường Linh Chiểu, có công viên nội khu rộng hơn 1000m2, hàng xóm toàn dân trí thức và thành đạt.\n+ Đường rộng 12m, có  vỉa hè 2 bên, lòng đường rộng 6.5m, hẻm phía sau rộng 3m.\n+ Nhà tiện ở hay mở văn phòng công ty, hay căn hộ dịch vụ cao cấp.\n+ Tiện ích xung quanh, bán 200m là Trường Đại Học Sư Phạm Kỹ Thuật, Đại Học Ngân Hàng, Cao Đẳng Xây Dựng số 2, Vincom Thủ Đức....\n+ Pháp lý đầy đủ, sổ vuông vức.\n+ ACE dẫn khách phải đúng quy trình công ty, ký phiếu YCCCDV, quay phim, chụp ảnh khách.\n + Gọi trước Chuyên gia Tám trước 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451313,
@@ -6583,16 +7383,27 @@
       "31350a6f9e8774f035013e5502630183",
       "e56e4d91942dfca2ebc3fb605c553cfd"
     ],
-    "additional": { "front": 4, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "BB 683546",
     "zone_group": "thuduc_miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 18, "like": false },
+    "favorite": {
+      "total": 18,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -6623,7 +7434,12 @@
       "address": "Đường số 48",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 1.6, "absolute": 1600, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 1.6,
+      "absolute": 1600,
+      "status": 0
+    },
     "segment": 1,
     "images": [
       {
@@ -6657,7 +7473,7 @@
     "images_album": "QsKIV",
     "avatar": "https://buckets.daitheky.net/2022/05/26/77e86492ae9b2ced2cb653f24bc882b1.th.jpg",
     "newly": false,
-    "description": "✅✅\nNHÀ MỚI SỬA MỚI LẠI, GỒM 1 TRIỆT, 1 LẦU.\n\n🎆🎆1 TỶ 6CÓ NGAY HỘ KHẨU SÀI GÒN - HẺM XE HƠI SÁT NHÀ- 20M2- NHÀ MỚI ĐẸP- HOA HỒNG GẦN 10%.\n\nMô tả:\n\n👉  Nhà mới chỉ cần xách vali vào ở liền, tiện cho vợ chồng trẻ muốn lập nghiệp ở đất Sài Thành, 1 triệt, 1lầu, 2PN.\n👉 Sát khu dân cư Sông Đà, cách đường Phạm Văn Đồng tầm 800m.\n👉 7km đến trung tâm Q1, sân bay.\n👉 Cách Gigamall 1.5km.\n👉 Pháp lý đầy đủ, mua bán vi bằng.\n🍀 Chỉ dẫn: Từ Phạm Văn Đồng anh em đi vào đường số 48 chạy thẳng cuối đường 48 rẻ vào Đường B( khu dân cư sông Đà), đi tiếp cuối đường B rẽ phải chạy thẳng tầm 140m là thấy số nhà 41.7.5.18( 100 bông hồng thơm ngát).\n\n💥 Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, quay phim khách.\nLiên hệ Chuyên gia Tám - Khối Tinh Tú trước 30 phút để hỗ trợ tốt nhất.https://www.facebook.com/tam.dangduc",
+    "description": "\nNHÀ MỚI SỬA MỚI LẠI, GỒM 1 TRIỆT, 1 LẦU.\n\n1 TỶ 6CÓ NGAY HỘ KHẨU SÀI GÒN - HẺM XE HƠI SÁT NHÀ- 20M2- NHÀ MỚI ĐẸP- HOA HỒNG GẦN 10%.\n\nMô tả:\n\n  Nhà mới chỉ cần xách vali vào ở liền, tiện cho vợ chồng trẻ muốn lập nghiệp ở đất Sài Thành, 1 triệt, 1lầu, 2PN.\n Sát khu dân cư Sông Đà, cách đường Phạm Văn Đồng tầm 800m.\n 7km đến trung tâm Q1, sân bay.\n Cách Gigamall 1.5km.\n Pháp lý đầy đủ, mua bán vi bằng.\n Chỉ dẫn: Từ Phạm Văn Đồng anh em đi vào đường số 48 chạy thẳng cuối đường 48 rẻ vào Đường B( khu dân cư sông Đà), đi tiếp cuối đường B rẽ phải chạy thẳng tầm 140m là thấy số nhà 41.7.5.18( 100 bông hồng thơm ngát).\n\n Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, quay phim khách.\nLiên hệ Chuyên gia Tám - Khối Tinh Tú trước 30 phút để hỗ trợ tốt nhất.https://www.facebook.com/tam.dangduc",
     "type": 1,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451316,
@@ -6667,7 +7483,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": 1,
       "attribute": {
@@ -6720,7 +7538,12 @@
       "986fcd0fbbffe67892ffb8c7681082dd",
       "c5328bb968f1ffea07edf4ef7aeaa7fe"
     ],
-    "additional": { "front": 3.2, "room": 0, "toilet": 0, "floor": 3 },
+    "additional": {
+      "front": 3.2,
+      "room": 0,
+      "toilet": 0,
+      "floor": 3
+    },
     "approval_flag": 2,
     "approval_note": "",
     "approval_images": null,
@@ -6770,9 +7593,15 @@
       "total": 1
     },
     "zone_group": "miendong",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 40, "like": false },
+    "favorite": {
+      "total": 40,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -6803,7 +7632,12 @@
       "address": "Đường số 54",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 1.3, "absolute": 1300, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 1.3,
+      "absolute": 1300,
+      "status": 0
+    },
     "segment": 1,
     "images": [
       {
@@ -6891,7 +7725,7 @@
     "images_album": "xaRCP",
     "avatar": "https://buckets.daitheky.net/2022/06/11/2f295bc2023d95d60c2098fe163a55b3.th.jpg",
     "newly": false,
-    "description": "🏡🏡1 TỶ3  CÓ NGAY HỘ KHẨU SÀI GÒN - HẺM XE HƠI ĐẾN NHÀ- 20M2- NHÀ MỚI ĐẸP- HOA HỒNG GẦN 10%.\n\nChuyên gia 1.\n\n25A Đường số 54 20 2 3 6.5 1.3 tỷ Hiệp Bình Chánh Thủ Đức Nhỏ 3 HĐ Chuyên gia Tám Khối Tinh Tú 0981475710 0358482430, H100, nguồn Chuyên gia Tám.\n\nMô tả:\n\n💥 Nhà mới chỉ cần xách vali vào ở liền, tiện cho vợ chồng trẻ muốn lập nghiệp ở đất Sài Thành, 1 triệt lầu, 1 lửng  1 PN.\n🏅  Hiện nhà đang cho thuê 4 triệu/ th.\n🏅 Sát siêu thị Coopmart cách đường quốc lộ 13 tầm 800m.\n🏅 Cách Đại Học Luật 1.5km.\n👉 7km đến trung tâm Q1, sân bay.\n💥 Cách Gigamall 1.5km.\n💥 Pháp lý đầy đủ, nhà không bị quy hoạch,  mua bán vi bằng.\n\n🏅 Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, quay phim khách.\nLiên hệ Chuyên gia Tám - Khối Tinh Tú trước 30 phút để hỗ trợ tốt nhất.https://www.facebook.com/tam.dangduc",
+    "description": "1 TỶ3  CÓ NGAY HỘ KHẨU SÀI GÒN - HẺM XE HƠI ĐẾN NHÀ- 20M2- NHÀ MỚI ĐẸP- HOA HỒNG GẦN 10%.\n\nChuyên gia 1.\n\n25A Đường số 54 20 2 3 6.5 1.3 tỷ Hiệp Bình Chánh Thủ Đức Nhỏ 3 HĐ Chuyên gia Tám Khối Tinh Tú 0981475710 0358482430, H100, nguồn Chuyên gia Tám.\n\nMô tả:\n\n Nhà mới chỉ cần xách vali vào ở liền, tiện cho vợ chồng trẻ muốn lập nghiệp ở đất Sài Thành, 1 triệt lầu, 1 lửng  1 PN.\n  Hiện nhà đang cho thuê 4 triệu/ th.\n Sát siêu thị Coopmart cách đường quốc lộ 13 tầm 800m.\n Cách Đại Học Luật 1.5km.\n 7km đến trung tâm Q1, sân bay.\n Cách Gigamall 1.5km.\n Pháp lý đầy đủ, nhà không bị quy hoạch,  mua bán vi bằng.\n\n Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, quay phim khách.\nLiên hệ Chuyên gia Tám - Khối Tinh Tú trước 30 phút để hỗ trợ tốt nhất.https://www.facebook.com/tam.dangduc",
     "type": 1,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451318,
@@ -6901,7 +7735,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -3,
       "attribute": {
@@ -6962,7 +7798,12 @@
       "986fcd0fbbffe67892ffb8c7681082dd",
       "6ee1f81af68365c1d9e475864bd3a7ed"
     ],
-    "additional": { "front": 3, "room": 0, "toilet": 0, "floor": 3 },
+    "additional": {
+      "front": 3,
+      "room": 0,
+      "toilet": 0,
+      "floor": 3
+    },
     "approval_flag": 2,
     "approval_note": "",
     "approval_images": null,
@@ -7012,9 +7853,15 @@
       "total": 1
     },
     "zone_group": "miendong",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 48, "like": false },
+    "favorite": {
+      "total": 48,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -7044,7 +7891,12 @@
       "number": "28",
       "address": "Đường số 53"
     },
-    "price": { "unit": 1, "value": 2.1, "absolute": 2100, "status": -1 },
+    "price": {
+      "unit": 1,
+      "value": 2.1,
+      "absolute": 2100,
+      "status": -1
+    },
     "segment": 1,
     "images": [
       {
@@ -7078,7 +7930,7 @@
     "images_album": "380y6c",
     "avatar": "https://bucket6.daitheky.net/2024/07/12/353b11ea94d5e49148f2c0c1a00ea374.th.jpg",
     "newly": false,
-    "description": "🔥🔥 08 - 08 giảm 100 triệu, giá chào mới 2.1 tỷ.\n\n\n🏡🏡 HẺM XE HƠI - HÀNG NHỎ NHIỀU KHÁCH DỄ CHỐT - 45M2 - HIỆP BÌNH CHÁNH - GIÁ CHỈ NHỈNH 2 TỶ.\n\n\n \nMô tả:\n\n+ Đất tiện xây mới theo ý thích, chỉ cần 200 triệu là có nhà C4, 1 triệt, lửng.\n+ Hẻm xe hơi, tiện ích, 300m là đến chợ Hiệp Bình, Phạm Văn Đồng và tiện di chuyển đến các quận trung tâm chỉ mất 15 phút.\n\n+ Pháp lý đầy đủ, sổ hồng riêng.\n+ Giá 2.3 tỷ ( TL)\n\n🌻 Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, Video khách, nhớ khảo sát trước để biết thế mạnh căn nhà.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, 0981475710, 0358482430 trước 30 phút, để hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " 08 - 08 giảm 100 triệu, giá chào mới 2.1 tỷ.\n\n\n HẺM XE HƠI - HÀNG NHỎ NHIỀU KHÁCH DỄ CHỐT - 45M2 - HIỆP BÌNH CHÁNH - GIÁ CHỈ NHỈNH 2 TỶ.\n\n\n \nMô tả:\n\n+ Đất tiện xây mới theo ý thích, chỉ cần 200 triệu là có nhà C4, 1 triệt, lửng.\n+ Hẻm xe hơi, tiện ích, 300m là đến chợ Hiệp Bình, Phạm Văn Đồng và tiện di chuyển đến các quận trung tâm chỉ mất 15 phút.\n\n+ Pháp lý đầy đủ, sổ hồng riêng.\n+ Giá 2.3 tỷ ( TL)\n\n Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh, Video khách, nhớ khảo sát trước để biết thế mạnh căn nhà.\nLiên hệ Chuyên gia Tám Khối Tinh Tú, 0981475710, 0358482430 trước 30 phút, để hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451322,
@@ -7140,7 +7992,12 @@
       "302f6034139613864529f534139b77b0",
       "6ee1f81af68365c1d9e475864bd3a7ed"
     ],
-    "additional": { "front": 3, "room": 0, "toilet": 0, "floor": 3 },
+    "additional": {
+      "front": 3,
+      "room": 0,
+      "toilet": 0,
+      "floor": 3
+    },
     "approval_flag": 2,
     "approval_note": "",
     "approval_images": null,
@@ -7192,9 +8049,15 @@
     },
     "zone_group": "thuduc_miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 39, "like": false },
+    "favorite": {
+      "total": 39,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -7225,7 +8088,12 @@
       "address": "",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 2.7, "absolute": 2700, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 2.7,
+      "absolute": 2700,
+      "status": 0
+    },
     "segment": 1,
     "images": [
       {
@@ -7367,7 +8235,7 @@
     "images_album": "30dmVi",
     "avatar": "https://bucket3.daitheky.net/2026/01/12/e18eeaffa0cb57a8014ade69a8bed555.th.jpg",
     "newly": false,
-    "description": "🏠🏠KHU VIP LINH CHIỂU - GIAO VÕ VĂN NGÂN - HƠN 2 TỶ NHÀ 3 TẦNG.\n\n\nMô tả: \n\n+ Nhà vào ở liền kết cấu, 1 triệt, 2 lầu, 2 phòng ngủ, 3 WC, tổng diệm tích sàn 56m2 sử dụng.\n+ Hẻm ba gác, sát mặt tiền.\n+ Khu Vip nhất Linh Chiểu đi đâu cũng tiện, bán kính 500m là các Trường Đại Học : Đại Học Ngân Hàng, Đại Học Sư Phạm Kỹ Thuật, Cao Đẳng Nghề, Cao Đẳng Xây Dựng Số 2, Học Viện Tư Pháp, Trường Tiểu Học, Phổ Thông, Vincom Thủ Đức...\n+ Pháp lý chuẩn, hoàn công, sổ nở hậu tài lộc.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": "KHU VIP LINH CHIỂU - GIAO VÕ VĂN NGÂN - HƠN 2 TỶ NHÀ 3 TẦNG.\n\n\nMô tả: \n\n+ Nhà vào ở liền kết cấu, 1 triệt, 2 lầu, 2 phòng ngủ, 3 WC, tổng diệm tích sàn 56m2 sử dụng.\n+ Hẻm ba gác, sát mặt tiền.\n+ Khu Vip nhất Linh Chiểu đi đâu cũng tiện, bán kính 500m là các Trường Đại Học : Đại Học Ngân Hàng, Đại Học Sư Phạm Kỹ Thuật, Cao Đẳng Nghề, Cao Đẳng Xây Dựng Số 2, Học Viện Tư Pháp, Trường Tiểu Học, Phổ Thông, Vincom Thủ Đức...\n+ Pháp lý chuẩn, hoàn công, sổ nở hậu tài lộc.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451325,
@@ -7402,15 +8270,26 @@
       "d3848ca6aa7fca784d27d00de0a08539",
       "b58f068c26923e97c90fa66242c1e120"
     ],
-    "additional": { "front": 4, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 12, "like": false },
+    "favorite": {
+      "total": 12,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -7441,7 +8320,12 @@
       "address": "Bùi Viện",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 5, "absolute": 5000, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 5,
+      "absolute": 5000,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -7493,7 +8377,7 @@
     "images_album": "31R7M2",
     "avatar": "https://bucket3.daitheky.net/2026/01/19/8e76c1fbaf99f6aa96a3233fd9045a99.th.jpg",
     "newly": false,
-    "description": "🏠🏠 ĐẲNG CẤP NÓI LÊN TẤT CẢ - KHU VIP PHỐ BÙI VIỆN  - HIẾM NHÀ BÁN - ĐANG CHO THUÊ 15 TR/TH.\n\n\nMô tả: \n\n+ Nhà mới vào ở liền, 1 triệt, 1 lầu, sân thượng, 2 phòng ngủ rộng lớn.\n+ Hẻm ba gác, sát mặt tiền khu vip ngay Bùi Viện toàn khách nước ngoài qua lưu trú hay đi du lịch...đang cho bên dịch vụ thuê 15 triệu/th.\n+ Pháp lý chuẩn, công chứng trong ngày.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " ĐẲNG CẤP NÓI LÊN TẤT CẢ - KHU VIP PHỐ BÙI VIỆN  - HIẾM NHÀ BÁN - ĐANG CHO THUÊ 15 TR/TH.\n\n\nMô tả: \n\n+ Nhà mới vào ở liền, 1 triệt, 1 lầu, sân thượng, 2 phòng ngủ rộng lớn.\n+ Hẻm ba gác, sát mặt tiền khu vip ngay Bùi Viện toàn khách nước ngoài qua lưu trú hay đi du lịch...đang cho bên dịch vụ thuê 15 triệu/th.\n+ Pháp lý chuẩn, công chứng trong ngày.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797674,
@@ -7522,15 +8406,26 @@
       "46e15e1318869db45be03eaf7c865350",
       "903e9ff9f8d64ae39bd73437baa31b29"
     ],
-    "additional": { "front": 3, "room": 0, "toilet": 0, "floor": 3 },
+    "additional": {
+      "front": 3,
+      "room": 0,
+      "toilet": 0,
+      "floor": 3
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "nam_vung1",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 6, "like": false },
+    "favorite": {
+      "total": 6,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -7561,7 +8456,12 @@
       "address": "Trần Thị Điệu",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 7.5, "absolute": 7500, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 7.5,
+      "absolute": 7500,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -7703,7 +8603,7 @@
     "images_album": "3u82EQ",
     "avatar": "https://bucket4.daitheky.net/2025/11/18/24918838eac2133bde237b0d8b6b7b4b.th.jpg",
     "newly": false,
-    "description": "💎💎 SIÊU VỊ TRÍ PHƯỚC LONG B – HẺM XE TẢI 5M – SÁT CAO ĐẲNG CÔNG THƯƠNG\n\n🏠 Nhà 2 tầng – 4PN – Dòng tiền sẵn – Giá chỉ 7.5 tỷ .\n\n\nMô tả :\n\n✅Nhà kết cấu 1 trệt 1 lầu, thiết kế 4 phòng ngủ rộng, thoáng, tối ưu công năng.\n✅Chủ đã làm sẵn cột chờ, muốn lên thêm tầng là triển ngay – quá lợi cho nhà đầu tư.\n✅Hẻm xe tải 5m thông, chỉ vài bước ra mặt tiền Trần Thị Điệu – khu dân cư trí thức, an ninh.\n✅Nhà đang cho thuê 8–10 triệu/tháng, tạo dòng tiền đều – về là có thu nhập ngay \n✅  K hu vực dân cư ổn định, cao ráo – sạch – thuận tiện: ✅200m tới Cao Đẳng Công Thương, Gần chợ, siêu thị, trường học, trục giao thông lớn.\n\n+ Pháp lý chuẩn, sổ đẹp vuông vức, hoàn công đủ.\n+ Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh hay video khách, nhớ báo trước Chuyên gia Tám 30 phút để được hỗ trợ tốt nhất.\n✍🏾 LH : Chuyên gia Tám- Bí Kíp Tinh Tú 0981475710 0358482430.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " SIÊU VỊ TRÍ PHƯỚC LONG B – HẺM XE TẢI 5M – SÁT CAO ĐẲNG CÔNG THƯƠNG\n\n Nhà 2 tầng – 4PN – Dòng tiền sẵn – Giá chỉ 7.5 tỷ .\n\n\nMô tả :\n\nNhà kết cấu 1 trệt 1 lầu, thiết kế 4 phòng ngủ rộng, thoáng, tối ưu công năng.\nChủ đã làm sẵn cột chờ, muốn lên thêm tầng là triển ngay – quá lợi cho nhà đầu tư.\nHẻm xe tải 5m thông, chỉ vài bước ra mặt tiền Trần Thị Điệu – khu dân cư trí thức, an ninh.\nNhà đang cho thuê 8–10 triệu/tháng, tạo dòng tiền đều – về là có thu nhập ngay \n  K hu vực dân cư ổn định, cao ráo – sạch – thuận tiện: 200m tới Cao Đẳng Công Thương, Gần chợ, siêu thị, trường học, trục giao thông lớn.\n\n+ Pháp lý chuẩn, sổ đẹp vuông vức, hoàn công đủ.\n+ Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh hay video khách, nhớ báo trước Chuyên gia Tám 30 phút để được hỗ trợ tốt nhất.\n LH : Chuyên gia Tám- Bí Kíp Tinh Tú 0981475710 0358482430.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451341,
@@ -7738,15 +8638,26 @@
       "6d466ac1cb46190f3157a24e894369b6",
       "aeb4c0d107c0bba792e41f3c82938ff4"
     ],
-    "additional": { "front": 4.8, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4.8,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 12, "like": false },
+    "favorite": {
+      "total": 12,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -7777,7 +8688,12 @@
       "address": "",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 1.1, "absolute": 1100, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 1.1,
+      "absolute": 1100,
+      "status": 0
+    },
     "segment": 1,
     "images": [
       {
@@ -7793,7 +8709,7 @@
     "images_album": "30Rxri",
     "avatar": "https://bucket3.daitheky.net/2026/01/09/f9eb022ff5decda9117355b92588b5ae.th.jpg",
     "newly": false,
-    "description": "🏠 HẺM XE TẢI - 2 TẦNG - PHÚ CHÂU - SÁT BỆNH VIỆN THỦ ĐỨC - GIÁ 1.1 TỶ.\n\n\nMô tả: \n\n+ Nhà 1 triệt, 1 lầu, 1 PN rộng có thể ngăn ra 2 PN.\n+ Hẻm xe hơi, 1 trục, sát mặt tiền, cách 300m là bệnh viện Thủ Đức.\n+ Pháp lý mua bán vi bằng.\n\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " HẺM XE TẢI - 2 TẦNG - PHÚ CHÂU - SÁT BỆNH VIỆN THỦ ĐỨC - GIÁ 1.1 TỶ.\n\n\nMô tả: \n\n+ Nhà 1 triệt, 1 lầu, 1 PN rộng có thể ngăn ra 2 PN.\n+ Hẻm xe hơi, 1 trục, sát mặt tiền, cách 300m là bệnh viện Thủ Đức.\n+ Pháp lý mua bán vi bằng.\n\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451224,
@@ -7803,7 +8719,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -1,
       "attribute": {
@@ -7814,16 +8732,29 @@
         "e_contract": 0
       }
     },
-    "follows": ["aeb4c0d107c0bba792e41f3c82938ff4"],
-    "additional": { "front": 3, "room": 0, "toilet": 0, "floor": 3 },
+    "follows": [
+      "aeb4c0d107c0bba792e41f3c82938ff4"
+    ],
+    "additional": {
+      "front": 3,
+      "room": 0,
+      "toilet": 0,
+      "floor": 3
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 1, "like": false },
+    "favorite": {
+      "total": 1,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -7854,7 +8785,12 @@
       "address": "Phong Phú",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 5, "absolute": 5000, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 5,
+      "absolute": 5000,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -7879,7 +8815,7 @@
     "images_album": "3uywHM",
     "avatar": "https://bucket4.daitheky.net/2025/11/23/216ec4f0c20cf9cc1db414ded5cc3856.th.jpg",
     "newly": false,
-    "description": "💎💎 HẺM XE HƠI 4 CHỖ -  ĐÌNH PHONG PHÚ - TƯƠNG LAI  MẶT TIỀN CƠ HỘI TĂNG GIÁ CAO.\n\n\n\nMô tả : \n\n+ Xác định bán đất tặng nhà cấp 4, nhà tiện xây mới theo ý thích.\n+ Hẻm xe hơi 4 chỗ, gần mặt tiền, tương lai mặt tiền đường tiện di chuyển về trung tâm.\n👉 Pháp lý sổ đẹp, hoàn công.\n\n+ Pháp lý chuẩn, sổ đẹp vuông vức, hoàn công đủ.\n+ Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh hay video khách, nhớ báo trước Chuyên gia Tám 30 phút để được hỗ trợ tốt nhất.\n✍🏾 LH : Chuyên gia Tám- Bí Kíp Tinh Tú 0981475710 0358482430.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwLl",
+    "description": " HẺM XE HƠI 4 CHỖ -  ĐÌNH PHONG PHÚ - TƯƠNG LAI  MẶT TIỀN CƠ HỘI TĂNG GIÁ CAO.\n\n\n\nMô tả : \n\n+ Xác định bán đất tặng nhà cấp 4, nhà tiện xây mới theo ý thích.\n+ Hẻm xe hơi 4 chỗ, gần mặt tiền, tương lai mặt tiền đường tiện di chuyển về trung tâm.\n Pháp lý sổ đẹp, hoàn công.\n\n+ Pháp lý chuẩn, sổ đẹp vuông vức, hoàn công đủ.\n+ Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh hay video khách, nhớ báo trước Chuyên gia Tám 30 phút để được hỗ trợ tốt nhất.\n LH : Chuyên gia Tám- Bí Kíp Tinh Tú 0981475710 0358482430.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwLl",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451226,
@@ -7889,7 +8825,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -3,
       "attribute": {
@@ -7910,7 +8848,12 @@
       "209b48a0ff3b78e8c0980cb8d34c941b",
       "6d466ac1cb46190f3157a24e894369b6"
     ],
-    "additional": { "front": 4, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
@@ -7962,9 +8905,15 @@
     "serial": "BC 566594",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 8, "like": false },
+    "favorite": {
+      "total": 8,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -7995,7 +8944,12 @@
       "address": "Kinh Dương Vương",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 22, "absolute": 22000, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 22,
+      "absolute": 22000,
+      "status": 0
+    },
     "segment": 5,
     "images": [
       {
@@ -8047,7 +9001,7 @@
     "images_album": "3q0Nxp",
     "avatar": "https://bucket4.daitheky.net/2025/11/08/d47242c1a9fe1ad1000d9c78f589406c.th.jpg",
     "newly": false,
-    "description": "🏠🏠 MẶT TIỀN KINH DOANH ĐỈNH -   290M2 - CÔNG NHẬN 200M2 - GIÁ 22 TỶ.   \n\n \nMô tả: \n\n+ Xác định bán đất tặng nhà 2 tầng, với bề ngang 6.5m rất thích hợp kinh doanh đa ngành nghề.\n+ Vị trí đỉnh kinh doanh tấp lập, giao quốc Lộ 1A, tiện xây mới văn phòng công ty cho thuê cũng đều tuyệt vời.\n\n+ Pháp lý chuẩn, sổ hoàn công.\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " MẶT TIỀN KINH DOANH ĐỈNH -   290M2 - CÔNG NHẬN 200M2 - GIÁ 22 TỶ.   \n\n \nMô tả: \n\n+ Xác định bán đất tặng nhà 2 tầng, với bề ngang 6.5m rất thích hợp kinh doanh đa ngành nghề.\n+ Vị trí đỉnh kinh doanh tấp lập, giao quốc Lộ 1A, tiện xây mới văn phòng công ty cho thuê cũng đều tuyệt vời.\n\n+ Pháp lý chuẩn, sổ hoàn công.\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797665,
@@ -8057,7 +9011,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Mặt phố"],
+    "attribute": [
+      "Mặt phố"
+    ],
     "point": {
       "value": -4,
       "attribute": {
@@ -8075,15 +9031,26 @@
       "3a08867355a2b769aa03a2f1f1a75a1b",
       "1bc41a937db923b7973a0c1d4608fcc8"
     ],
-    "additional": { "front": 6.5, "room": 0, "toilet": 0, "floor": 6 },
+    "additional": {
+      "front": 6.5,
+      "room": 0,
+      "toilet": 0,
+      "floor": 6
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "nam_binhtan",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 5, "like": false },
+    "favorite": {
+      "total": 5,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -8114,7 +9081,12 @@
       "address": "Đường Số 8",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 4.6, "absolute": 4600, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 4.6,
+      "absolute": 4600,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -8184,7 +9156,7 @@
     "images_album": "3cqv3v",
     "avatar": "https://bucket5.daitheky.net/2025/08/27/a4f3a74cb615e4cdeb610f366c56b4ad.th.jpg",
     "newly": false,
-    "description": "🏠🏠 RẺ NHẤT LINH XUÂN - 120M2 HẺM XE HƠI  - GIÁ CHỈ HƠN 30 TR/M2.\n\n\nMô tả: \n\n+ Hẻm xe hơi tới nhà, thích hợp xây căn hộ dịch vụ hay biệt thự sân vườn...\n+ Sát bên nhà dự kiến mở con đường rộng 16m, nhà sẽ là mặt tiền.\n\n+ Pháp lý chuẩn, sổ vuông vức.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " RẺ NHẤT LINH XUÂN - 120M2 HẺM XE HƠI  - GIÁ CHỈ HƠN 30 TR/M2.\n\n\nMô tả: \n\n+ Hẻm xe hơi tới nhà, thích hợp xây căn hộ dịch vụ hay biệt thự sân vườn...\n+ Sát bên nhà dự kiến mở con đường rộng 16m, nhà sẽ là mặt tiền.\n\n+ Pháp lý chuẩn, sổ vuông vức.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451238,
@@ -8194,7 +9166,9 @@
     "level": 10,
     "agency": 2,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": 1,
       "attribute": {
@@ -8232,15 +9206,26 @@
       "a6d8c61ef6cacaa706a854ac7231941a",
       "6a8a743282c93744359ab18bf157b988"
     ],
-    "additional": { "front": 6, "room": 0, "toilet": 0, "floor": 6 },
+    "additional": {
+      "front": 6,
+      "room": 0,
+      "toilet": 0,
+      "floor": 6
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 25, "like": false },
+    "favorite": {
+      "total": 25,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -8271,7 +9256,12 @@
       "address": "& 2.63 Phan Thúc Duyện",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 45, "absolute": 45000, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 45,
+      "absolute": 45000,
+      "status": 0
+    },
     "segment": 5,
     "images": [
       {
@@ -8386,7 +9376,7 @@
     "images_album": "3YdWm5",
     "avatar": "https://bucket3.daitheky.net/2026/01/31/d62cf0f6c7d56f9a01bb7a32dd0edfdd.th.jpg",
     "newly": false,
-    "description": "🏠🏠 KHU VIP SÁT NHÀ GA T3 - HẺM XE TẢI - NHÀ 5 TẦNG CHDV - 18 PHÒNG CHO THUÊ - DOANH THU 100TR/TH.\n\n\nMô tả: \n\n+ Kết cấu CHDV được gộp từ 2 sổ riêng biệt lại, căn 2/61 và 2/63, vuông vức ngang 7 x 26m, 1 triệt, 3 lầu, sân thượng.\n+ Tầng triệt để xe, có bố trí nhà ăn, các phòng thiết kế theo dạng lệch tầng nên vào rất chi là thoáng mát.\n+ Khu vip hẻm 8m, gần nhà ga T3 lượng khách nước ngoài lưu trú du lịch TPHCM lúc nào cũng đông và kín phòng.\n+ Pháp lý chuẩn, sổ  đẹp vuông vức, hoàn công.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " KHU VIP SÁT NHÀ GA T3 - HẺM XE TẢI - NHÀ 5 TẦNG CHDV - 18 PHÒNG CHO THUÊ - DOANH THU 100TR/TH.\n\n\nMô tả: \n\n+ Kết cấu CHDV được gộp từ 2 sổ riêng biệt lại, căn 2/61 và 2/63, vuông vức ngang 7 x 26m, 1 triệt, 3 lầu, sân thượng.\n+ Tầng triệt để xe, có bố trí nhà ăn, các phòng thiết kế theo dạng lệch tầng nên vào rất chi là thoáng mát.\n+ Khu vip hẻm 8m, gần nhà ga T3 lượng khách nước ngoài lưu trú du lịch TPHCM lúc nào cũng đông và kín phòng.\n+ Pháp lý chuẩn, sổ  đẹp vuông vức, hoàn công.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797662,
@@ -8396,7 +9386,9 @@
     "level": 10,
     "agency": 2,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -1,
       "attribute": {
@@ -8414,15 +9406,26 @@
       "b218d0d9a6ccb5723aa4d0f95b161d70",
       "786c8d74869e6fccf2a817541468e527"
     ],
-    "additional": { "front": 7, "room": 0, "toilet": 0, "floor": 7 },
+    "additional": {
+      "front": 7,
+      "room": 0,
+      "toilet": 0,
+      "floor": 7
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "nam_tanbinhtanphu",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 5, "like": false },
+    "favorite": {
+      "total": 5,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -8453,7 +9456,12 @@
       "address": "Đường Tân Lập 2",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 8.5, "absolute": 8500, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 8.5,
+      "absolute": 8500,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -8559,7 +9567,7 @@
     "images_album": "3cGGzY",
     "avatar": "https://bucket5.daitheky.net/2025/08/23/acbd2e8b33a66d1af3de2c6526078b0f.th.jpg",
     "newly": false,
-    "description": "🏠🏠 KHU VIP HIỆP PHÚ - HẺM XE HƠI - MẶT TIỀN ĐƯỜNG TƯƠNG LAI GẦN - 124M2 - GIÁ BAO ĐẦU TƯ.\n\n\nMô tả: \n\n+ Nhà vào ở tốt, gồm 1 triệt, 1 lửng, 3 phòng ngủ, 1 phòng thờ, phía trước nhà có khoảng sân rộng hơn 30m2.\n+ Phía sau nhà đã có quy hoạch mở đường 12m, thông ra Xa Lộ Hà Nội nhà sẽ là mặt tiền đường, lúc đó giá trị bđs tăng vèo vèo.\n+ Khu vip Hiệp Phú đi đâu cũng tiện xả, hẻm oto sạch sẽ, thông ra Xa Lộ Hà Nội, Trương Văn Thành, Tân Lập 2.\n+ Pháp lý chuẩn, sổ nở hậu tài lộc, hoàn công.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " KHU VIP HIỆP PHÚ - HẺM XE HƠI - MẶT TIỀN ĐƯỜNG TƯƠNG LAI GẦN - 124M2 - GIÁ BAO ĐẦU TƯ.\n\n\nMô tả: \n\n+ Nhà vào ở tốt, gồm 1 triệt, 1 lửng, 3 phòng ngủ, 1 phòng thờ, phía trước nhà có khoảng sân rộng hơn 30m2.\n+ Phía sau nhà đã có quy hoạch mở đường 12m, thông ra Xa Lộ Hà Nội nhà sẽ là mặt tiền đường, lúc đó giá trị bđs tăng vèo vèo.\n+ Khu vip Hiệp Phú đi đâu cũng tiện xả, hẻm oto sạch sẽ, thông ra Xa Lộ Hà Nội, Trương Văn Thành, Tân Lập 2.\n+ Pháp lý chuẩn, sổ nở hậu tài lộc, hoàn công.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797660,
@@ -8569,7 +9577,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": 1,
       "attribute": {
@@ -8601,15 +9611,26 @@
       "7269c73172c43a476896c44bd04d8a70",
       "2a879eb319e486fc96089ac3e95f626c"
     ],
-    "additional": { "front": 4.1, "room": 0, "toilet": 0, "floor": 4 },
+    "additional": {
+      "front": 4.1,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 19, "like": false },
+    "favorite": {
+      "total": 19,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -8640,7 +9661,12 @@
       "address": "Tam Châu",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 13.5, "absolute": 13500, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 13.5,
+      "absolute": 13500,
+      "status": 0
+    },
     "segment": 4,
     "images": [
       {
@@ -8737,7 +9763,7 @@
     "images_album": "3yCfN0",
     "avatar": "https://bucket3.daitheky.net/2025/06/07/f08dc4d7fea4ba67a0e2bab21b95498d.th.jpg",
     "newly": false,
-    "description": "🔥🔥 SIÊU PHẨM MẶT TIỀN KINH DOANH - GIÁ CHỈ 50TR/M2 - MỜI GỌI ĐẦU TƯ.\n\n\nMô tả :\n\n+ Với bề ngang mặt tiền 6.3m, chuẩn bị mở rộng đường rộng 30m, nhà sẽ là mặt tiền ngang 10m.\n+ Hiện trạng nhà cấp 4, phía sau khoảng sân vườn ngang 10 x 21m.\n+ Nhà tiện mới theo ý thích văn phòng, căn hộ dịch vụ hay xây biệt thự sân vườn, phía trước kinh doanh buôn bán.\n+ Vị trí đắc địa tiện kinh doanh, thông tứ phía, ra Quốc lộ 1A..\n+ Sổ sẵn công chứng ngay.\n\nhttps://www.facebook.com/share/16nMyYkivM/",
+    "description": " SIÊU PHẨM MẶT TIỀN KINH DOANH - GIÁ CHỈ 50TR/M2 - MỜI GỌI ĐẦU TƯ.\n\n\nMô tả :\n\n+ Với bề ngang mặt tiền 6.3m, chuẩn bị mở rộng đường rộng 30m, nhà sẽ là mặt tiền ngang 10m.\n+ Hiện trạng nhà cấp 4, phía sau khoảng sân vườn ngang 10 x 21m.\n+ Nhà tiện mới theo ý thích văn phòng, căn hộ dịch vụ hay xây biệt thự sân vườn, phía trước kinh doanh buôn bán.\n+ Vị trí đắc địa tiện kinh doanh, thông tứ phía, ra Quốc lộ 1A..\n+ Sổ sẵn công chứng ngay.\n\nhttps://www.facebook.com/share/16nMyYkivM/",
     "type": 4,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797658,
@@ -8747,7 +9773,10 @@
     "level": 10,
     "agency": 2,
     "transfer_status": 1,
-    "attribute": ["Mặt phố", "Ô tô"],
+    "attribute": [
+      "Mặt phố",
+      "Ô tô"
+    ],
     "point": {
       "value": -1,
       "attribute": {
@@ -8766,16 +9795,27 @@
       "961788b4f1c58f2db046a78b24498aee",
       "ec079e94c97f2286d2bdac299df76d14"
     ],
-    "additional": { "front": 1, "room": 0, "toilet": 0, "floor": 1 },
+    "additional": {
+      "front": 1,
+      "room": 0,
+      "toilet": 0,
+      "floor": 1
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "AĐ 193769",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 6, "like": false },
+    "favorite": {
+      "total": 6,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -8806,7 +9846,12 @@
       "address": "Đường 12B",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 4.6, "absolute": 4600, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 4.6,
+      "absolute": 4600,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -8840,7 +9885,7 @@
     "images_album": "3lsdIB",
     "avatar": "https://bucket5.daitheky.net/2025/10/25/82a4efc86e0d095e3c209791727a51e3.th.jpg",
     "newly": false,
-    "description": "🏠 NGANG 6 x 24m - Giá chỉ 30tr/m2 - bao đầu tư.\n\n\nMô tả :\n\n+ Ngang 6m x24m, hiện nhà cấp 4 cũ đang sửa chữa, chỉ cần 100 - 200tr nữa là đẹp như mới.\n+ Hiện tại hẻm xe máy tránh nhau, vị trí sát ngay ngã 3 Lê Văn Việt, Hoàng Hữu Nam, Nguyễn Văn Tăng.\n+ Ngân hàng đang cho vay 4 tỷ.\n\n🧾 Pháp lý: Sổ hồng riêng, xây dựng tự do.\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " NGANG 6 x 24m - Giá chỉ 30tr/m2 - bao đầu tư.\n\n\nMô tả :\n\n+ Ngang 6m x24m, hiện nhà cấp 4 cũ đang sửa chữa, chỉ cần 100 - 200tr nữa là đẹp như mới.\n+ Hiện tại hẻm xe máy tránh nhau, vị trí sát ngay ngã 3 Lê Văn Việt, Hoàng Hữu Nam, Nguyễn Văn Tăng.\n+ Ngân hàng đang cho vay 4 tỷ.\n\n🧾 Pháp lý: Sổ hồng riêng, xây dựng tự do.\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773451273,
@@ -8850,7 +9895,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Dòng tiền"],
+    "attribute": [
+      "Dòng tiền"
+    ],
     "point": {
       "value": -4,
       "attribute": {
@@ -8870,16 +9917,27 @@
       "eff5b5249b5ef5f4cf32c962cac06c26",
       "3657a6e4f46aeb3fb189079dcb8e0eef"
     ],
-    "additional": { "front": 6, "room": 0, "toilet": 0, "floor": 6 },
+    "additional": {
+      "front": 6,
+      "room": 0,
+      "toilet": 0,
+      "floor": 6
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "4192/2003",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 7, "like": false },
+    "favorite": {
+      "total": 7,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -8909,7 +9967,12 @@
       "number": "32",
       "address": ""
     },
-    "price": { "unit": 1, "value": 2.5, "absolute": 2500, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 2.5,
+      "absolute": 2500,
+      "status": 0
+    },
     "segment": 1,
     "images": [
       {
@@ -9015,7 +10078,7 @@
     "images_album": "3YNj2L",
     "avatar": "https://bucket3.daitheky.net/2026/01/29/d59eb234dcb4e017215401004772a73d.th.jpg",
     "newly": false,
-    "description": "🏠🏠 2.5 TỶ NHÀ 3 PHÒNG NGỦ MỚI - 75M2 - ĐƯỜNG SỐ 9 LINH XUÂN.\n\n\nMô tả: \n\n+ Nhà mới vào ở liền, phòng khách bếp, 3 phòng ngủ.\n+ Nhà cách mặt tiền đường số 9 vài bước chân, bán kính 1km là Làng Đại Học.\n+ Pháp lý mua bán vi bằng.\n\n✍🏾Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
+    "description": " 2.5 TỶ NHÀ 3 PHÒNG NGỦ MỚI - 75M2 - ĐƯỜNG SỐ 9 LINH XUÂN.\n\n\nMô tả: \n\n+ Nhà mới vào ở liền, phòng khách bếp, 3 phòng ngủ.\n+ Nhà cách mặt tiền đường số 9 vài bước chân, bán kính 1km là Làng Đại Học.\n+ Pháp lý mua bán vi bằng.\n\nAnh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, báo trước Chuyên gia tám  Khối Tinh Tú 38 phút để được hỗ trợ tốt nhất.\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwL",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1774797646,
@@ -9043,15 +10106,26 @@
       "6ee1f81af68365c1d9e475864bd3a7ed",
       "995b687fbfdde607c50f922f08f5ca30"
     ],
-    "additional": { "front": 5, "room": 0, "toilet": 0, "floor": 5 },
+    "additional": {
+      "front": 5,
+      "room": 0,
+      "toilet": 0,
+      "floor": 5
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 5, "like": false },
+    "favorite": {
+      "total": 5,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -9082,7 +10156,12 @@
       "address": "Lò Lu",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 5.6, "absolute": 5600, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 5.6,
+      "absolute": 5600,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -9143,7 +10222,7 @@
     "images_album": "3uitg0",
     "avatar": "https://bucket4.daitheky.net/2025/11/21/755b0080c14eb145e80d17501aeee74c.th.jpg",
     "newly": false,
-    "description": ".💎💎 RẺ NHẤT KHU VỰC 200M2 - HẺM XE HƠI - GIÁ CHỈ HƠN 20TR/M2\n\n\n\nMô tả : \n\n+ Với thửa đất ngang 6.5m, nở hậu 10.5m, dài 25m, gia chủ xây 1 nhà cấp 4 rộng 80m2 và 7 phòng trọ, tổng thu nhập 10 - 12tr/th.\n+ Hẻm xe hơi chuẩn bị mở rộng, vị trí đỉnh \n+ Đường Lò Lu, Lã Xuân o đang mở rộng, cộng vành đai\n👉 Pháp lý sổ đẹp, hoàn công.\n\n+ Pháp lý chuẩn, sổ đẹp vuông vức, hoàn công đủ.\n+ Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh hay video khách, nhớ báo trước Chuyên gia Tám 30 phút để được hỗ trợ tốt nhất.\n✍🏾 LH : Chuyên gia Tám- Bí Kíp Tinh Tú 0981475710 0358482430.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwLl",
+    "description": ". RẺ NHẤT KHU VỰC 200M2 - HẺM XE HƠI - GIÁ CHỈ HƠN 20TR/M2\n\n\n\nMô tả : \n\n+ Với thửa đất ngang 6.5m, nở hậu 10.5m, dài 25m, gia chủ xây 1 nhà cấp 4 rộng 80m2 và 7 phòng trọ, tổng thu nhập 10 - 12tr/th.\n+ Hẻm xe hơi chuẩn bị mở rộng, vị trí đỉnh \n+ Đường Lò Lu, Lã Xuân o đang mở rộng, cộng vành đai\n Pháp lý sổ đẹp, hoàn công.\n\n+ Pháp lý chuẩn, sổ đẹp vuông vức, hoàn công đủ.\n+ Anh em dẫn khách đúng quy trình công ty, ký phiếu YCCCDV, chụp ảnh hay video khách, nhớ báo trước Chuyên gia Tám 30 phút để được hỗ trợ tốt nhất.\n LH : Chuyên gia Tám- Bí Kíp Tinh Tú 0981475710 0358482430.\n\nhttps://www.facebook.com/dangductam83?mibextid=ZbWKwLl",
     "type": 3,
     "owner": "e5110d330a01c56baa957b84da6165ad",
     "published": 1773291000,
@@ -9153,7 +10232,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -3,
       "attribute": {
@@ -9176,15 +10257,26 @@
       "d35e6594815ff58ccdee960597c8c4f1",
       "05e823a775a0a371929c5ddeeb692e3d"
     ],
-    "additional": { "front": 10.5, "room": 0, "toilet": 0, "floor": 6 },
+    "additional": {
+      "front": 10.5,
+      "room": 0,
+      "toilet": 0,
+      "floor": 6
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "nam_hocmon",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 10, "like": false },
+    "favorite": {
+      "total": 10,
+      "like": false
+    },
     "user": {
       "id": "e5110d330a01c56baa957b84da6165ad",
       "full_name": "Đặng Đức Tám",
@@ -9215,7 +10307,12 @@
       "address": "",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 5.48, "absolute": 5480, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 5.48,
+      "absolute": 5480,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -9312,7 +10409,7 @@
     "images_album": "8xQt5T",
     "avatar": "https://bucket4.daitheky.net/2026/03/29/2586b239542b19402c16e9c76f0e2db3.th.jpg",
     "newly": false,
-    "description": "🔥 NHÀ GÓC 2 MẶT TIỀN – NGAY NGUYỄN XIỂN – ĐỐI DIỆN VINHOMES – GIÁ CHỈ 5,48 TỶ 🔥\n\n🏡 Căn nhà thiết kế hiện đại – vị trí cực hiếm:\n • Nhà góc 2 mặt tiền đường 28 – thoáng, sáng, cực kỳ giá trị\n • Kết cấu: 1 trệt 2 lầu\n • 3 phòng ngủ rộng rãi\n • Phòng thờ riêng trang nghiêm\n • Sân thượng thoáng mát\n • Đặc biệt: Tầng trên bố trí bếp & phòng khách riêng biệt – phong cách sống đẳng cấp, riêng tư\n\n📐 Diện tích:\n • Đất: 64m²\n • Xây dựng: 48m²\n\n📍 Vị trí vàng:\n • Vài bước chân ra mặt tiền Nguyễn Xiển\n • Đối diện Vinhomes Grand Park – khu vực tăng giá mạnh\n • Khu dân cư hiện hữu, tiện ích xung quanh đầy đủ\n\n💰 Giá bán: CHỈ 5 TỶ 480 TRIỆU (còn thương lượng)\n\n✨ Lợi thế vượt trội:\n✔ Nhà góc – 2 mặt tiền hiếm, dễ kinh doanh hoặc cho thuê\n✔ Khu vực đang phát triển mạnh – giữ tiền cực tốt\n✔ Ở sướng – đầu tư lời\nACE dẫn khách đúng quy trình, chụp hình + ký phiếu YCCCDV đầy đủ, báo   Đầu chủ  Trọng trước 60 phút để được hỗ trợ xem nhà.\n\nhttps://www.facebook.com/share/1C18tC9jjp/?mibextid=wwXIfr",
+    "description": " NHÀ GÓC 2 MẶT TIỀN – NGAY NGUYỄN XIỂN – ĐỐI DIỆN VINHOMES – GIÁ CHỈ 5,48 TỶ \n\n Căn nhà thiết kế hiện đại – vị trí cực hiếm:\n • Nhà góc 2 mặt tiền đường 28 – thoáng, sáng, cực kỳ giá trị\n • Kết cấu: 1 trệt 2 lầu\n • 3 phòng ngủ rộng rãi\n • Phòng thờ riêng trang nghiêm\n • Sân thượng thoáng mát\n • Đặc biệt: Tầng trên bố trí bếp & phòng khách riêng biệt – phong cách sống đẳng cấp, riêng tư\n\n Diện tích:\n • Đất: 64m²\n • Xây dựng: 48m²\n\n Vị trí vàng:\n • Vài bước chân ra mặt tiền Nguyễn Xiển\n • Đối diện Vinhomes Grand Park – khu vực tăng giá mạnh\n • Khu dân cư hiện hữu, tiện ích xung quanh đầy đủ\n\n Giá bán: CHỈ 5 TỶ 480 TRIỆU (còn thương lượng)\n\n Lợi thế vượt trội:\n Nhà góc – 2 mặt tiền hiếm, dễ kinh doanh hoặc cho thuê\n Khu vực đang phát triển mạnh – giữ tiền cực tốt\n Ở sướng – đầu tư lời\nACE dẫn khách đúng quy trình, chụp hình + ký phiếu YCCCDV đầy đủ, báo   Đầu chủ  Trọng trước 60 phút để được hỗ trợ xem nhà.\n\nhttps://www.facebook.com/share/1C18tC9jjp/?mibextid=wwXIfr",
     "type": 3,
     "owner": "1634edbc942f95351e478aec45de657c",
     "published": 1774758753,
@@ -9333,16 +10430,29 @@
         "e_contract": 0
       }
     },
-    "follows": ["a2aeed7ae9362c4677e866a3916726bd"],
-    "additional": { "front": 13.5, "room": 0, "toilet": 0, "floor": 13 },
+    "follows": [
+      "a2aeed7ae9362c4677e866a3916726bd"
+    ],
+    "additional": {
+      "front": 13.5,
+      "room": 0,
+      "toilet": 0,
+      "floor": 13
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 1, "like": false },
+    "favorite": {
+      "total": 1,
+      "like": false
+    },
     "user": {
       "id": "1634edbc942f95351e478aec45de657c",
       "full_name": "Trần văn Trọng",
@@ -9373,7 +10483,12 @@
       "address": "",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 4.3, "absolute": 4300, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 4.3,
+      "absolute": 4300,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -9461,7 +10576,7 @@
     "images_album": "8xQjEY",
     "avatar": "https://bucket4.daitheky.net/2026/03/29/1fa5f8ce707e238f2d1914ea27a92cb8.th.jpg",
     "newly": true,
-    "description": "🚨 HÀNG HIẾM NGÔ CHÍ QUỐC – ĐƯỜNG 15M – XÂY 5 TẦNG – KHÔNG MUA TIẾC! 🚨\n\n📍 Hẻm 271 Ngô Chí Quốc, Bình Chiểu - Thủ Đức\n\n💥 Điểm ăn tiền cực mạnh:\n👉 Đường trước đất 15m – xe tải quay đầu (cực hiếm trong khu)\n👉 Diện tích đẹp: 72.2m² (4x18) – chuẩn xây CHDV\n👉 Xây 5 tầng – hệ số 5.0 → làm ra tiền liền\n\n🔥 Vị trí chiến lược:\n✔ 1.5km tới Chợ đầu mối Thủ Đức\n✔ 2km ra Ngã tư Bình Phước\n✔ Kết nối nhanh Phạm Văn Đồng – đi đâu cũng tiện\n\n💣 Đầu tư là thấy lời:\n✅ Khu đang phát triển mạnh – giá còn mềm\n✅ Đường lớn → tính thanh khoản cực cao\n✅ Xây căn hộ dịch vụ / văn phòng là “hái ra tiền”\n\n⚠️ Cảnh báo: Lô này không có lô thứ 2 trong tầm giá – chậm là mất\n\n💰 Giá: 4,3Tỷ ( 59,5tr/m2 )\n\n☎️ NGUỒN UVCG Chuyên viên Hoàng 0937733676\nFb Đỗ Minh Hoàng.\nhttps://www.facebook.com/share/1JfMX4Rht3/?mibextid=wwXIfr",
+    "description": " HÀNG HIẾM NGÔ CHÍ QUỐC – ĐƯỜNG 15M – XÂY 5 TẦNG – KHÔNG MUA TIẾC! \n\n Hẻm 271 Ngô Chí Quốc, Bình Chiểu - Thủ Đức\n\n Điểm ăn tiền cực mạnh:\n Đường trước đất 15m – xe tải quay đầu (cực hiếm trong khu)\n Diện tích đẹp: 72.2m² (4x18) – chuẩn xây CHDV\n Xây 5 tầng – hệ số 5.0 → làm ra tiền liền\n\n Vị trí chiến lược:\n 1.5km tới Chợ đầu mối Thủ Đức\n 2km ra Ngã tư Bình Phước\n Kết nối nhanh Phạm Văn Đồng – đi đâu cũng tiện\n\n Đầu tư là thấy lời:\n Khu đang phát triển mạnh – giá còn mềm\n Đường lớn → tính thanh khoản cực cao\n Xây căn hộ dịch vụ / văn phòng là “hái ra tiền”\n\n Cảnh báo: Lô này không có lô thứ 2 trong tầm giá – chậm là mất\n\n Giá: 4,3Tỷ ( 59,5tr/m2 )\n\n NGUỒN UVCG Chuyên viên Hoàng 0937733676\nFb Đỗ Minh Hoàng.\nhttps://www.facebook.com/share/1JfMX4Rht3/?mibextid=wwXIfr",
     "type": 3,
     "owner": "d6478b29ffb677420f773f8f8477e74e",
     "published": 1774758406,
@@ -9471,7 +10586,11 @@
     "level": 10,
     "agency": 2,
     "transfer_status": 1,
-    "attribute": ["Ô tô", "Mặt phố", "Kinh doanh"],
+    "attribute": [
+      "Ô tô",
+      "Mặt phố",
+      "Kinh doanh"
+    ],
     "point": {
       "value": 0,
       "attribute": {
@@ -9482,17 +10601,30 @@
         "e_contract": 0
       }
     },
-    "follows": ["7fab8c6762eed5c9219a414848013f4a"],
-    "additional": { "front": 4, "room": 0, "toilet": 0, "floor": 4 },
+    "follows": [
+      "7fab8c6762eed5c9219a414848013f4a"
+    ],
+    "additional": {
+      "front": 4,
+      "room": 0,
+      "toilet": 0,
+      "floor": 4
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "DD 025738",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 1, "like": false },
+    "favorite": {
+      "total": 1,
+      "like": false
+    },
     "user": {
       "id": "d6478b29ffb677420f773f8f8477e74e",
       "full_name": "Đỗ Minh Hoàng",
@@ -9523,7 +10655,12 @@
       "address": "",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 7.3, "absolute": 7300, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 7.3,
+      "absolute": 7300,
+      "status": 0
+    },
     "segment": 3,
     "images": [
       {
@@ -9629,7 +10766,7 @@
     "images_album": "8xQObc",
     "avatar": "https://bucket4.daitheky.net/2026/03/29/c19dc4f4d25a3429e011d2a54e694de4.th.jpg",
     "newly": false,
-    "description": "🔥 SIÊU PHẨM NHÀ PHỐ – HẺM NHỰA 6M – Ở NGAY KHU VIP QUỐC LỘ 13 🔥\n\nBạn đang tìm một căn nhà vị trí đẹp – khu dân cư văn minh – giá tốt hiếm có? Đây chính là lựa chọn cực kỳ đáng tiền!\n\n✨ VỊ TRÍ ĐẮC ĐỊA\n\t•\tMặt tiền hẻm nhựa 6m xe hơi tránh nhau thoải mái\n\t•\tNgay cạnh KDC Hồng Long – khu dân cư văn minh, an ninh, hàng xóm trí thức\n\t•\tChỉ 200m ra Quốc lộ 13 – di chuyển đi đâu cũng nhanh\n\t•\tKhu vực phát triển mạnh, tiện ích xung quanh đầy đủ\n\n📐 THÔNG SỐ ĐẸP – DỄ BÁN – DỄ TĂNG GIÁ\n\t•\tNgang 4,15m – dài 16m\n\t•\tDiện tích cực chuẩn, vuông vức, không lỗi phong thủy\n\n🏡 KẾT CẤU HOÀN HẢO – DỌN VÀO Ở NGAY\n\t•\t1 trệt – 2 lầu – sân thượng thoáng mát\n\t•\t3 phòng ngủ rộng rãi\n\t•\t4 WC khép kín từng phòng – tiện nghi tối đa\n\t•\tNhà mới đẹp, chỉ xách vali vào ở ngay\n\n💰 GIÁ CHỈ 7 TỶ 3 – CỰC HIẾM TRONG KHU VỰC\nVị trí đẹp + nhà mới + hẻm ô tô = Giá này gần như không có căn thứ 2",
+    "description": " SIÊU PHẨM NHÀ PHỐ – HẺM NHỰA 6M – Ở NGAY KHU VIP QUỐC LỘ 13 \n\nBạn đang tìm một căn nhà vị trí đẹp – khu dân cư văn minh – giá tốt hiếm có? Đây chính là lựa chọn cực kỳ đáng tiền!\n\n VỊ TRÍ ĐẮC ĐỊA\n\t•\tMặt tiền hẻm nhựa 6m xe hơi tránh nhau thoải mái\n\t•\tNgay cạnh KDC Hồng Long – khu dân cư văn minh, an ninh, hàng xóm trí thức\n\t•\tChỉ 200m ra Quốc lộ 13 – di chuyển đi đâu cũng nhanh\n\t•\tKhu vực phát triển mạnh, tiện ích xung quanh đầy đủ\n\n THÔNG SỐ ĐẸP – DỄ BÁN – DỄ TĂNG GIÁ\n\t•\tNgang 4,15m – dài 16m\n\t•\tDiện tích cực chuẩn, vuông vức, không lỗi phong thủy\n\n KẾT CẤU HOÀN HẢO – DỌN VÀO Ở NGAY\n\t•\t1 trệt – 2 lầu – sân thượng thoáng mát\n\t•\t3 phòng ngủ rộng rãi\n\t•\t4 WC khép kín từng phòng – tiện nghi tối đa\n\t•\tNhà mới đẹp, chỉ xách vali vào ở ngay\n\n GIÁ CHỈ 7 TỶ 3 – CỰC HIẾM TRONG KHU VỰC\nVị trí đẹp + nhà mới + hẻm ô tô = Giá này gần như không có căn thứ 2",
     "type": 3,
     "owner": "4a116374dc5c6369f40223997f9e8ca1",
     "published": 1774758205,
@@ -9639,7 +10776,10 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Mặt phố", "Ô tô"],
+    "attribute": [
+      "Mặt phố",
+      "Ô tô"
+    ],
     "point": {
       "value": -4,
       "attribute": {
@@ -9657,15 +10797,26 @@
       "7fab8c6762eed5c9219a414848013f4a",
       "b6bde7e8e89dd71a28f1b58c64d34f16"
     ],
-    "additional": { "front": 1, "room": 0, "toilet": 0, "floor": 1 },
+    "additional": {
+      "front": 1,
+      "room": 0,
+      "toilet": 0,
+      "floor": 1
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 5, "like": false },
+    "favorite": {
+      "total": 5,
+      "like": false
+    },
     "user": {
       "id": "4a116374dc5c6369f40223997f9e8ca1",
       "full_name": "Hồ Hồng ",
@@ -9695,7 +10846,12 @@
       "number": "NaN",
       "address": "8A"
     },
-    "price": { "unit": 1, "value": 15, "absolute": 15000, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 15,
+      "absolute": 15000,
+      "status": 0
+    },
     "segment": 4,
     "images": [
       {
@@ -9792,7 +10948,7 @@
     "images_album": "8xQ0SW",
     "avatar": "https://bucket4.daitheky.net/2026/03/29/61678896652dbcf308ab152ed864f25d.th.jpg",
     "newly": false,
-    "description": "🏠 ĐẤT VINHOMES 140M² – ĐƯỜNG 8A - LONG BÌNH  –  15TỶ.\n+ DT: 140m² ( 7 x 20 ), Mặt tiền Vành Đai 3.\n+ Phù hợp vừa ở vừa kinh doanh, đầu tư.\n+ Ngay Phước Thiện, kế bên Vành Đai 3, vài bước ra Trường PTTH Nguyễn Văn Tăng.\n+ Vị trí đắc địa, sát Vinhomes Grand Park.\nhttps://maps.app.goo.gl/gpzPXrxFnAnYHRWJ9?g_st=ic\n📞 Liên hệ: 0937205290 (CG Quân)\n\nhttps://www.facebook.com/nguyenminhquanbds",
+    "description": " ĐẤT VINHOMES 140M² – ĐƯỜNG 8A - LONG BÌNH  –  15TỶ.\n+ DT: 140m² ( 7 x 20 ), Mặt tiền Vành Đai 3.\n+ Phù hợp vừa ở vừa kinh doanh, đầu tư.\n+ Ngay Phước Thiện, kế bên Vành Đai 3, vài bước ra Trường PTTH Nguyễn Văn Tăng.\n+ Vị trí đắc địa, sát Vinhomes Grand Park.\nhttps://maps.app.goo.gl/gpzPXrxFnAnYHRWJ9?g_st=ic\n Liên hệ: 0937205290 (CG Quân)\n\nhttps://www.facebook.com/nguyenminhquanbds",
     "type": 3,
     "owner": "773b9f50aefbb180644666e351100323",
     "published": 1774757913,
@@ -9802,7 +10958,12 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô", "Mặt phố", "Kinh doanh", "Dòng tiền"],
+    "attribute": [
+      "Ô tô",
+      "Mặt phố",
+      "Kinh doanh",
+      "Dòng tiền"
+    ],
     "point": {
       "value": -4,
       "attribute": {
@@ -9814,16 +10975,27 @@
       }
     },
     "follows": [],
-    "additional": { "front": 7, "room": 0, "toilet": 0, "floor": 7 },
+    "additional": {
+      "front": 7,
+      "room": 0,
+      "toilet": 0,
+      "floor": 7
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "DN 262815",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 0, "like": false },
+    "favorite": {
+      "total": 0,
+      "like": false
+    },
     "user": {
       "id": "773b9f50aefbb180644666e351100323",
       "full_name": "Nguyễn Minh Quân",
@@ -9854,7 +11026,12 @@
       "address": "",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 4.8, "absolute": 4800, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 4.8,
+      "absolute": 4800,
+      "status": 0
+    },
     "segment": 2,
     "images": [
       {
@@ -9924,7 +11101,7 @@
     "images_album": "8LeoxI",
     "avatar": "https://bucket4.daitheky.net/2026/03/10/508dfb989238a00fdfe824bd4f6144be.th.jpg",
     "newly": false,
-    "description": "💥HẺM XE TẢI - SÁT MẶT TIỀN ĐƯỜNG - NGUYỄN THỊ ĐỊNH - VIP QUẬN 2.\n🍀  Nhà BTCT, Khách, Bếp, 2PN, 2WC, mới ở ngay.\n🔸️Sát mặt đường tiện ở hay mở văn phòng Công ty.\n🔹️ Bán kính 500m là bệnh viện Lê Văn Thịnh, Trường Học, Siêu thị, Sở Lao Động Thành Phố Thủ Đức... nói chung là tiện ích xung quanh không thiếu thứ gì. \n🔹️ Nhà gần các tuyến đường Nguyễn Tuyển, Nguyễn Thị Định, và Nguyễn Duy Trinh, Lê Văn Thịnh, Mai Chí Thọ...                                                                                                      🔸️ Pháp lý chuẩn, hoàn công, cất két, công chứng ngay, k hỗ trợ vay.",
+    "description": "HẺM XE TẢI - SÁT MẶT TIỀN ĐƯỜNG - NGUYỄN THỊ ĐỊNH - VIP QUẬN 2.\n  Nhà BTCT, Khách, Bếp, 2PN, 2WC, mới ở ngay.\nSát mặt đường tiện ở hay mở văn phòng Công ty.\n Bán kính 500m là bệnh viện Lê Văn Thịnh, Trường Học, Siêu thị, Sở Lao Động Thành Phố Thủ Đức... nói chung là tiện ích xung quanh không thiếu thứ gì. \n Nhà gần các tuyến đường Nguyễn Tuyển, Nguyễn Thị Định, và Nguyễn Duy Trinh, Lê Văn Thịnh, Mai Chí Thọ...                                                                                                       Pháp lý chuẩn, hoàn công, cất két, công chứng ngay, k hỗ trợ vay.",
     "type": 3,
     "owner": "4e76e3f495f2817b06f7aedf716f51ac",
     "published": 1774757693,
@@ -9934,7 +11111,9 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Ô tô"],
+    "attribute": [
+      "Ô tô"
+    ],
     "point": {
       "value": -3,
       "attribute": {
@@ -9953,16 +11132,27 @@
       "5930bd262f9ee4aa0863312960e03775",
       "cb84ac10320fac1e0d3fb21a76263fa0"
     ],
-    "additional": { "front": 5.2, "room": 0, "toilet": 0, "floor": 5 },
+    "additional": {
+      "front": 5.2,
+      "room": 0,
+      "toilet": 0,
+      "floor": 5
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "CN 404720",
     "zone_group": "nam_vung2",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 6, "like": false },
+    "favorite": {
+      "total": 6,
+      "like": false
+    },
     "user": {
       "id": "4e76e3f495f2817b06f7aedf716f51ac",
       "full_name": "Võ Thị Phương Nhi",
@@ -9993,7 +11183,12 @@
       "address": "",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 20.4, "absolute": 20400, "status": 0 },
+    "price": {
+      "unit": 1,
+      "value": 20.4,
+      "absolute": 20400,
+      "status": 0
+    },
     "segment": 5,
     "images": [
       {
@@ -10081,7 +11276,7 @@
     "images_album": "8Lf0Ui",
     "avatar": "https://bucket4.daitheky.net/2026/03/12/a3e50a05f61740a84f79d801bdcae2ec.th.jpg",
     "newly": false,
-    "description": "📍MT Đỗ Xuân Hợp. Nhà Siêu Rộng, ĐANG CHO THUÊ 1 TRỆT 1 GÁC LỮNG, 2 PHÒNG NGỦ, 3WC.\n+ MT sầm uất.\n+ Tiện ích xung quanh đầy đủ.\n+ Sổ Hồng riêng, Hỗ trợ vay Bank.\n🫰Anh chị em dẫn khách nhớ ký phiếu và chụp hình đầy đủ chuẩn quy trình Công ty, báo trước Chuyên gia 30 phút để được hỗ trợ tốt nhất!\n📍https://www.facebook.com/nhi.phuong.9277?mibextid=ZbWKwL",
+    "description": "MT Đỗ Xuân Hợp. Nhà Siêu Rộng, ĐANG CHO THUÊ 1 TRỆT 1 GÁC LỮNG, 2 PHÒNG NGỦ, 3WC.\n+ MT sầm uất.\n+ Tiện ích xung quanh đầy đủ.\n+ Sổ Hồng riêng, Hỗ trợ vay Bank.\n🫰Anh chị em dẫn khách nhớ ký phiếu và chụp hình đầy đủ chuẩn quy trình Công ty, báo trước Chuyên gia 30 phút để được hỗ trợ tốt nhất!\nhttps://www.facebook.com/nhi.phuong.9277?mibextid=ZbWKwL",
     "type": 3,
     "owner": "4e76e3f495f2817b06f7aedf716f51ac",
     "published": 1774757682,
@@ -10091,7 +11286,10 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Kinh doanh", "Mặt phố"],
+    "attribute": [
+      "Kinh doanh",
+      "Mặt phố"
+    ],
     "point": {
       "value": -3,
       "attribute": {
@@ -10111,16 +11309,27 @@
       "c515834e11eb14dd73ec1b69e170c157",
       "46a046781dec760cc7332129a90faa8c"
     ],
-    "additional": { "front": 7, "room": 0, "toilet": 0, "floor": 5 },
+    "additional": {
+      "front": 7,
+      "room": 0,
+      "toilet": 0,
+      "floor": 5
+    },
     "approval_flag": 0,
     "approval_note": "",
     "approval_images": null,
     "serial": "78500",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 7, "like": false },
+    "favorite": {
+      "total": 7,
+      "like": false
+    },
     "user": {
       "id": "4e76e3f495f2817b06f7aedf716f51ac",
       "full_name": "Võ Thị Phương Nhi",
@@ -10151,7 +11360,12 @@
       "address": "+ 22.1 Đường số 40",
       "hidden_addr": "XXX"
     },
-    "price": { "unit": 1, "value": 17.8, "absolute": 17800, "status": -1 },
+    "price": {
+      "unit": 1,
+      "value": 17.8,
+      "absolute": 17800,
+      "status": -1
+    },
     "segment": 4,
     "images": [
       {
@@ -10239,7 +11453,7 @@
     "images_album": "ckGNb",
     "avatar": "https://bucket5.daitheky.net/2023/08/18/edbf546977a1c7fb550c29140dd59aea.th.jpg",
     "newly": false,
-    "description": "⬇️⬇️5.3 Tỷ. Chào mới 17.8 T.ỷ.\n🎈GIẢM CHÀO 3 TỶ CHÀO MỚI 21.5 TỶ\n🏅NHÀ MẶT TIỀN ĐƯỜNG SỐ 40 - NGAY HIỆP BÌNH- HIỆP BÌNH CHÁNH, 3 TẦNG CHDV HOÀN CÔNG- CHỦ CHO THUÊ KHOÁN 65 TRIỆU/ THÁNG.\n\n🎈- Kết cấu: 1 mặt tiền, 28 phòng ( 3 tầng) và 1 nhà để xe. Hiện các phòng đã cho thuê luôn Full 100%.\n🎈- Đường trải bê tông thuận tiện xe hơi ra vào, khu dân cư đông đúc, buôn bán sầm uất, gần chợ Bình Triệu, Gigamall, gần các trường cấp 1,2,3, Đại học Luật thành phố Hồ Chí Minh.\n🎈- Đường Hiệp Bình ô tô giao thông hai chiều, cách đường Hiệp Bình 50m, cách chợ Hiệp Bình 500m, có tuyến đường xe buýt, gần Coopmart, Bách Hóa Xanh, Thế giới Di Động...\n🎈- Vị trí nhà gần Hồ bơi Đỗ Quang, sân bóng mini, trung tâm thể thao California và nhiều trung tâm thể dục khác.\n🎈+ Pháp lý chuẩn, sổ vuông, hoàn công chuẩn chỉnh, công chứng trong ngày.\n🤝 Anh em dẫn khách chuẩn quy trình  + ký phiếu YCCCDV và chụp hình - báo Chuyên gia Nhi trước 38 phút để chuẩn bị giấy bút viết cọc.\n\n🎉  Chúc anh em chốt nhà liên hoàn. \n\n☎️📱0916488331, Chuyên gia Nhi.\n\nhttps://www.facebook.com/nhi.phuong.9277?mibextid=ZbWKwL",
+    "description": "5.3 Tỷ. Chào mới 17.8 T.ỷ.\nGIẢM CHÀO 3 TỶ CHÀO MỚI 21.5 TỶ\nNHÀ MẶT TIỀN ĐƯỜNG SỐ 40 - NGAY HIỆP BÌNH- HIỆP BÌNH CHÁNH, 3 TẦNG CHDV HOÀN CÔNG- CHỦ CHO THUÊ KHOÁN 65 TRIỆU/ THÁNG.\n\n- Kết cấu: 1 mặt tiền, 28 phòng ( 3 tầng) và 1 nhà để xe. Hiện các phòng đã cho thuê luôn Full 100%.\n- Đường trải bê tông thuận tiện xe hơi ra vào, khu dân cư đông đúc, buôn bán sầm uất, gần chợ Bình Triệu, Gigamall, gần các trường cấp 1,2,3, Đại học Luật thành phố Hồ Chí Minh.\n- Đường Hiệp Bình ô tô giao thông hai chiều, cách đường Hiệp Bình 50m, cách chợ Hiệp Bình 500m, có tuyến đường xe buýt, gần Coopmart, Bách Hóa Xanh, Thế giới Di Động...\n- Vị trí nhà gần Hồ bơi Đỗ Quang, sân bóng mini, trung tâm thể thao California và nhiều trung tâm thể dục khác.\n+ Pháp lý chuẩn, sổ vuông, hoàn công chuẩn chỉnh, công chứng trong ngày.\n🤝 Anh em dẫn khách chuẩn quy trình  + ký phiếu YCCCDV và chụp hình - báo Chuyên gia Nhi trước 38 phút để chuẩn bị giấy bút viết cọc.\n\n  Chúc anh em chốt nhà liên hoàn. \n\n0916488331, Chuyên gia Nhi.\n\nhttps://www.facebook.com/nhi.phuong.9277?mibextid=ZbWKwL",
     "type": 4,
     "owner": "4e76e3f495f2817b06f7aedf716f51ac",
     "published": 1774757680,
@@ -10249,7 +11463,10 @@
     "level": 10,
     "agency": 1,
     "transfer_status": 1,
-    "attribute": ["Mặt phố", "Dòng tiền"],
+    "attribute": [
+      "Mặt phố",
+      "Dòng tiền"
+    ],
     "point": {
       "value": -2,
       "attribute": {
@@ -10278,16 +11495,27 @@
       "3a922e39f22bf97250afdae044b603c0",
       "43aba004fcaa6485178e1e74f2777285"
     ],
-    "additional": { "front": 8, "room": 0, "toilet": 0, "floor": 8 },
+    "additional": {
+      "front": 8,
+      "room": 0,
+      "toilet": 0,
+      "floor": 8
+    },
     "approval_flag": 2,
     "approval_note": "",
     "approval_images": null,
     "serial": "1234",
     "zone_group": "miendong",
     "sale_type": "sale",
-    "address_hidden_group": { "chuyen_vien": true, "dau_khach": true },
+    "address_hidden_group": {
+      "chuyen_vien": true,
+      "dau_khach": true
+    },
     "approval_house_label": "",
-    "favorite": { "total": 16, "like": false },
+    "favorite": {
+      "total": 16,
+      "like": false
+    },
     "user": {
       "id": "4e76e3f495f2817b06f7aedf716f51ac",
       "full_name": "Võ Thị Phương Nhi",

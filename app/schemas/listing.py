@@ -125,6 +125,7 @@ class ListingImportRequest(BaseModel):
 class ListingImportRowResult(BaseModel):
     index: int
     source_ref: str | int | None = None
+    title: str | None = None
     status: Literal["created", "updated", "skipped", "failed"]
     listing_id: int | None = None
     message: str | None = None

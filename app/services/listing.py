@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+import hashlib
 import json
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from app.models.listing import Listing
 from app.models.user import User
 from app.repositories.audit_repository import AuditDatabaseService, build_audit_db
 from app.repositories.listing_repository import ListingDatabaseService, build_listing_db
+from app.utils.location_mapper import location_mapper
 from app.schemas.listing import (
     ImportJobResponse,
     ListingCreate,
@@ -144,6 +146,7 @@ class ListingService:
                         ListingImportRowResult(
                             index=index,
                             source_ref=source_ref,
+                            title=item.get("title"),
                             status="failed",
                             listing_id=None,
                             message=str(exc),
@@ -221,50 +224,168 @@ class ListingService:
         if not rows:
             return []
 
-        headers = [str(cell).strip() if cell is not None else "" for cell in rows[0]]
+        headers = [str(cell).strip().lower() if cell is not None else "" for cell in rows[0]]
         if not any(headers):
             raise ListingValidationError("Excel file is missing headers")
 
-        required_headers = {"source_ref", "title", "listing_type", "property_type"}
+        required_headers = {"tiêu đề", "giao dịch", "loại bđs"}
         if not required_headers.issubset({header for header in headers if header}):
-            raise ListingValidationError("Excel file is missing required headers")
+            raise ListingValidationError("Excel file is missing required headers (Tiêu đề, Giao dịch, Loại BĐS)")
 
         records: list[dict] = []
         for row in rows[1:]:
+            # Bỏ qua dòng hướng dẫn (dòng có chứa ký tự '(' ở đầu)
+            if any(str(cell).strip().startswith("(") for cell in row if cell):
+                continue
+                
             record = {headers[i]: row[i] for i in range(min(len(headers), len(row)))}
             records.append(record)
         return records
 
     def _normalize_excel_row(self, row: dict) -> dict:
-        def _loads(value: object) -> object:
-            if isinstance(value, str):
-                value = value.strip()
-                if not value:
-                    return {}
-                try:
-                    return json.loads(value)
-                except json.JSONDecodeError:
-                    return value
-            return value or {}
+        def get_val(key: str, default: str | int | float | None = None) -> str | int | float | None:
+            return row.get(key) if row.get(key) is not None else default
+
+        # Map Listing Type
+        giao_dich = str(get_val("giao dịch", "")).strip()
+        listing_type = "sale"
+        if giao_dich == "Cho thuê":
+            listing_type = "rent"
+
+        # Map Property Type
+        loai_bds = str(get_val("loại bđs", "")).strip()
+        property_type = "house"
+        if loai_bds == "Căn hộ":
+            property_type = "apartment"
+        elif loai_bds == "Đất nền":
+            property_type = "land"
+        elif loai_bds == "Biệt thự":
+            property_type = "villa"
+
+        # Map Status
+        trang_thai = str(get_val("trạng thái", "")).strip()
+        status = "active"
+        if trang_thai == "Ngưng giao dịch":
+            status = "inactive"
+
+        # Pack location_json
+        tinh = str(get_val("tỉnh/thành phố", "")).strip()
+        quan = str(get_val("quận/huyện", "")).strip()
+        phuong = str(get_val("phường/xã", "")).strip()
+        duong = str(get_val("tên đường", "")).strip()
+        nha = str(get_val("số nhà", "")).strip()
+
+        location_json = {}
+        if tinh:
+            mapped_loc = location_mapper.match_location(tinh, quan if quan else None, phuong if phuong else None)
+            if not mapped_loc:
+                raise ListingValidationError(f"Không tìm thấy địa chỉ hợp lệ cho Tỉnh/Huyện/Xã đã nhập: {tinh} - {quan} - {phuong}")
+            location_json.update(mapped_loc)
+
+        if duong: location_json["street"] = duong
+        if nha: location_json["detail"] = nha
+
+        address_parts = [p for p in [nha, duong, location_json.get("ward_name"), location_json.get("district_name"), location_json.get("province_name")] if p]
+        address_text = ", ".join(map(str, address_parts)) if address_parts else None
+
+        # Chỉ giữ lại *_code, street, detail — không lưu *_name vào DB
+        _NAME_KEYS = {"province_name", "district_name", "ward_name"}
+        location_json = {k: v for k, v in location_json.items() if k not in _NAME_KEYS}
+
+        # Pack attributes
+        attributes = {}
+        mat_tien = get_val("mặt tiền (m)")
+        duong_vao = get_val("đường vào (m)")
+        phong_ngu = get_val("số phòng ngủ")
+        phong_tam = get_val("số phòng tắm")
+        so_tang = get_val("số tầng")
+        huong_nha = get_val("hướng nhà")
+        huong_bc = get_val("hướng ban công")
+        phap_ly = get_val("pháp lý")
+        noi_that = get_val("nội thất")
+
+        try:
+            if mat_tien is not None and str(mat_tien).strip(): attributes["front"] = float(mat_tien)
+            if duong_vao is not None and str(duong_vao).strip(): attributes["road_width"] = float(duong_vao)
+            if phong_ngu is not None and str(phong_ngu).strip(): attributes["room"] = int(float(phong_ngu))
+            if phong_tam is not None and str(phong_tam).strip(): attributes["toilet"] = int(float(phong_tam))
+            if so_tang is not None and str(so_tang).strip(): attributes["floor"] = int(float(so_tang))
+        except ValueError:
+            pass
+
+        if huong_nha: attributes["direction"] = str(huong_nha).strip()
+        if huong_bc: attributes["balcony_direction"] = str(huong_bc).strip()
+        if phap_ly: attributes["legal_status"] = str(phap_ly).strip()
+        if noi_that: attributes["furniture"] = str(noi_that).strip()
+
+        # Parse extra_features (Thông số khác)
+        extra_text = str(get_val("thông số khác", "")).strip()
+        if extra_text:
+            parts = [p.strip() for p in extra_text.split(",") if p.strip()]
+            if parts:
+                attributes["extra_features"] = parts
+
+        # Pack tags
+        tien_ich = get_val("tiện ích (tags)")
+        tags = [t.strip() for t in str(tien_ich).split(",") if t.strip()] if tien_ich else []
+
+        # Pack media
+        hinh_anh = get_val("hình ảnh")
+        media = []
+        if hinh_anh:
+            for link in str(hinh_anh).split(","):
+                if link.strip():
+                    media.append({"url": link.strip(), "image": link.strip()})
+
+        # Format Price
+        price_val = get_val("giá (vnđ)")
+        price = 0.0
+        if price_val is not None:
+            try:
+                if isinstance(price_val, str):
+                    price = float(price_val.replace(",", "").replace(".", ""))
+                else:
+                    price = float(price_val)
+            except ValueError:
+                pass
+
+        area_val = get_val("diện tích (m2)")
+        area = 0.0
+        if area_val is not None:
+            try:
+                area = float(area_val)
+            except ValueError:
+                pass
+
+        # Validate title - bắt buộc phải có
+        title_raw = str(get_val("tiêu đề") or "").strip()
+        if not title_raw:
+            raise ListingValidationError("Tiêu đề là bắt buộc, không được để trống")
+
+        # Sinh source_ref bằng cách hash nội dung để tránh trùng giữa các file khác nhau
+        stt = str(get_val("số thứ tự (stt)") or "")
+        hash_input = f"{title_raw}|{address_text or ''}|{price}|{area}|{stt}"
+        content_hash = hashlib.sha1(hash_input.encode("utf-8")).hexdigest()[:16]
+        source_ref = f"excel-{content_hash}"
 
         return ListingImportItem(
-            source_ref=row.get("source_ref"),
-            title=str(row.get("title") or "Untitled"),
-            description=row.get("description"),
-            price=float(row.get("price") or 0),
-            area=float(row.get("area") or 0),
-            listing_type=str(row.get("listing_type") or "sale"),
-            property_type=str(row.get("property_type") or "house"),
-            status=str(row.get("status") or "draft"),
-            address_text=row.get("address_text"),
-            location_json=_loads(row.get("location_json")) if row.get("location_json") is not None else {},
-            geo=_loads(row.get("geo")) if row.get("geo") is not None else {},
-            tags=_loads(row.get("tags")) if row.get("tags") is not None else [],
-            attributes=_loads(row.get("attributes")) if row.get("attributes") is not None else {},
-            media=_loads(row.get("media")) if row.get("media") is not None else [],
-            owner_user_id=row.get("owner_user_id"),
-            created_by=row.get("created_by"),
-            updated_by=row.get("updated_by"),
+            source_ref=source_ref,
+            title=title_raw,
+            description=str(get_val("mô tả")) if get_val("mô tả") else None,
+            price=price,
+            area=area,
+            listing_type=listing_type,
+            property_type=property_type,
+            status=status,
+            address_text=address_text,
+            location_json=location_json,
+            geo={},
+            tags=tags,
+            attributes=attributes,
+            media=media,
+            owner_user_id=None,
+            created_by=None,
+            updated_by=None,
         ).model_dump()
 
     def _normalize_raw_item(self, item: dict) -> dict:
@@ -344,16 +465,17 @@ class ListingService:
             "updated_by": row.get("updated_by") or current_user.id,
         }
 
+        title = row.get("title")
         if existing:
             if not replace_existing:
-                return ListingImportRowResult(index=index, source_ref=source_ref, status="skipped", listing_id=existing.id, message="Listing already exists")
+                return ListingImportRowResult(index=index, source_ref=source_ref, title=title, status="skipped", listing_id=existing.id, message="Listing already exists")
             updated = self.db.update(existing, payload)
             self.db.refresh(updated)
-            return ListingImportRowResult(index=index, source_ref=source_ref, status="updated", listing_id=updated.id, message="Listing updated from import")
+            return ListingImportRowResult(index=index, source_ref=source_ref, title=title, status="updated", listing_id=updated.id, message="Listing updated from import")
 
         created = self.db.create(payload)
         self.db.refresh(created)
-        return ListingImportRowResult(index=index, source_ref=source_ref, status="created", listing_id=created.id, message="Listing created from import")
+        return ListingImportRowResult(index=index, source_ref=source_ref, title=title, status="created", listing_id=created.id, message="Listing created from import")
 
     def get_listing(self, current_user: User, listing_id: int) -> Listing:
         listing = self.db.find_active_by_id(listing_id, current_user.tenant_id)
