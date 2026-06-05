@@ -555,15 +555,15 @@ def test_import_excel_partial_success_real(tmp_path):
     wb = Workbook()
     ws = wb.active
     ws.title = "Listings"
-    ws.append(["source_ref", "title", "description", "price", "area", "listing_type", "property_type", "status", "address_text", "location_json", "geo", "tags", "attributes", "media", "owner_user_id", "created_by", "updated_by"])
+    ws.append(["số thứ tự (stt)", "source_ref", "tiêu đề", "mô tả", "giá (vnđ)", "diện tích (m2)", "giao dịch", "loại bđs", "trạng thái", "tên đường", "thông số khác", "tiện ích (tags)", "hình ảnh"])
     # 1. Valid row
-    ws.append(["ref-1", "Excel Listing 1", "desc", 1000, 50, "sale", "house", "active", "HCMC", "{}", "{}", "[]", "{}", "[]", 1, 1, 1])
-    # 2. Invalid row: price is a string that cannot be cast to float
-    ws.append(["ref-2", "Excel Listing 2", "desc", "not-a-number", 50, "sale", "house", "active", "HCMC", "{}", "{}", "[]", "{}", "[]", 1, 1, 1])
-    # 3. Invalid row: status is not active, draft, inactive, sold, rented
-    ws.append(["ref-3", "Excel Listing 3", "desc", 2000, 50, "sale", "house", "paused", "HCMC", "{}", "{}", "[]", "{}", "[]", 1, 1, 1])
+    ws.append(["ref-1", "ref-1", "Excel Listing 1", "desc", 1000, 50, "Bán", "Căn hộ", "Đang giao dịch", "HCMC", "", "", ""])
+    # 2. Invalid row: area is negative (fails ge=0)
+    ws.append(["ref-2", "ref-2", "Excel Listing 2", "desc", 1000, -50, "Bán", "Căn hộ", "Đang giao dịch", "HCMC", "", "", ""])
+    # 3. Invalid row: price is negative (fails ge=0)
+    ws.append(["ref-3", "ref-3", "Excel Listing 3", "desc", -2000, 50, "Bán", "Căn hộ", "Đang giao dịch", "HCMC", "", "", ""])
     # 4. Invalid row: negative price (validation error)
-    ws.append(["ref-4", "Excel Listing 4", "desc", -100, 50, "sale", "house", "active", "HCMC", "{}", "{}", "[]", "{}", "[]", 1, 1, 1])
+    ws.append(["ref-4", "ref-4", "Excel Listing 4", "desc", -100, 50, "Bán", "Căn hộ", "Đang giao dịch", "HCMC", "", "", ""])
     wb.save(file_path)
 
     # Set up mock DB
@@ -609,7 +609,7 @@ def test_import_excel_partial_success_real(tmp_path):
     
     # Row 0: success
     assert results[0]["index"] == 0
-    assert results[0]["source_ref"] == "ref-1"
+    assert results[0]["source_ref"].startswith("excel-")
     assert results[0]["status"] == "created"
     assert results[0]["listing_id"] == 999
     
@@ -630,6 +630,146 @@ def test_import_excel_partial_success_real(tmp_path):
     assert results[3]["source_ref"] == "ref-4"
     assert results[3]["status"] == "failed"
     assert any(sub in results[3]["message"].lower() for sub in ["greater than or equal to 0", "validation error", "input should be", "value_error"])
+
+
+def test_create_listing_multipart_success():
+    from app.services.cloudinary import get_cloudinary_service
+    
+    # Mock Cloudinary
+    mock_cloudinary = MagicMock()
+    mock_cloudinary.upload_images.return_value = ["https://res.cloudinary.com/realtor/image/upload/v12345/listings/img1.jpg"]
+    
+    service = FakeListingService()
+    
+    test_app = app
+    test_app.dependency_overrides.clear()
+    
+    # Set up overrides
+    from app.api.dependencies.tenant import get_tenant_context
+    from app.api.dependencies.auth import get_current_user
+    from app.repositories.permission_repository import build_permission_db
+    from app.services.listing import get_listing_service
+
+    user = make_user()
+    
+    async def override_tenant_context():
+        return SimpleNamespace(tenant_id=user.tenant_id)
+
+    async def override_get_current_user():
+        return user
+
+    def override_build_permission_db():
+        mock_db = MagicMock()
+        mock_db.list_for_role.return_value = []
+        return mock_db
+
+    test_app.dependency_overrides[get_tenant_context] = override_tenant_context
+    test_app.dependency_overrides[get_current_user] = override_get_current_user
+    test_app.dependency_overrides[build_permission_db] = override_build_permission_db
+    test_app.dependency_overrides[get_listing_service] = lambda: service
+    test_app.dependency_overrides[get_cloudinary_service] = lambda: mock_cloudinary
+
+    client = TestClient(test_app)
+
+    payload = {
+        "title": "Listing A",
+        "description": "Nice apartment",
+        "price": 3500000000,
+        "area": 72,
+        "listing_type": "sale",
+        "property_type": "apartment",
+        "status": "draft",
+        "address_text": "Thu Duc",
+        "location_json": {},
+        "geo": {},
+        "tags": ["near_school"],
+        "attributes": {"bedrooms": 2},
+        "media": [],
+    }
+    
+    import json
+    response = client.post(
+        "/api/v1/listings",
+        data={"payload": json.dumps(payload)},
+        files=[("files", ("test_image.jpg", b"fake_image_content", "image/jpeg"))]
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    data = body["data"]
+    assert data["id"] == 99
+    
+    # Verify Cloudinary was called
+    mock_cloudinary.upload_images.assert_called_once()
+    
+    # Verify the payload passed to service.create_listing has the uploaded image URL
+    created_payload = service.calls[0][1][1]
+    assert len(created_payload.media) == 1
+    assert created_payload.media[0]["url"] == "https://res.cloudinary.com/realtor/image/upload/v12345/listings/img1.jpg"
+
+
+def test_upload_listing_images_success():
+    from app.services.cloudinary import get_cloudinary_service
+    
+    # Mock Cloudinary
+    mock_cloudinary = MagicMock()
+    mock_cloudinary.upload_images.return_value = ["https://res.cloudinary.com/realtor/image/upload/v12345/listings/img2.jpg"]
+    
+    # Create listing mock
+    fake_listing = FakeListing(id=123, media=[])
+    
+    service = FakeListingService()
+    service.get_listing = MagicMock(return_value=fake_listing)
+    service.update_listing = MagicMock(return_value=fake_listing)
+    
+    test_app = app
+    test_app.dependency_overrides.clear()
+    
+    # Set up overrides
+    from app.api.dependencies.tenant import get_tenant_context
+    from app.api.dependencies.auth import get_current_user
+    from app.repositories.permission_repository import build_permission_db
+    from app.services.listing import get_listing_service
+
+    user = make_user()
+    
+    async def override_tenant_context():
+        return SimpleNamespace(tenant_id=user.tenant_id)
+
+    async def override_get_current_user():
+        return user
+
+    def override_build_permission_db():
+        mock_db = MagicMock()
+        mock_db.list_for_role.return_value = []
+        return mock_db
+
+    test_app.dependency_overrides[get_tenant_context] = override_tenant_context
+    test_app.dependency_overrides[get_current_user] = override_get_current_user
+    test_app.dependency_overrides[build_permission_db] = override_build_permission_db
+    test_app.dependency_overrides[get_listing_service] = lambda: service
+    test_app.dependency_overrides[get_cloudinary_service] = lambda: mock_cloudinary
+
+    client = TestClient(test_app)
+
+    response = client.put(
+        "/api/v1/listings/123/uploadimage",
+        files=[("files", ("test_image.jpg", b"fake_image_content", "image/jpeg"))]
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    
+    # Verify Cloudinary was called
+    mock_cloudinary.upload_images.assert_called_once()
+    
+    # Verify service update_listing was called with appended media list
+    service.update_listing.assert_called_once()
+    called_update_data = service.update_listing.call_args[0][2]
+    assert len(called_update_data.media) == 1
+    assert called_update_data.media[0]["url"] == "https://res.cloudinary.com/realtor/image/upload/v12345/listings/img2.jpg"
 
 
 def test_list_listings_sorting():

@@ -66,6 +66,11 @@ class Settings(BaseSettings):
     reset_password_base_url: str = "http://localhost:3000"
     password_reset_token_expire_minutes: int = 30
 
+    # Cloudinary Settings
+    cloudinary_cloud_name: str = ""
+    cloudinary_api_key: str = ""
+    cloudinary_api_secret: str = ""
+
     model_config = SettingsConfigDict(case_sensitive=False)
 
     @field_validator("allowed_origins", mode="before")
