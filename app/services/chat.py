@@ -164,96 +164,99 @@ class ChatService:
             accumulated_text = ""
             final_output_state = None
             
-            # 4. Stream events from LangGraph
-            async for event in self.orchestrator.graph.astream_events(state, version="v2"):
-                event_type = event["event"]
-                name = event["name"]
-                node = event["metadata"].get("langgraph_node")
-                
-                # If intent classification node finishes, yield intent event
-                if event_type == "on_chain_end" and name == "classify_intent":
-                    output = event["data"].get("output")
-                    if output:
-                        intent_val = getattr(output, "intent", None) or (output.get("intent") if isinstance(output, dict) else None)
-                        if intent_val:
-                            confidence_val = getattr(output, "intent_confidence", 1.0) or (output.get("intent_confidence", 1.0) if isinstance(output, dict) else 1.0)
-                            intent_data = {
-                                "intent": intent_val,
-                                "confidence": confidence_val
-                            }
-                            yield f"event: intent\ndata: {json.dumps(intent_data, ensure_ascii=False)}\n\n"
-                
-                # If chat model streams tokens on generation nodes, yield token events
-                elif event_type == "on_chat_model_stream" and node in ("llm_greeting", "llm_with_context"):
-                    chunk = event["data"]["chunk"]
-                    token = getattr(chunk, "content", "")
-                    if token:
-                        accumulated_text += token
-                        token_data = {"text": token}
-                        yield f"event: token\ndata: {json.dumps(token_data, ensure_ascii=False)}\n\n"
-                        
-                elif event_type == "on_chain_end" and name == "LangGraph":
-                    final_output_state = event["data"].get("output")
-            
-            # 5. Resolve final response state
-            if final_output_state:
-                if isinstance(final_output_state, dict):
-                    defaults = {f.name: getattr(state, f.name) for f in state.__dataclass_fields__.values()}
-                    defaults.update(final_output_state)
-                    response_state = ChatOrchestrationState(**defaults)
+            try:
+                # 4. Stream events from LangGraph
+                async for event in self.orchestrator.graph.astream_events(state, version="v2"):
+                    event_type = event["event"]
+                    name = event["name"]
+                    node = event["metadata"].get("langgraph_node")
+                    
+                    # If intent classification node finishes, yield intent event
+                    if event_type == "on_chain_end" and name == "classify_intent":
+                        output = event["data"].get("output")
+                        if output:
+                            intent_val = getattr(output, "intent", None) or (output.get("intent") if isinstance(output, dict) else None)
+                            if intent_val:
+                                confidence_val = getattr(output, "intent_confidence", 1.0) or (output.get("intent_confidence", 1.0) if isinstance(output, dict) else 1.0)
+                                intent_data = {
+                                    "intent": intent_val,
+                                    "confidence": confidence_val
+                                }
+                                yield f"event: intent\ndata: {json.dumps(intent_data, ensure_ascii=False)}\n\n"
+                    
+                    # If chat model streams tokens on generation nodes, yield token events
+                    elif event_type == "on_chat_model_stream" and node in ("llm_greeting", "llm_with_context"):
+                        chunk = event["data"]["chunk"]
+                        token = getattr(chunk, "content", "")
+                        if token:
+                            accumulated_text += token
+                            token_data = {"text": token}
+                            yield f"event: token\ndata: {json.dumps(token_data, ensure_ascii=False)}\n\n"
+                            
+                    elif event_type == "on_chain_end" and name == "LangGraph":
+                        final_output_state = event["data"].get("output")
+            finally:
+                # 5. Resolve final response state
+                if final_output_state:
+                    if isinstance(final_output_state, dict):
+                        defaults = {f.name: getattr(state, f.name) for f in state.__dataclass_fields__.values()}
+                        defaults.update(final_output_state)
+                        response_state = ChatOrchestrationState(**defaults)
+                    else:
+                        response_state = final_output_state
                 else:
-                    response_state = final_output_state
-            else:
-                response_state = state
-                response_state.response_text = accumulated_text
-                
-            # 6. Save assistant message
-            assistant_message = await anyio.to_thread.run_sync(
-                self.db.create,
-                {
-                    "session_id": session.id,
-                    "sender_type": "assistant",
-                    "sender_user_id": current_user.id,
-                    "message_type": "text",
-                    "content": response_state.response_text or accumulated_text,
-                    "meta_data": response_state.trace_meta,
-                }
-            )
-            await anyio.to_thread.run_sync(self.db.commit)
-            await anyio.to_thread.run_sync(self.db.refresh, assistant_message)
-            
-            # 7. Auto-link listings recommended by AI to client
-            if session.client_id is not None and response_state.search_context:
-                recommended_ids = extract_recommended_listings(
-                    response_state.response_text or accumulated_text, response_state.search_context
-                )
-                for lid in recommended_ids:
-                    try:
-                        await anyio.to_thread.run_sync(
-                            self.client_service.link_listing,
-                            current_user,
-                            session.client_id,
-                            lid,
-                            f"Được gợi ý tự động qua AI Copilot (Session {session.id})"
+                    response_state = state
+                    response_state.response_text = accumulated_text
+                    
+                # 6. Save assistant message
+                if accumulated_text or response_state.response_text:
+                    assistant_message = await anyio.to_thread.run_sync(
+                        self.db.create,
+                        {
+                            "session_id": session.id,
+                            "sender_type": "assistant",
+                            "sender_user_id": current_user.id,
+                            "message_type": "text",
+                            "content": response_state.response_text or accumulated_text,
+                            "meta_data": response_state.trace_meta,
+                        }
+                    )
+                    await anyio.to_thread.run_sync(self.db.commit)
+                    await anyio.to_thread.run_sync(self.db.refresh, assistant_message)
+                    
+                    # 7. Auto-link listings recommended by AI to client
+                    if session.client_id is not None and response_state.search_context:
+                        recommended_ids = extract_recommended_listings(
+                            response_state.response_text or accumulated_text, response_state.search_context
                         )
-                    except Exception as link_err:
-                        logger.warning("[ChatService] Failed to auto-link listing %s to client %s: %s", lid, session.client_id, link_err)
-            
-            # 8. Trigger memory and summary updates in background
-            await anyio.to_thread.run_sync(
-                self.trigger_background_memory_updates,
-                current_user.id,
-                session.id,
-                user_message.id,
-                user_message.content,
-                assistant_message.content,
-            )
+                        for lid in recommended_ids:
+                            try:
+                                await anyio.to_thread.run_sync(
+                                    self.client_service.link_listing,
+                                    current_user,
+                                    session.client_id,
+                                    lid,
+                                    f"Được gợi ý tự động qua AI Copilot (Session {session.id})"
+                                )
+                            except Exception as link_err:
+                                logger.warning("[ChatService] Failed to auto-link listing %s to client %s: %s", lid, session.client_id, link_err)
+                    
+                    # 8. Trigger memory and summary updates in background
+                    await anyio.to_thread.run_sync(
+                        self.trigger_background_memory_updates,
+                        current_user.id,
+                        session.id,
+                        user_message.id,
+                        user_message.content,
+                        assistant_message.content,
+                    )
             
             logger.info("[ChatService] orchestrate_message_stream completed for session %s in %.3fs", session.id, time.perf_counter() - t0)
             
             # 9. Yield final message event
-            msg_response = await anyio.to_thread.run_sync(ChatMessageResponse.model_validate, assistant_message)
-            yield f"event: message\ndata: {msg_response.model_dump_json()}\n\n"
+            if accumulated_text or response_state.response_text:
+                msg_response = await anyio.to_thread.run_sync(ChatMessageResponse.model_validate, assistant_message)
+                yield f"event: message\ndata: {msg_response.model_dump_json()}\n\n"
             
         except Exception as e:
             logger.exception("[ChatService] Error in orchestrate_message_stream")
