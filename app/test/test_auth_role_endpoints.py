@@ -11,7 +11,7 @@ from app.repositories.permission_repository import PermissionDatabaseService
 from app.repositories.session_repository import SessionDatabaseService
 from app.repositories.user_repository import UserDatabaseService
 from app.security.passwords import hash_password
-from app.seeds.initial import SEED_BROKER_EMAIL, SEED_TENANT_ADMIN_EMAIL, SEED_TENANT_SLUG
+from app.seeds.initial import SEED_BROKER_EMAIL, SEED_TENANT_ADMIN_EMAIL, SEED_TENANT_SLUG, SEED_PASSWORD
 
 
 def build_app() -> FastAPI:
@@ -110,7 +110,7 @@ def test_login_returns_user_role_and_permissions(db_session):
     client = TestClient(app)
     response = client.post(
         "/api/v1/auth/login",
-        json={"email": SEED_TENANT_ADMIN_EMAIL, "password": "sample-password"},
+        json={"email": SEED_TENANT_ADMIN_EMAIL, "password": SEED_PASSWORD},
     )
     assert response.status_code == 200
     payload = response.json()["data"]

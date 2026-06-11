@@ -16,9 +16,13 @@ from app.security.passwords import hash_password
 SEED_TENANT_SLUG = "realtor-demo"
 SEED_ADMIN_EMAIL = "admin@realtor.ai"
 SEED_TENANT_ADMIN_EMAIL = "tenantadmin@realtor.ai"
+SEED_TENANT_ADMIN_2_EMAIL = "tenantadmin2@realtor.ai"
 SEED_BROKER_EMAIL = "broker@realtor.ai"
-SEED_PASSWORD = "sample-password"
+SEED_PASSWORD = "B@ncutewa10304"
 SEED_LEGACY_TENANT_NAME = "Realtor Demo"
+
+SEED_TENANT_2_SLUG = "realtor-demo-2"
+SEED_LEGACY_TENANT_2_NAME = "Realtor Demo 2"
 
 PERMISSIONS = [
     {"code": "tenant.read", "resource": "tenant", "action": "read", "description": "Xem tenant"},
@@ -44,12 +48,19 @@ PERMISSIONS = [
 
 
 def seed_dev_database(session: Session) -> None:
-    tenant = _get_or_create_tenant(session)
-    roles = _seed_roles(session, tenant.id)
+    tenant1 = _get_or_create_tenant(session, SEED_TENANT_SLUG, SEED_LEGACY_TENANT_NAME)
+    tenant2 = _get_or_create_tenant(session, SEED_TENANT_2_SLUG, SEED_LEGACY_TENANT_2_NAME)
+    
+    roles1 = _seed_roles(session, tenant1.id)
+    roles2 = _seed_roles(session, tenant2.id)
+    
     permissions = _seed_permissions(session)
-    _seed_role_permissions(session, roles, permissions)
-    _seed_users(session, tenant.id, roles)
-    _seed_epic_2_test_data(session, tenant.id)
+    
+    _seed_role_permissions(session, roles1, permissions)
+    _seed_role_permissions(session, roles2, permissions)
+    
+    _seed_users(session, tenant1.id, tenant2.id, roles1, roles2)
+    _seed_epic_2_test_data(session, tenant1.id)
     session.commit()
 
 
@@ -86,20 +97,20 @@ def clear_database(session: Session) -> None:
     session.commit()
 
 
-def _get_or_create_tenant(session: Session) -> Tenant:
-    tenant = session.scalar(select(Tenant).where(Tenant.slug == SEED_TENANT_SLUG))
+def _get_or_create_tenant(session: Session, slug: str, name: str) -> Tenant:
+    tenant = session.scalar(select(Tenant).where(Tenant.slug == slug))
     if tenant is not None:
         return tenant
 
-    tenant = session.scalar(select(Tenant).where(Tenant.name == SEED_LEGACY_TENANT_NAME))
+    tenant = session.scalar(select(Tenant).where(Tenant.name == name))
     if tenant is not None:
-        tenant.slug = SEED_TENANT_SLUG
+        tenant.slug = slug
         if hasattr(tenant, "logo_url"):
             tenant.logo_url = None
         session.flush()
         return tenant
 
-    tenant = Tenant(name=SEED_LEGACY_TENANT_NAME, slug=SEED_TENANT_SLUG, status="active")
+    tenant = Tenant(name=name, slug=slug, status="active")
     session.add(tenant)
     session.flush()
     return tenant
@@ -386,9 +397,16 @@ def _seed_role_permissions(session: Session, roles: dict[str, Role], permissions
             if pair not in existing_pairs:
                 session.add(RolePermission(role_id=role.id, permission_id=permission.id, effect="allow"))
                 existing_pairs.add(pair)
+    session.flush()
 
 
-def _seed_users(session: Session, tenant_id: int, roles: dict[str, Role]) -> None:
+def _seed_users(
+    session: Session,
+    tenant1_id: int,
+    tenant2_id: int,
+    roles1: dict[str, Role],
+    roles2: dict[str, Role],
+) -> None:
     existing_emails = {user.email for user in session.scalars(select(User)).all()}
     password_hash = hash_password(SEED_PASSWORD[:72])
     seed_users = [
@@ -399,25 +417,34 @@ def _seed_users(session: Session, tenant_id: int, roles: dict[str, Role]) -> Non
             "full_name": "Super Admin",
             "password_hash": password_hash,
             "status": "active",
-            "role_id": roles["SUPER_ADMIN"].id,
+            "role_id": roles1["SUPER_ADMIN"].id,
         },
         {
-            "tenant_id": tenant_id,
+            "tenant_id": tenant1_id,
             "email": SEED_TENANT_ADMIN_EMAIL,
             "phone": "0900000001",
-            "full_name": "Tenant Admin",
+            "full_name": "Tenant Admin 1",
             "password_hash": password_hash,
             "status": "active",
-            "role_id": roles["TENANT_ADMIN"].id,
+            "role_id": roles1["TENANT_ADMIN"].id,
         },
         {
-            "tenant_id": tenant_id,
+            "tenant_id": tenant2_id,
+            "email": SEED_TENANT_ADMIN_2_EMAIL,
+            "phone": "0900000003",
+            "full_name": "Tenant Admin 2",
+            "password_hash": password_hash,
+            "status": "active",
+            "role_id": roles2["TENANT_ADMIN"].id,
+        },
+        {
+            "tenant_id": tenant1_id,
             "email": SEED_BROKER_EMAIL,
             "phone": "0900000002",
             "full_name": "Broker A",
             "password_hash": password_hash,
             "status": "active",
-            "role_id": roles["BROKER"].id,
+            "role_id": roles1["BROKER"].id,
         },
     ]
 
@@ -425,3 +452,4 @@ def _seed_users(session: Session, tenant_id: int, roles: dict[str, Role]) -> Non
         if spec["email"] not in existing_emails:
             session.add(User(**spec))
             existing_emails.add(spec["email"])
+    session.flush()

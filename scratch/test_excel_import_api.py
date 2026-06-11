@@ -63,7 +63,7 @@ def run_tests():
     print("\n--- Logging in ---")
     login_res = client.post("/api/v1/auth/login", json={
         "email": "tenantadmin@realtor.ai",
-        "password": "sample-password"
+        "password": "B@ncutewa10304"
     })
     
     if login_res.status_code != 200:

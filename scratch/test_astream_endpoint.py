@@ -11,7 +11,7 @@ async def run_live_stream_test():
         try:
             login_resp = await client.post(
                 f"{url}/api/v1/auth/login",
-                json={"email": "broker@realtor.ai", "password": "sample-password"}
+                json={"email": "broker@realtor.ai", "password": "B@ncutewa10304"}
             )
             login_resp.raise_for_status()
             login_data = login_resp.json()

@@ -33,7 +33,7 @@ def render_logged_out_view(api: APIClient):
             unsafe_allow_html=True
         )
         if st.button("Log In as Super Admin", type="primary", use_container_width=True):
-            quick_login(api, "admin@realtor.ai", "sample-password")
+            quick_login(api, "admin@realtor.ai", "B@ncutewa10304")
 
     with col2:
         st.markdown(
@@ -44,7 +44,7 @@ def render_logged_out_view(api: APIClient):
             unsafe_allow_html=True
         )
         if st.button("Log In as Tenant Admin", use_container_width=True):
-            quick_login(api, "tenantadmin@realtor.ai", "sample-password")
+            quick_login(api, "tenantadmin@realtor.ai", "B@ncutewa10304")
 
     with col3:
         st.markdown(
@@ -55,7 +55,7 @@ def render_logged_out_view(api: APIClient):
             unsafe_allow_html=True
         )
         if st.button("Log In as Broker A", use_container_width=True):
-            quick_login(api, "broker@realtor.ai", "sample-password")
+            quick_login(api, "broker@realtor.ai", "B@ncutewa10304")
 
     st.markdown("---")
 
