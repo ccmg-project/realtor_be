@@ -106,6 +106,10 @@ class FakeClientService:
     def get_client_context(self, current_user: User, client_id: int, recent_limit: int = 5):
         self.calls.append(("get-context", (current_user, client_id), {"recent_limit": recent_limit}))
         return SimpleNamespace(
+            id=client_id,
+            name="Nguyen Van A",
+            customer_type="buyer",
+            goal_type="buy",
             summary="Client summary",
             preference_json={"district": "Thu Duc"},
             interaction_json={"events": []},

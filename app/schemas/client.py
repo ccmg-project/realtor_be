@@ -12,9 +12,9 @@ ClientInteractionType = Literal["note", "call", "email", "message", "follow_up"]
 class ClientInteractionEvent(BaseModel):
     type: ClientInteractionType
     content: str = Field(..., min_length=1, max_length=5000)
-    actor_user_id: int
-    tenant_id: int
-    client_id: int
+    actor_user_id: int | None = None
+    tenant_id: int | None = None
+    client_id: int | None = None
     created_at: datetime
     metadata: dict[str, Any] = Field(default_factory=dict)
 
