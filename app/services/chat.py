@@ -312,7 +312,6 @@ class ChatService:
                         session_id,
                         current_scope,
                     )
-                    mem0_service.refresh_scope(current_scope)
 
                     # Update DB summary & cursor: clear previous summary since topic changes completely
                     db_service.update_summary(session, None)
