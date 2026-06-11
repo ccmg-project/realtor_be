@@ -89,6 +89,7 @@ async def create_chat_message_ai(
         return StreamingResponse(
             service.orchestrate_message_stream(current_user, payload),
             media_type="text/event-stream",
+            headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache"},
         )
         
     import anyio
